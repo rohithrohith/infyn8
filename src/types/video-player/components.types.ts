@@ -1,0 +1,50 @@
+import { TooltipProps } from '../../components/common/Tootip'
+
+export interface VideoPlayerButtonProps extends React.ComponentPropsWithoutRef<'button'> {
+    onClick?: ( ( event: React.PointerEvent<HTMLButtonElement> ) => void ) | undefined,
+    variant?: 'rounded' | 'stretched'
+    icon?: React.ReactNode,
+    label?: React.ReactNode,
+    contentType?: 'icon' | 'text',
+    tooltip?: React.ReactNode
+    shortcuts?: string[][]
+    tooltipPlacement?: "top" | "bottom" | "left" | "right"
+    tooltipDelay?: number
+}
+
+export interface PlaybackControllerProps {
+    variant?: 'icon-button' | 'menu'
+    onNavigateBack?: () => void
+}
+
+
+export type MenuItem = string | number | {
+    value: string | number,
+    icon?: React.JSX.Element,
+    endIcon?: React.JSX.Element,
+    displayValue?: string,
+    label: string,
+    render?: React.ReactNode
+    type?: 'button' | 'item'
+    subText?: string,
+}
+
+export interface MenuListProps {
+    items: MenuItem[]
+    value?: string | number | null | undefined
+    onChange?: ( newValue: string | number ) => void
+}
+
+export interface PreviewOptions {
+    variant: 'spritesheet' | 'native'
+    src: string
+    interval?: number
+    columns?: number
+    thumbWidth?: number
+    thumbHeight?: number
+}
+
+export interface CaptionsTogglerProps {
+    variant?: 'menu' | 'switch-toggle' | 'popper' | 'settings-menu',
+    onNavigateBack?: () => void
+}

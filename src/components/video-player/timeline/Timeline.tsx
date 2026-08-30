@@ -1,0 +1,119 @@
+import { useShallow } from 'zustand/react/shallow'
+import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { EMPTY_ARRAY } from '../../../constants/defaults'
+import { useEffect } from 'react'
+import TimelinePreviewContainer from './TimelinePreviewContainer'
+
+const Timeline = () => {
+    const {
+        classes,
+        timelineEvents = EMPTY_ARRAY,
+        timelineChapters = EMPTY_ARRAY,
+        duration,
+        timelinePointerMetadata,
+        actions
+    } = useVideoPlayerStore( useShallow( ( state ) => ( {
+        classes: state.classes,
+        timelineChapters: state.timelineChapters,
+        timelineEvents: state.timelineEvents,
+        duration: state.duration,
+        timelinePointerMetadata: state.timelinePointerMetadata,
+        actions: state.actions
+    } ) ) )
+
+    const { eventHandlers, setTimelineContainerRef } = actions
+    const videoDuration = duration && isFinite( duration ) ? duration : 1
+
+    // Global window pointer listeners for drag/scrubbing
+    useEffect( () => {
+        document.addEventListener( 'pointercancel', eventHandlers.handlePointerUp )
+        document.addEventListener( 'pointerup', eventHandlers.handlePointerUp )
+        document.addEventListener( 'pointermove', eventHandlers.handlePointerMove )
+        document.addEventListener( 'touchmove', eventHandlers.handlePointerMove, { passive: false } )
+
+        return () => {
+            document.removeEventListener( 'pointercancel', eventHandlers.handlePointerUp )
+            document.removeEventListener( 'pointerup', eventHandlers.handlePointerUp )
+            document.removeEventListener( 'pointermove', eventHandlers.handlePointerMove )
+            document.removeEventListener( 'touchmove', eventHandlers.handlePointerMove )
+        }
+    }, [eventHandlers] )
+
+    return (
+        <div
+            className={classes.timeline.root}
+            onPointerMove={eventHandlers.handlePointerMoveOnTimeline}
+            ref={setTimelineContainerRef}
+        >
+            <div
+                tabIndex={0}
+                role="button"
+                onPointerDown={eventHandlers.handleMouseDownOnTimeline}
+                className={classes.timeline.wrapper}
+            >
+
+                <TimelinePreviewContainer />
+
+                {timelineEvents.map( evt => {
+                    return (
+                        <div style={{ left: `${evt.startTime * 100 / videoDuration}%` }} className={classes.timeline.eventMarker} key={evt.id}>
+
+                        </div>
+                    )
+                } )}
+
+                <div style={{ left: `${timelinePointerMetadata.percent * 100}%` }} className="hover-pointer" />
+
+                <div className={classes.timeline.timelineChapters}>
+                    {timelineChapters.length > 0 && timelineChapters.map( ( chapter, idx ) => {
+                        const chapterWidthPct = ( ( chapter.endTime - chapter.startTime ) / videoDuration ) * 100
+
+                        return (
+                            <div
+                                key={chapter.id}
+                                className={classes.timeline.chapterContainer}
+                                style={{
+                                    width: idx === 0
+                                        ? `${chapterWidthPct}%`
+                                        : `calc(${chapterWidthPct}% - var(--timeline-chapters-seperator-gap, 4px))`,
+                                    position: 'relative',
+                                    ['--chapter-start-seconds' as any]: chapter.startTime ?? 0,
+                                    ['--chapter-end-seconds' as any]: chapter.endTime || videoDuration,
+                                }}
+                            >
+                                <div className={classes.timeline.chapterBlock}>
+                                    <div className={classes.timeline.buffer} />
+                                    <div className={classes.timeline.progress} />
+                                </div>
+                            </div>
+                        )
+                    } )}
+
+                    {timelineChapters.length === 0 && (
+                        <div
+                            className={classes.timeline.chapterContainer}
+                            style={{
+                                width: '100%',
+                                position: 'relative',
+                                ['--chapter-start-seconds' as any]: 0,
+                                ['--chapter-end-seconds' as any]: videoDuration,
+                            }}
+                        >
+                            <div className={classes.timeline.chapterBlock}>
+                                <div className={classes.timeline.buffer} />
+                                <div className={classes.timeline.progress} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Global Absolute Playhead Marker (Thumb) */}
+                {videoDuration > 0 && (
+                    <div className={classes.timeline.currentTimeMarker} />
+                )}
+            </div>
+        </div>
+    )
+}
+
+export default Timeline

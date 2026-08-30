@@ -1,0 +1,127 @@
+// Data normalizers and other helper functions for the VideoPlayer component
+
+import { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+
+
+export const captionSettingsToCssVarsMap = {
+    fontFamily: "--caption-font-family",
+    fontSize: "--caption-size",
+    padding: "--caption-padding",
+    color: "--caption-color",
+    bgColor: "--caption-bg",
+    bgOpacity: "--caption-bg-opacity",
+    captionOpacity: "--caption-opacity",
+}
+
+export const _normalizeTimelineChapters = (
+    chapters: TimelineChapter[],
+    totalDuration?: number
+): TimelineChapter[] => {
+
+    if ( !chapters || chapters.length === 0 ) {
+        if ( totalDuration && totalDuration > 0 ) {
+            return [{
+                id: 'filler-1',
+                title: 'General Chapter 1',
+                startTime: 0,
+                endTime: totalDuration
+            }]
+        }
+        return []
+    }
+
+    const sortedChapters = [...chapters].sort( ( a, b ) => a.startTime - b.startTime )
+    const normalized: TimelineChapter[] = []
+
+    let currentTime = 0
+    let fillerCount = 1
+
+    sortedChapters.forEach( ( chapter ) => {
+        if ( chapter.startTime > currentTime ) {
+            normalized.push( {
+                id: `filler-${fillerCount}`,
+                title: `General Chapter ${fillerCount}`,
+                startTime: currentTime,
+                endTime: chapter.startTime
+            } )
+            fillerCount = fillerCount + 1
+        }
+        normalized.push( chapter )
+        currentTime = chapter.endTime
+    } )
+
+    if ( totalDuration && currentTime < totalDuration ) {
+        normalized.push( {
+            id: `filler-${fillerCount}`,
+            title: `General Chapter ${fillerCount}`,
+            startTime: currentTime,
+            endTime: totalDuration
+        } )
+        fillerCount = fillerCount + 1
+    }
+
+    return normalized
+}
+
+export const _normalizeTimelineEvents = ( events: TimelineEvent[] ): TimelineEvent[] => {
+    if ( !events || events.length === 0 ) {
+        return []
+    }
+
+    const sortedEvents = [...events].sort( ( a, b ) => a.time - b.time )
+    return sortedEvents.map( ( event, index ) => ( {
+        ...event,
+        eventIndex: index
+    } ) )
+}
+
+export const formatDuration = ( totalSeconds: number ) => {
+    const isNegative = totalSeconds < 0
+    const absoluteSeconds = Math.abs( totalSeconds )
+
+    const hours = Math.floor( absoluteSeconds / 3600 )
+    const minutes = Math.floor( ( absoluteSeconds % 3600 ) / 60 )
+    const seconds = Math.floor( absoluteSeconds % 60 )
+
+    // 2. Pad minutes and seconds with leading zeros
+    const paddedMinutes = String( minutes ).padStart( 2, '0' )
+    const paddedSeconds = String( seconds ).padStart( 2, '0' )
+
+    // 3. Determine the time string based on whether hours exist
+    let timeString = ''
+    if ( hours === 0 ) {
+        timeString = `${paddedMinutes}:${paddedSeconds}`
+    } else {
+        const paddedHours = String( hours ).padStart( 2, '0' )
+        timeString = `${paddedHours}:${paddedMinutes}:${paddedSeconds}`
+    }
+
+    // 4. Add the minus sign to the beginning if original input was negative
+    return isNegative ? `-${timeString}` : timeString
+}
+
+export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
+    if ( 'clientX' in event && typeof event.clientX === 'number' ) {
+        return event.clientX
+    }
+    if ( 'touches' in event && event.touches?.[0] ) {
+        return event.touches[0].clientX
+    }
+    if ( 'changedTouches' in event && event.changedTouches?.[0] ) {
+        return event.changedTouches[0].clientX
+    }
+    return 0
+}
+
+export const getClientY = ( event: React.TouchEvent | React.PointerEvent ) => {
+    if ( 'clientX' in event && typeof event.clientX === 'number' ) {
+        return event.clientY
+    }
+    if ( 'touches' in event && event.touches?.[0] ) {
+        return event.touches[0].clientY
+    }
+    if ( 'changedTouches' in event && event.changedTouches?.[0] ) {
+        return event.changedTouches[0].clientY
+    }
+    return 0
+}

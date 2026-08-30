@@ -1,0 +1,36 @@
+import { createContext, useContext, useRef, type ReactNode } from 'react'
+import { useStore as useZustandStore } from 'zustand'
+
+import { createVideoPlayerStore } from '../store/videoPlayerStore'
+import { VideoPlayerStoreState } from '../types/video-player/player.types'
+
+type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
+const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>(null)
+
+export function VideoPlayerProvider({ children }: { children: ReactNode }) {
+
+    const storeRef = useRef<VideoPlayerStoreInstance | null>(null)
+    if (!storeRef.current) {
+        storeRef.current = createVideoPlayerStore()
+    }
+
+    return (
+        <VideoPlayerContext.Provider value={storeRef.current}>
+            {children}
+        </VideoPlayerContext.Provider>
+    )
+}
+
+export function useVideoPlayerStoreInstance(): VideoPlayerStoreInstance {
+    const store = useContext(VideoPlayerContext)
+    if (!store) {
+        throw new Error('useVideoPlayerStoreInstance must be used within a VideoPlayerProvider')
+    }
+    return store
+}
+
+// 2. Hook for selecting state (Reactive)
+export function useVideoPlayerStore<T>(selector: (state: VideoPlayerStoreState) => T): T {
+    const store = useVideoPlayerStoreInstance()
+    return useZustandStore(store, selector)
+}

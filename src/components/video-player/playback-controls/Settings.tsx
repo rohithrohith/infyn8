@@ -1,0 +1,168 @@
+import React, { useMemo, useRef, useState } from 'react'
+import { useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
+import { useShallow } from 'zustand/react/shallow'
+import VideoPlayerButton from '../VideoPlayerButton'
+import Popper from '../../common/Popper'
+import MenuList from '../../common/MenuList'
+import PlaybackRateController from './PlaybackRateController'
+import CaptionsToggler from './CaptionsToggler'
+import MenuButton from '../../common/MenuButton'
+import { MenuItem } from '../../../types/video-player/components.types'
+import QualitySettings from './QualitySettings'
+
+
+// 1. Added a toggle example to defaultSettings
+
+
+export default function SettingsMenu () {
+    const [activeMenuId, setActiveMenuId] = useState<string | null>( null )
+    const [showMainMenu, setShowMainMenu] = useState( true )
+    const [dialogOpen, setDialogOpen] = useState( false )
+
+    const settingsButtonRef = useRef<HTMLButtonElement | null>( null )
+
+    const { classes, icons, container, areCaptionsEnabled, selectedTrack, playbackRate, currentQuality, qualityLevels } = useVideoPlayerStore( useShallow( ( state ) => ( {
+        container: state.controlsContainerRef,
+        classes: state.classes,
+        icons: state.icons,
+        selectedTrack: state.selectedTrack,
+        playbackRate: state.playbackRate,
+        areCaptionsEnabled: state.areCaptionsEnabled,
+        qualityLevels: state.qualityLevels,
+        currentQuality: state.currentQuality,
+    } ) ) )
+
+    const storeInstance = useVideoPlayerStoreInstance()
+
+    const defaultSettings = useMemo( () => {
+        return [
+            {
+                id: "pbr",
+                type: 'menu',
+                label: "Playback rate",
+                subText: "Normal",
+                icon: icons.playbackSpeed,
+                menuComponent: PlaybackRateController,
+                menuProps: { variant: "menu" } as const,
+                displayValue: `${playbackRate}X`,
+                showBackToMain: true
+            },
+            {
+                id: "captions",
+                type: 'menu',
+                label: "Captions",
+                subText: selectedTrack?.label || "No Caption file",
+                displayValue: areCaptionsEnabled ? "On" : "Off",
+                icon: icons.captions,
+                menuComponent: CaptionsToggler,
+                menuProps: { variant: "settings-menu" } as const,
+                onClick: () => { },
+            },
+            {
+                id: "quality",
+                type: 'menu',
+                label: "Quality",
+                subText: currentQuality === -1
+                    ? "Auto"
+                    : ( qualityLevels.find( l => l.index === currentQuality )?.height ? `${qualityLevels.find( l => l.index === currentQuality )?.height}p` : "Auto" ),
+                displayValue: currentQuality === -1 ? "Auto" : `${qualityLevels.find( l => l.index === currentQuality )?.height || 'Auto'}p`,
+                icon: icons.quality,
+                menuComponent: QualitySettings,
+                menuProps: { variant: "menu" } as const,
+                showBackToMain: true
+            }
+        ]
+    }, [selectedTrack, areCaptionsEnabled, playbackRate, currentQuality] )
+
+    const handlePopperOpen = () => {
+        setDialogOpen( prev => !prev )
+        if ( container )
+            container.classList.add( 'opened-popper' )
+
+    }
+
+    const handlePopperClose = () => {
+        setDialogOpen( false )
+        handleBackToMainMenu()
+        if ( container )
+            container.classList.remove( 'opened-popper' )
+    }
+
+    const handleItemClick = ( menu: any ) => {
+        if ( menu.type === "menu" ) {
+            setShowMainMenu( false )
+            setActiveMenuId( menu.id )
+        } else if ( menu.type === "toggle" ) {
+            console.log( `Toggled: ${menu.id}` )
+        }
+    }
+
+    const handleBackToMainMenu = () => {
+        setShowMainMenu( true )
+        setActiveMenuId( null )
+        storeInstance.setState( { isEditingCaptionStyles: false } )
+    }
+
+    // Dynamic extraction of the current nested menu component
+    const activeMenu = defaultSettings.find( setting => setting.id === activeMenuId )
+    // React components must be Capitalized to be rendered in JSX
+    const ActiveMenuComponent = activeMenu?.menuComponent as React.ComponentType<any> | undefined
+
+    return (
+        <div className={classes.settings.root}>
+
+            {/* Main Gear/Settings Button */}
+            <VideoPlayerButton
+                icon={icons.settings}
+                onClick={handlePopperOpen}
+                variant='stretched'
+                ref={settingsButtonRef}
+            />
+
+            {/* The Popper */}
+            <Popper
+                preventPropagation={false}
+                position={{ bottom: 70, right: 10 }}
+                isOpen={dialogOpen}
+                onClose={handlePopperClose}
+                anchorRef={settingsButtonRef}
+                placement='top-end'
+                offset={30}
+                container={container as HTMLElement | undefined}
+            >
+                <div className={classes.settings.popper + ( !showMainMenu && activeMenu && ActiveMenuComponent ? " opened" : "" )}>
+                    {/* MAIN MENU */}
+                    {showMainMenu && defaultSettings.map( ( menu ) => (
+                        <MenuButton
+                            key={menu.id}
+                            item={menu}
+                            onClick={menu.type === "toggle" ? menu?.onClick : () => handleItemClick( menu )}
+                        />
+                    ) )}
+
+                    {!showMainMenu && activeMenu && ActiveMenuComponent && (
+                        <>
+                            {activeMenu.showBackToMain && <div className={classes.settings.menuHeader}>
+                                <VideoPlayerButton
+                                    onClick={handleBackToMainMenu}
+                                    className="buf-ren__popper-back-button"
+                                >
+                                    <div>
+                                        {icons.arrowBack}
+                                        {activeMenu.label}
+                                    </div>
+                                </VideoPlayerButton>
+                            </div>}
+                            <div className={classes.settings.subMenu}>
+                                <ActiveMenuComponent
+                                    {...( activeMenu.menuProps || {} )}
+                                    onNavigateBack={handleBackToMainMenu}
+                                />
+                            </div>
+                        </>
+                    )}
+                </div>
+            </Popper>
+        </div>
+    )
+}

@@ -1,0 +1,149 @@
+import { JSX } from 'react'
+
+
+export interface CommonComponentClasses {
+
+
+    menuList: {
+        root: string,
+        menuButton: string,
+        menuItemIcon: string,
+        menuButtonLabel: string,
+        menuButtonSubtext: string,
+        menuDisplayedValue: string,
+        menuButtonSelected: string,
+        menuItemSelectedCheck: string,
+    }
+
+    sliderInput: {
+        sliderWrapper: string,
+        virtualSliderTrack: string,
+        slider: string,
+    }
+
+    buttons: {
+        centeredPlayPauseBtn: string,
+        stretchedIconButton: string,
+        iconButton: string,
+        button: string,
+    }
+
+    tooltip: {
+        triggerWrapper: string,
+        root: string,
+        content: string,
+        shortcutsGroup: string,
+        separator: string,
+        shortcutKeyCombo: string,
+        keyBadge: string,
+        top: string,
+        bottom: string,
+        left: string,
+        right: string,
+    }
+
+    popper: {
+        wrapper: string
+        root: string
+    },
+
+    bufferLoader: string
+}
+
+export interface VideoPlayerClasses extends CommonComponentClasses {
+    root: string,
+    video: string,
+    videoPlayerWrapper: string,
+    header: string,
+    videoTitle: string,
+
+    // Controls
+    controlsContainer: string,
+    defaultInteractionArea: string,
+    timelineAndControlBar: string,
+    controlBtnsGroup: string,
+
+    volumeController: {
+        root: string,
+        sliderInputContainer: string,
+    }
+
+    playbackController: {
+        root: string,
+        popper: string,
+    }
+
+    timeline: {
+        root: string,
+        wrapper: string,
+        timelineChapters: string,
+        chapterContainer: string,
+        chapterSeparator: string,
+        chapterBlock: string,
+        buffer: string,
+        progress: string,
+        currentTimeMarker: string,
+        eventMarker: string,
+    }
+
+    settings: {
+        root: string,
+        popper: string,
+        backToMenuMenuBtn: string,
+        menuHeader: string,
+        subMenu: string,
+    }
+
+    captions: {
+        root: string,
+        captionsText: string,
+        captionsContainer: string,
+    }
+
+
+    playPauseIndicator: string,
+
+    controlBar: string,
+    controlsLeft: string,
+    controlsRight: string,
+    ctaOverlay: string,
+
+    icon: string,
+}
+
+export interface Icons {
+    // Play & Pause
+    play: JSX.Element
+    pause: JSX.Element
+
+    // Volume
+    lowVolume: JSX.Element
+    mediumVolume: JSX.Element
+    highVolume: JSX.Element
+    muted: JSX.Element
+
+    // Seek & Skip
+    skipForward: JSX.Element
+    skipBackward: JSX.Element
+    seekForward: JSX.Element
+    seekBackward: JSX.Element
+    playbackSpeed: JSX.Element
+
+    // Fullscreen
+    enterFullscreen: JSX.Element
+    exitFullscreen: JSX.Element
+
+    // Captions
+    closedCaptions: JSX.Element
+    captions: JSX.Element
+    captionsOff: JSX.Element
+
+    // Utility
+    arrowBack: JSX.Element
+    chevronRight: JSX.Element
+    checkIcon: JSX.Element
+    settings: JSX.Element
+    cast: JSX.Element
+    pip: JSX.Element
+    quality: JSX.Element
+}

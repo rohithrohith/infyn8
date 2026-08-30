@@ -1,0 +1,356 @@
+import type { ComponentType, ReactNode, SyntheticEvent } from 'react'
+import { Icons, VideoPlayerClasses } from './defaults.types'
+import Hls from 'hls.js'
+// loadingStatus is a boolean now (true = loading)
+
+export type ControllerOptionValue = boolean | 'disabled'
+
+// DATA 
+interface CustomTimelineEvent {
+	id: string
+	startTime: number
+	endTime: number
+	title: string
+	displayLabel?: string
+	type?: 'info-chip' | 'custom' | string
+	description?: string
+	eventIndex?: number
+	triggerRequired?: boolean
+	data?: Record<string, unknown>
+}
+
+export type TimelineEvent = CustomTimelineEvent & Omit<TextTrack, keyof CustomTimelineEvent>
+
+export interface TimelineChapter {
+	id: string
+	startTime: number
+	endTime: number
+	title: string
+	description?: string
+	thumbnail?: string
+	playable?: boolean
+}
+
+export interface TrackProps extends TextTrack {
+	src: string
+	default?: boolean
+}
+
+export interface NormalizedTrackState {
+	id: number
+	label: string
+	language: string
+	kind: string
+	mode: "showing" | "hidden" | "disabled"
+}
+
+
+export interface TimelineData {
+	chapters?: TimelineChapter[]
+	events?: TimelineEvent[]
+}
+
+export interface QualityLevel {
+	index: number
+	height: number
+	width: number
+	bitrate: number
+	label: string
+}
+
+export interface VideoPlayerDefaults {
+	start?: number
+	start_percent?: number
+	volume?: number
+}
+
+export interface TimelinePointerDetails {
+	time: number
+	formattedTime: string
+	percent: number
+	positionX: number
+}
+
+export interface CaptionStyles {
+	fontFamily?: { label: string, value: string },
+	fontSize?: { label: string, value: string },
+	color?: { label: string, value: string },
+	bgColor?: { label: string, value: string },
+	bgOpacity?: { label: string, value: number },
+	captionOpacity?: { label: string, value: number },
+	padding?: { label: string, value: number },
+}
+
+export interface VideoPlayerControllerOptions {
+	volume?: ControllerOptionValue
+	seeking?: ControllerOptionValue
+	seekingforward?: ControllerOptionValue
+	seekPlus10?: ControllerOptionValue
+	seekMinus10?: ControllerOptionValue
+	forward?: ControllerOptionValue
+	backward?: ControllerOptionValue
+}
+
+export interface VideoPlayerEditOptions {
+	canScrubTimelineEvents?: boolean
+	canDeleteTimelineEvents?: boolean
+	canAddTimelineEvents?: boolean
+}
+
+interface CustomVideoPlayerProps {
+	src: string
+	poster?: string
+	classes?: VideoPlayerClasses
+	controls?: boolean
+	fallback?: ReactNode
+	errorFallback?: ReactNode
+	children?: ReactNode
+	tracks?: TrackProps[]
+
+	// Timeline Data
+	timelineData?:
+	{
+		events?: TimelineEvent[]
+		chapters?: TimelineChapter[]
+	}
+
+	// Configs
+	defaults?: VideoPlayerDefaults
+	controllerOptions?: VideoPlayerControllerOptions
+	editOptions?: VideoPlayerEditOptions
+
+	// Callbacks
+	onEvent?: ( payload: any ) => void
+	onEventsChange?: ( events: TimelineEvent[] ) => void
+
+
+	editMode?: boolean
+	fullscreenElement?: HTMLElement | null
+}
+
+export type VideoPlayerProps = CustomVideoPlayerProps & Omit<React.ComponentPropsWithoutRef<'video'>, keyof CustomVideoPlayerProps>
+
+export interface VideoPlayerControlsProps {
+	classes: VideoPlayerClasses
+}
+
+export interface VideoPlayerStoreState {
+
+	// Internal vars
+	_timelineEvents: TimelineEvent[]
+	_timelineChapters: TimelineChapter[]
+
+	// Refs
+	videoElement: HTMLVideoElement | null
+	timelineContainerRef: HTMLElement | null
+	controlsContainerRef: HTMLElement | null
+	videoContainerRef: HTMLElement | null
+	videoWrapperRef: HTMLElement | null
+	fullscreenElement: HTMLElement | null
+
+	// State
+	isEditingCaptionStyles: boolean
+	attachmentDataLoading: boolean
+	isInFullscreenMode: boolean
+	videoPlayerStatus: string
+	loadingStatus: boolean
+	isEditModeActive: boolean
+	showReplayBtn: boolean
+	isBuffering: boolean
+	isPiPActive: boolean
+	isSeeking: boolean
+	wasPaused: boolean
+	isPlaying: boolean
+	isPaused: boolean
+	controls: boolean
+	isMuted: boolean
+	error: unknown
+
+	// Data (internal)
+	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }
+	controlsVisibilityTimeoutId: number | null
+	triggeredEvents: Set<string | number>
+	editableEvents: TimelineEvent[]
+	areCaptionsAvailable?: boolean
+	draggingEventId: string | null
+	captionStyles: CaptionStyles
+	draggingTime: number | null
+	timelinePointerMetadata: TimelinePointerDetails,
+	maxTimeWatched: number
+	videoProgress: number
+	videoDuration: number
+	currentTime: number
+	lastTime: number
+	duration: number
+	buffered: number
+
+	// hsl
+	hlsInstance: Hls | null
+	qualityLevels: QualityLevel[]
+	currentQuality: number
+
+	// Data (video state)
+	timeDisplayType: 'normal' | 'inverted'
+	playbackRate: number
+	volume: number
+
+	// Timeline Custom Data (Custom UX improvements Data)
+	currentChapterIndex: number
+	timelineChapters?: TimelineChapter[]
+	timelineEvents?: TimelineEvent[]
+	tracks: TrackProps[],
+	activeTrack: string | number | null
+	selectedTrack: TrackProps | TextTrack | null
+
+
+	// User preferenced configs
+	defaults: VideoPlayerDefaults,
+	controllerOptions: VideoPlayerControllerOptions,
+	editOptions: VideoPlayerEditOptions
+	editModePossible: boolean
+	areCaptionsEnabled: boolean,
+	playbackRateOptions?: number[]
+	userEventCallbacks: {
+		onEnded?: ( event: any ) => any,
+		onPlay?: ( event: any ) => any,
+		onPause?: ( event: any ) => any,
+		onTimeUpdate?: ( event: any ) => any,
+	}
+
+	// Timeline events Callbacks
+	onEventsChangeCallback: ( ( events: TimelineEvent[] ) => void ) | null
+	onEventCallback: ( ( payload: any, videoElement: HTMLVideoElement | null ) => void ) | null
+
+	// Defaults, user values mergables
+	classes: VideoPlayerClasses,
+	icons: Icons,
+
+	actions: {
+
+		eventHandlers: {
+
+			// Global Event Handlers
+			handlePointerUp: ( event: any ) => Promise<void>,
+			handlePointerMove: ( event: any ) => Promise<void>,
+
+
+			// Video Player Event handers
+			handleOnCanPlay: ( event: SyntheticEvent<HTMLVideoElement> ) => Promise<void>
+			handleLoadedMetadata: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handleVolumeChange: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handleProgress: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handlePlaying: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handleWaiting: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handleError: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handlePause: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handlePlay: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+			handleTimeUpdate: ( event: SyntheticEvent<HTMLVideoElement> ) => void
+
+			// Timeline
+			handleMouseDownOnTimeline: ( event: any ) => Promise<void>
+			handlePointerMoveOnTimeline: ( event: any ) => Promise<void>
+
+			// Controls
+			handlePointerLeave: ( controlsOrEvent?: any ) => void
+			handlePointerEnter: ( event: any ) => void
+
+			// Tracks
+			syncVideoTracks: ( event?: TrackEvent | Event ) => void
+		},
+
+		// Hsl
+		initHls: ( videoElement: HTMLVideoElement, src: string ) => void
+		destroyHls: () => void
+		setQuality: ( qualityIndex: number ) => void
+
+		// Event handlers
+		updateTimelineCssVars: () => void
+		handleEventMarkerPointerDown: ( event: any, eventId: string | number ) => void
+		handleEventDrag: ( event: any ) => void
+		handleAddEventClick: () => void
+		handleEventDragStop: () => void
+
+		// Ref setters
+		setFullscreenElement: ( element: HTMLElement | null ) => void
+		setTimelineContainerRef: ( ref: HTMLElement | null ) => void
+		setControlsContainerRef: ( ref: HTMLElement | null ) => void
+		setVideoPlayerRef: ( ref: HTMLVideoElement | null ) => void
+		setVideoContainerRef: ( ref: HTMLElement | null ) => void
+
+		// Config setters
+		setCallbacks: ( callbacks: { onEvent?: ( payload: any ) => void; onEventsChange?: ( events: TimelineEvent[] ) => void } ) => void
+		setControllerOptions: ( options: VideoPlayerControllerOptions ) => void
+		setEditOptions: ( options: VideoPlayerEditOptions ) => void
+		setDefaults: ( defaults: VideoPlayerDefaults ) => void
+		setTimelineEvents: ( events: TimelineEvent[] ) => void
+		setClasses: ( classes: VideoPlayerClasses ) => void
+
+		// State setters
+		setAttachmentDataLoading: ( value: boolean ) => void
+		setIsSubtitleEnabled: ( value: boolean ) => void
+		setIsEditModeActive: ( value: boolean ) => void
+		setLoadingStatus: ( value: boolean ) => void
+		setShowReplayBtn: ( value: boolean ) => void
+		setIsFullscreen: ( value: boolean ) => void
+		setIsBuffering: ( value: boolean ) => void
+		setIsPiPActive: ( value: boolean ) => void
+		setWasPaused: ( value: boolean ) => void
+		setIsSeeking: ( value: boolean ) => void
+		setControls: ( value: boolean ) => void
+		setIsPaused: ( value: boolean ) => void
+		setError: ( value: unknown ) => void
+
+		// Data Setters
+		updateEditableEvents: ( events: TimelineEvent[] ) => void
+		updateEventList: ( nextEvents: TimelineEvent[] ) => void
+		setDraggingEventId: ( id: string | null ) => void
+		setDraggingTime: ( time: number | null ) => void
+		setMaxTimeWatched: ( value: number ) => void
+
+
+		// Timeline Custom Data (Custom UX improvements Data)
+		setTimelineData: ( chapters: TimelineChapter[], events: TimelineEvent[] ) => void
+		setTimelineChapters: ( chapters: TimelineChapter[] ) => void
+		loadChaptersFromArray: ( chapters: TimelineChapter[] ) => void
+		loadTimelineEvents: ( events: TimelineEvent[] ) => void
+
+		// Tracks
+		setTracks: ( tracks: TrackProps[] ) => void
+		setActiveTrack: ( trackId: string | number | null, source?: string ) => void
+		toggleCaptions: ( newState?: boolean ) => void
+
+		// Video player controls
+		setCaptionStyles: ( updates: Partial<CaptionStyles> ) => void
+		handlePiPToggle: ( event: any ) => Promise<void>
+		seekPlayback: ( event: any ) => Promise<void>
+		setSeeking: ( isSeeking: boolean ) => void
+		setPlaybackRate: ( value: number ) => void
+		setVolume: ( value: number ) => void
+		endSeeking: ( event: any ) => void
+		toggleTimeDisplayType: () => void
+		seekTo: ( time: number ) => void
+		togglePlay: () => Promise<void>
+		calculateDuration: () => void
+		pause: () => Promise<void>
+		play: () => Promise<void>
+		loadDefaults: () => void
+		seekMinusTen: () => void
+		seekPlusTen: () => void
+		toggleMute: () => void
+
+		// Timeline event actions
+		handleClickOnEventChip: ( event: TimelineEvent ) => void
+		handleDeleteEvent: ( id: string | number ) => void
+		handleAddEvent: () => void
+
+		// Fullscreen event handler and toggler
+		toggleFullScreen: () => Promise<void>
+		handleFullScreenChange: () => void
+
+		// Keyboard event handler
+		handleKeyDown: ( event: any ) => void
+
+		// Reset
+		reset: () => void
+	}
+}
