@@ -23,5 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
+# AI Blueprint local workflow files
+.agents/
+.claude/
+blueprint/
+CLAUDE.md
+
 # Sample media for the dev page and playground (kept local, not in git)
 public/test-files/
