@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
-import { DEFAULT_VIDEO_PLAYER_CLASSES, EMPTY_ARRAY } from '../constants/defaults'
+import { EMPTY_ARRAY } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
+import { getPlayerConfig } from '../core/playerConfig'
 import { SyntheticEvent } from 'react'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now
@@ -16,22 +17,6 @@ export const VIDEO_PLAYER_STATUS = {
 	PLAYING: 'playing',
 	PAUSED: 'paused',
 } as const
-
-const defaultControls = {
-	volume: true,
-	seeking: true,
-	seekingforward: true,
-	seekPlus10: true,
-	seekMinus10: true,
-	forward: true,
-	backward: true,
-}
-
-const defaultEditOptions = {
-	canScrubTimelineEvents: false,
-	canDeleteTimelineEvents: false,
-	canAddTimelineEvents: false,
-}
 
 const normalizeEvents = ( events: TimelineEvent[] = [] ) => {
 	if ( !Array.isArray( events ) ) return []
@@ -60,8 +45,10 @@ const getSafePosition = ( time: number, duration: number ) => {
 	return Math.min( 100, Math.max( 0, ( time / duration ) * 100 ) )
 }
 
-export const createVideoPlayerStore = () =>
-	create<VideoPlayerStoreState>( ( set, get ) => ( {
+export const createVideoPlayerStore = () => {
+	const playerConfig = getPlayerConfig()
+
+	return create<VideoPlayerStoreState>( ( set, get ) => ( {
 
 		// Interval vars
 		_timelineEvents: [],
@@ -142,14 +129,11 @@ export const createVideoPlayerStore = () =>
 		selectedTrack: null,
 
 		// User preferenced configs
-		defaults: {
-			start: 0,
-			volume: 1,
-		},
-		controllerOptions: defaultControls,
-		editOptions: defaultEditOptions,
+		defaults: playerConfig.defaults,
+		controllerOptions: playerConfig.controllerOptions,
+		editOptions: playerConfig.editOptions,
 		editModePossible: false,
-		playbackRateOptions: [0.5, 0.75, 1, 1.5, 2],
+		playbackRateOptions: playerConfig.playbackRateOptions,
 		userEventCallbacks: {},
 
 		// Timeline events Callbacks
@@ -157,7 +141,7 @@ export const createVideoPlayerStore = () =>
 		onEventCallback: null,
 
 		// Defaults, user values mergables
-		classes: DEFAULT_VIDEO_PLAYER_CLASSES,
+		classes: playerConfig.classes,
 		icons: ICONS,
 
 		actions: {
@@ -258,9 +242,9 @@ export const createVideoPlayerStore = () =>
 
 			// Configs setters
 			setClasses: ( classes ) => set( { classes } ),
-			setDefaults: ( defaults ) => set( { defaults } ),
-			setControllerOptions: ( options ) => set( { controllerOptions: options } ),
-			setEditOptions: ( options ) => set( { editOptions: options } ),
+			setDefaults: ( defaults ) => set( state => ( { defaults: { ...state.defaults, ...defaults } } ) ),
+			setControllerOptions: ( options ) => set( state => ( { controllerOptions: { ...state.controllerOptions, ...options } } ) ),
+			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
 
 			setCallbacks: ( { onEvent, onEventsChange } ) => {
 				if ( typeof onEvent === 'function' ) {
@@ -1282,9 +1266,9 @@ export const createVideoPlayerStore = () =>
 					duration: 0,
 					videoDuration: 0,
 					volume: 1,
-					defaults: { start: 0, volume: 1 },
-					controllerOptions: defaultControls,
-					editOptions: defaultEditOptions,
+					defaults: playerConfig.defaults,
+					controllerOptions: playerConfig.controllerOptions,
+					editOptions: playerConfig.editOptions,
 					timelineEvents: [],
 					onEventsChangeCallback: null,
 					onEventCallback: null,
@@ -1292,3 +1276,4 @@ export const createVideoPlayerStore = () =>
 				} ),
 		}
 	} ) )
+}

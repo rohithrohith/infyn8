@@ -5,6 +5,7 @@ import type { VideoPlayerProps } from "../../types/video-player/player.types"
 
 import { useVideoPlayerStore as useStore, VideoPlayerProvider } from '../../contexts/VideoPlayerContext'
 import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
+import { getPlayerConfig } from '../playerConfig'
 
 import Controls from '../../components/video-player/control-areas/Controls'
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../constants/defaults'
@@ -20,12 +21,15 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         children,
         tracks = EMPTY_ARRAY,
         timelineData = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
+        controllerOptions,
+        editOptions,
+        defaults,
         ...extraProps
     } = props
 
     const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
 
-    const classes = useMemo( () => mergeVideoPlayerCssClasses( userClasses ), [userClasses] )
+    const classes = useMemo( () => mergeVideoPlayerCssClasses( userClasses, getPlayerConfig().classes ), [userClasses] )
 
     const {
         setVideoContainerRef: setContainerElement,
@@ -47,6 +51,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         loadTimelineEvents,
         setTimelineData,
         setClasses,
+        setControllerOptions,
+        setEditOptions,
+        setDefaults,
     } = useStore( ( state ) => state.actions )
 
     const videoElement = useStore( state => state.videoElement )
@@ -83,6 +90,18 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useEffect( () => {
         setClasses( classes )
     }, [classes] )
+
+    useEffect( () => {
+        if ( controllerOptions ) setControllerOptions( controllerOptions )
+    }, [controllerOptions] )
+
+    useEffect( () => {
+        if ( editOptions ) setEditOptions( editOptions )
+    }, [editOptions] )
+
+    useEffect( () => {
+        if ( defaults ) setDefaults( defaults )
+    }, [defaults] )
 
     useEffect( () => {
         setTimelineData( chapters, events )

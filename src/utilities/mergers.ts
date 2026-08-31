@@ -2,9 +2,10 @@ import { DEFAULT_VIDEO_PLAYER_CLASSES } from "../constants/defaults"
 import { VideoPlayerClasses } from '../types/video-player/defaults.types'
 
 export function mergeVideoPlayerCssClasses (
-    userClasses?: Partial<VideoPlayerClasses>
+    userClasses?: Partial<VideoPlayerClasses>,
+    baseClasses: VideoPlayerClasses = DEFAULT_VIDEO_PLAYER_CLASSES
 ): Required<VideoPlayerClasses> {
-    const merged = JSON.parse( JSON.stringify( DEFAULT_VIDEO_PLAYER_CLASSES ) )
+    const merged = JSON.parse( JSON.stringify( baseClasses ) )
 
     if ( !userClasses ) return merged;
 
