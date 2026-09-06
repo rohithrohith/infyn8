@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
-import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 
 
@@ -11,6 +11,7 @@ const PiPToggle = () => {
     const videoElement = useVideoPlayerStore( state => state.videoElement )
     const isPiPActive = useVideoPlayerStore( state => state.isPiPActive )
     const icons = useVideoPlayerStore( state => state.icons )
+    const shortcut = useKeyBindingLabel( 'togglePiP' )
     const { handlePiPToggle, setIsPiPActive } = useVideoPlayerStore( useShallow( state => ( {
         handlePiPToggle: state.actions.handlePiPToggle,
         setIsPiPActive: state.actions.setIsPiPActive,
@@ -46,6 +47,7 @@ const PiPToggle = () => {
             icon={icons.pip}
             onClick={handlePiPToggle}
             tooltip={isPiPActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
+            shortcuts={[[shortcut]]}
         />
     )
 }

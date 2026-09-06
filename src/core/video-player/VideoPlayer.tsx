@@ -24,6 +24,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         controllerOptions,
         editOptions,
         defaults,
+        keyBindings,
         ...extraProps
     } = props
 
@@ -54,6 +55,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setControllerOptions,
         setEditOptions,
         setDefaults,
+        setKeyBindings,
+        handleKeyDown,
     } = useStore( ( state ) => state.actions )
 
     const videoElement = useStore( state => state.videoElement )
@@ -104,6 +107,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [defaults] )
 
     useEffect( () => {
+        if ( keyBindings ) setKeyBindings( keyBindings )
+    }, [keyBindings] )
+
+    useEffect( () => {
         setTimelineData( chapters, events )
     }, [src] )
 
@@ -144,7 +151,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [videoElement, src, tracks] )
 
     return (
-        <div className={classes?.root} ref={setContainerElement} >
+        <div className={classes?.root} ref={setContainerElement} tabIndex={0} onKeyDown={handleKeyDown}>
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 

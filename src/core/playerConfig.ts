@@ -1,7 +1,8 @@
 import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
-import type { VideoPlayerControllerOptions, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
+import type { VideoPlayerControllerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
+import { resolveKeyBindings } from '../utilities/keyBindings'
 
 export interface ResolvedPlayerConfig {
 	classes: VideoPlayerClasses
@@ -10,7 +11,7 @@ export interface ResolvedPlayerConfig {
 	defaults: VideoPlayerDefaults
 	playbackRateOptions: number[]
 	seekStep: number
-	keyBindings: Record<string, string>
+	keyBindings: KeyBindingsMap
 	behaviorFlags: Record<string, boolean>
 }
 
@@ -22,8 +23,7 @@ export interface PlayerConfig {
 	playbackRateOptions?: number[]
 	// Reserved for build-plan feature 4 (+x/-x seek buttons) - not consumed yet.
 	seekStep?: number
-	// Reserved for build-plan feature 3 (key bindings) - not consumed yet.
-	keyBindings?: Record<string, string>
+	keyBindings?: Partial<KeyBindingsMap>
 	behaviorFlags?: Record<string, boolean>
 }
 
@@ -90,7 +90,7 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
 		playbackRateOptions: configuredPlayerConfig.playbackRateOptions ?? BUILT_IN_PLAYBACK_RATE_OPTIONS,
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
-		keyBindings: configuredPlayerConfig.keyBindings ?? {},
+		keyBindings: resolveKeyBindings( configuredPlayerConfig.keyBindings ).keyBindings,
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
 	}
 }

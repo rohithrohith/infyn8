@@ -5,6 +5,10 @@
 // Player configuration
 export { configurePlayer, getPlayerConfig, type PlayerConfig } from './core/playerConfig'
 
+// Key bindings
+export { DEFAULT_KEY_BINDINGS } from './constants/keyBindings'
+export type { KeyBindingAction, KeyBindingsMap } from './types/video-player/player.types'
+
 // Event handler service
 export { createEventBus, type EventBus, type EventCallback } from './core/eventBus'
 export { useVideoPlayerEvents, useVideoPlayerEvent } from './core/useVideoPlayerEvents'

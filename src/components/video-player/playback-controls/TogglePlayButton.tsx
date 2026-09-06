@@ -1,5 +1,5 @@
 import React, { memo, useEffect } from 'react'
-import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import VideoPlayerButton from '../VideoPlayerButton'
 
 function TogglePlayButton () {
@@ -10,6 +10,7 @@ function TogglePlayButton () {
   const classes = useVideoPlayerStore( ( state ) => state.classes )
   const { togglePlay } = useVideoPlayerStore( ( state ) => state.actions )
 
+  const shortcut = useKeyBindingLabel( 'togglePlay' )
 
   return (
     // <button onClick={togglePlay} className={classes.buttons.stretchedIconButton}>
@@ -17,7 +18,7 @@ function TogglePlayButton () {
     // </button>
     <VideoPlayerButton
       tooltip='Toggle play'
-      shortcuts={[["K"], ["Spacebar"]]}
+      shortcuts={[[shortcut]]}
       icon={!isPlaying ? icons.play : icons.pause}
       onClick={togglePlay}
     />

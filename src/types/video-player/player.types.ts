@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, SyntheticEvent } from 'react'
+import type { ComponentType, KeyboardEvent, ReactNode, SyntheticEvent } from 'react'
 import { Icons, VideoPlayerClasses } from './defaults.types'
 import type { EventBus } from '../../core/eventBus'
 import type { VideoPlayerEventKey } from '../../constants/events'
@@ -93,6 +93,18 @@ export interface VideoPlayerControllerOptions {
 	backward?: ControllerOptionValue
 }
 
+export type KeyBindingAction =
+	| 'togglePlay'
+	| 'seekForward'
+	| 'seekBackward'
+	| 'volumeUp'
+	| 'volumeDown'
+	| 'toggleMute'
+	| 'toggleFullscreen'
+	| 'togglePiP'
+
+export type KeyBindingsMap = Record<KeyBindingAction, string>
+
 export interface VideoPlayerEditOptions {
 	canScrubTimelineEvents?: boolean
 	canDeleteTimelineEvents?: boolean
@@ -120,6 +132,7 @@ interface CustomVideoPlayerProps {
 	defaults?: VideoPlayerDefaults
 	controllerOptions?: VideoPlayerControllerOptions
 	editOptions?: VideoPlayerEditOptions
+	keyBindings?: Partial<KeyBindingsMap>
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void
@@ -212,6 +225,8 @@ export interface VideoPlayerStoreState {
 	defaults: VideoPlayerDefaults,
 	controllerOptions: VideoPlayerControllerOptions,
 	editOptions: VideoPlayerEditOptions
+	keyBindings: KeyBindingsMap
+	actionsByKey: Partial<Record<string, KeyBindingAction>>
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
@@ -289,6 +304,7 @@ export interface VideoPlayerStoreState {
 		setCallbacks: ( callbacks: { onEvent?: ( payload: any ) => void; onEventsChange?: ( events: TimelineEvent[] ) => void } ) => void
 		setControllerOptions: ( options: VideoPlayerControllerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
+		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void
 		setTimelineEvents: ( events: TimelineEvent[] ) => void
 		setClasses: ( classes: VideoPlayerClasses ) => void
@@ -356,7 +372,7 @@ export interface VideoPlayerStoreState {
 		handleFullScreenChange: () => void
 
 		// Keyboard event handler
-		handleKeyDown: ( event: any ) => void
+		handleKeyDown: ( event: KeyboardEvent ) => void
 
 		// Reset
 		reset: () => void

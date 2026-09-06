@@ -6,7 +6,8 @@ import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/even
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { createEventBus } from '../core/eventBus'
-import { SyntheticEvent } from 'react'
+import { resolveKeyBindings } from '../utilities/keyBindings'
+import { KeyboardEvent, SyntheticEvent } from 'react'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now
 
@@ -50,6 +51,7 @@ const getSafePosition = ( time: number, duration: number ) => {
 export const createVideoPlayerStore = () => {
 	const playerConfig = getPlayerConfig()
 	const eventBus = createEventBus<VideoPlayerEventKey>()
+	const initialKeyBindings = resolveKeyBindings( playerConfig.keyBindings )
 
 	return create<VideoPlayerStoreState>( ( set, get ) => ( {
 
@@ -136,6 +138,8 @@ export const createVideoPlayerStore = () => {
 		defaults: playerConfig.defaults,
 		controllerOptions: playerConfig.controllerOptions,
 		editOptions: playerConfig.editOptions,
+		keyBindings: initialKeyBindings.keyBindings,
+		actionsByKey: initialKeyBindings.actionsByKey,
 		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 		userEventCallbacks: {},
@@ -252,6 +256,10 @@ export const createVideoPlayerStore = () => {
 			setDefaults: ( defaults ) => set( state => ( { defaults: { ...state.defaults, ...defaults } } ) ),
 			setControllerOptions: ( options ) => set( state => ( { controllerOptions: { ...state.controllerOptions, ...options } } ) ),
 			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
+			setKeyBindings: ( overrides ) => {
+				const resolved = resolveKeyBindings( playerConfig.keyBindings, overrides )
+				set( { keyBindings: resolved.keyBindings, actionsByKey: resolved.actionsByKey } )
+			},
 
 			setCallbacks: ( { onEvent, onEventsChange } ) => {
 				if ( typeof onEvent === 'function' ) {
@@ -755,39 +763,48 @@ export const createVideoPlayerStore = () => {
 
 				set( { selectedTrack: nextState ? selectedTrackDetails : null, activeTrack: nextState ? targetTrack : activeTrack, areCaptionsEnabled: nextState } )
 			},
-			handleKeyDown: ( event ) => {
-				const { controllerOptions, videoElement, actions } = get()
-				switch ( event.code ) {
-					case 'ArrowRight':
+			handleKeyDown: ( event: KeyboardEvent ) => {
+				const { actionsByKey, controllerOptions, videoElement, actions } = get()
+				const action = actionsByKey[event.code]
+				if ( !action ) return
+
+				switch ( action ) {
+					case 'togglePlay':
+						event.preventDefault()
+						actions.togglePlay()
+						break
+					case 'seekForward':
 						if ( controllerOptions?.seeking === false || controllerOptions?.forward === false ) return
 						actions.seekPlusTen()
 						break
-					case 'ArrowLeft':
+					case 'seekBackward':
 						if ( controllerOptions?.seeking === false || controllerOptions?.backward === false ) return
 						actions.seekMinusTen()
 						break
-					case 'ArrowUp':
+					case 'volumeUp': {
 						event.preventDefault()
-						if ( videoElement && videoElement!.volume + 0.1 <= 1 ) {
-							videoElement!.volume = videoElement!.volume + 0.1
-						}
-						break
-					case 'ArrowDown': {
-						if ( !videoElement ) break
-						event.preventDefault()
-						const nextVolume = Number( ( videoElement!.volume - 0.1 ).toFixed( 1 ) )
-						if ( nextVolume >= 0 ) {
-							videoElement!.volume = nextVolume
-							videoElement!.muted = nextVolume === 0
+						if ( videoElement && videoElement.volume + 0.1 <= 1 ) {
+							actions.setVolume( videoElement.volume + 0.1 )
 						}
 						break
 					}
-					case 'KeyF':
+					case 'volumeDown': {
+						if ( !videoElement ) break
+						event.preventDefault()
+						const nextVolume = Number( ( videoElement.volume - 0.1 ).toFixed( 1 ) )
+						if ( nextVolume >= 0 ) {
+							actions.setVolume( nextVolume )
+						}
+						break
+					}
+					case 'toggleMute':
+						actions.toggleMute()
+						break
+					case 'toggleFullscreen':
 						actions.toggleFullScreen()
 						break
-					case 'Space':
-						event.preventDefault()
-						actions.togglePlay()
+					case 'togglePiP':
+						actions.handlePiPToggle( event )
 						break
 					default:
 						break
@@ -1296,6 +1313,8 @@ export const createVideoPlayerStore = () => {
 					defaults: playerConfig.defaults,
 					controllerOptions: playerConfig.controllerOptions,
 					editOptions: playerConfig.editOptions,
+					keyBindings: initialKeyBindings.keyBindings,
+					actionsByKey: initialKeyBindings.actionsByKey,
 					timelineEvents: [],
 					onEventsChangeCallback: null,
 					onEventCallback: null,

@@ -2,7 +2,8 @@ import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { useStore as useZustandStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
-import { VideoPlayerStoreState } from '../types/video-player/player.types'
+import { KeyBindingAction, VideoPlayerStoreState } from '../types/video-player/player.types'
+import { getKeyBindingLabel } from '../utilities/keyBindings'
 
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
 const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>(null)
@@ -37,4 +38,9 @@ export function useVideoPlayerStore<T>(selector: (state: VideoPlayerStoreState) 
 
 export function useVideoPlayerEventBus() {
     return useVideoPlayerStore(state => state.eventBus)
+}
+
+export function useKeyBindingLabel(action: KeyBindingAction): string {
+    const key = useVideoPlayerStore(state => state.keyBindings[action])
+    return getKeyBindingLabel(key)
 }
