@@ -95,6 +95,12 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         subMenu: string,
     }
 
+    controlsOverflow: {
+        root: string,
+        moreButton: string,
+        popper: string,
+    }
+
     captions: {
         root: string,
         captionsText: string,
@@ -171,4 +177,5 @@ export interface Icons {
     pip: JSX.Element
     quality: JSX.Element
     close: JSX.Element
+    more: JSX.Element
 }

@@ -48,3 +48,11 @@ export interface CaptionsTogglerProps {
     variant?: 'menu' | 'switch-toggle' | 'popper' | 'settings-menu',
     onNavigateBack?: () => void
 }
+
+export interface ControlDescriptor {
+    id: string
+    /** Lower collapses first. Ignored when `essential` is true. */
+    priority: number
+    essential?: boolean
+    render: () => React.ReactNode
+}

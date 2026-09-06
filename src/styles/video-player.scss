@@ -571,3 +571,10 @@
 .buf-ren__settings-popper.opened {
   padding: 0;
 }
+
+.buf-ren__controls-overflow-popper {
+  padding: 5px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}

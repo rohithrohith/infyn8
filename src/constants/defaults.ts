@@ -55,6 +55,12 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         subMenu: "buf-ren__settings-submenu",
     },
 
+    controlsOverflow: {
+        root: "buf-ren__controls-overflow-root",
+        moreButton: "buf-ren__controls-overflow-more-btn",
+        popper: "buf-ren__popper buf-ren__controls-overflow-popper",
+    },
+
     captions: {
         root: 'buf-ren__captions-root',
         captionsText: 'buf-ren__captions-text',

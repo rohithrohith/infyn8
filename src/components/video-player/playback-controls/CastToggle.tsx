@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
+import MenuButton from '../../common/MenuButton'
 import { ICONS } from '../../../constants/icons'
 
 // Extend the global Window interface to include Chrome and Cast properties
@@ -12,7 +13,13 @@ declare global {
     }
 }
 
-const CastToggle: React.FC = () => {
+interface CastToggleProps {
+    variant?: 'icon-button' | 'menu'
+    /** Called after a session request fires, when rendered as a menu row (e.g. to close the menu). */
+    onSelect?: () => void
+}
+
+const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) => {
 
     const [isCastReady, setIsCastReady] = useState( false )
 
@@ -70,12 +77,20 @@ const CastToggle: React.FC = () => {
 
     console.log( isCastReady )
 
+    if ( variant === 'menu' ) {
+        return (
+            <MenuButton
+                item={{ value: 'cast', label: 'Cast', icon: ICONS.cast }}
+                onClick={() => { handleCastClick(); onSelect?.() }}
+            />
+        )
+    }
 
     return (
         <VideoPlayerButton
             variant="stretched"
             icon={ICONS.cast}
-            onClick={() => window.cast.framework.CastContext.getInstance().requestSession()}
+            onClick={handleCastClick}
         />
         // <button>
         //     <google-cast-launcher style={{ display: 'inline-block', width: '24px', height: '24px', cursor: 'pointer' }} />
