@@ -34,3 +34,7 @@ export function useVideoPlayerStore<T>(selector: (state: VideoPlayerStoreState) 
     const store = useVideoPlayerStoreInstance()
     return useZustandStore(store, selector)
 }
+
+export function useVideoPlayerEventBus() {
+    return useVideoPlayerStore(state => state.eventBus)
+}

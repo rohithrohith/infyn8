@@ -2,8 +2,10 @@ import { create } from 'zustand'
 import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
 import { EMPTY_ARRAY } from '../constants/defaults'
+import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
+import { createEventBus } from '../core/eventBus'
 import { SyntheticEvent } from 'react'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now
@@ -47,6 +49,7 @@ const getSafePosition = ( time: number, duration: number ) => {
 
 export const createVideoPlayerStore = () => {
 	const playerConfig = getPlayerConfig()
+	const eventBus = createEventBus<VideoPlayerEventKey>()
 
 	return create<VideoPlayerStoreState>( ( set, get ) => ( {
 
@@ -122,6 +125,7 @@ export const createVideoPlayerStore = () => {
 
 		// Timeline Custom Data (Custom UX improvements Data)
 		currentChapterIndex: 0,
+		announcedChapterIndex: null,
 		timelineChapters: [],
 		events: [],
 		tracks: [],
@@ -143,6 +147,9 @@ export const createVideoPlayerStore = () => {
 		// Defaults, user values mergables
 		classes: playerConfig.classes,
 		icons: ICONS,
+
+		// Event bus (one per instance, untouched by reset())
+		eventBus,
 
 		actions: {
 
@@ -268,8 +275,9 @@ export const createVideoPlayerStore = () => {
 			setWasPaused: ( value ) => set( { wasPaused: value } ),
 
 			setError: ( value ) => {
-				const { videoPlayerStatus } = get()
+				const { videoPlayerStatus, eventBus } = get()
 				set( { error: value, videoPlayerStatus: value ? VIDEO_PLAYER_STATUS.ERROR : videoPlayerStatus } )
+				if ( value ) eventBus.emit( VIDEO_PLAYER_EVENTS.ERROR, value )
 			},
 
 			setIsBuffering: ( value ) => {
@@ -482,18 +490,21 @@ export const createVideoPlayerStore = () => {
 				set( { duration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0, videoDuration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0 } )
 			},
 			toggleMute: () => {
-				const { videoElement } = get()
+				const { videoElement, eventBus } = get()
 				if ( !videoElement ) return
 				videoElement.muted = !videoElement.muted
-				set( { volume: videoElement.muted ? 0 : videoElement.volume, isMuted: videoElement.muted } )
+				const volume = videoElement.muted ? 0 : videoElement.volume
+				set( { volume, isMuted: videoElement.muted } )
+				eventBus.emit( VIDEO_PLAYER_EVENTS.VOLUME_CHANGE, volume, videoElement.muted )
 			},
 			setVolume: ( value ) => {
-				const { videoElement } = get()
+				const { videoElement, eventBus } = get()
 				if ( videoElement ) {
 					videoElement.volume = value
 					videoElement.muted = value === 0
 				}
 				set( { volume: value, isMuted: value === 0 } )
+				eventBus.emit( VIDEO_PLAYER_EVENTS.VOLUME_CHANGE, value, value === 0 )
 			},
 			togglePlay: async () => {
 				const { videoElement } = get()
@@ -608,7 +619,7 @@ export const createVideoPlayerStore = () => {
 			},
 
 			endSeeking: async () => {
-				const { actions, controlsContainerRef, wasPaused, isSeeking, timelineContainerRef } = get()
+				const { actions, controlsContainerRef, wasPaused, isSeeking, timelineContainerRef, videoElement, eventBus } = get()
 				if ( isSeeking ) {
 					console.log( "Ending Scrubbing" )
 
@@ -619,23 +630,26 @@ export const createVideoPlayerStore = () => {
 						set( { wasPaused: false } )
 						await actions.play()
 					}
+					if ( videoElement ) eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
 				}
 
 			},
 			seekPlusTen: () => {
-				const { videoElement } = get()
+				const { videoElement, eventBus } = get()
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime + 10
 				videoElement.currentTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
 			},
 			seekMinusTen: () => {
-				const { videoElement } = get()
+				const { videoElement, eventBus } = get()
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime - 10
 				videoElement.currentTime = newTime <= 0 ? 0 : newTime
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
 			},
 			toggleFullScreen: async () => {
-				const { fullscreenElement, videoContainerRef } = get()
+				const { fullscreenElement, videoContainerRef, eventBus } = get()
 				const container = fullscreenElement || videoContainerRef
 				if ( !container ) return
 				if ( !document.fullscreenElement ) {
@@ -653,6 +667,7 @@ export const createVideoPlayerStore = () => {
 					}
 					set( { isInFullscreenMode: true } )
 					container.classList.add( 'fullscreen' )
+					eventBus.emit( VIDEO_PLAYER_EVENTS.FULLSCREEN_CHANGE, true )
 				} else {
 					if ( document.exitFullscreen ) {
 						await document.exitFullscreen()
@@ -663,13 +678,15 @@ export const createVideoPlayerStore = () => {
 					}
 					set( { isInFullscreenMode: false } )
 					container.classList.remove( 'fullscreen' )
+					eventBus.emit( VIDEO_PLAYER_EVENTS.FULLSCREEN_CHANGE, false )
 				}
 			},
 			seekTo: ( time ) => {
-				const { videoElement, duration } = get()
+				const { videoElement, duration, eventBus } = get()
 				const safeTime = Math.max( 0, Math.min( duration || 0, time ) )
 				if ( videoElement ) videoElement.currentTime = safeTime
 				set( { currentTime: safeTime } )
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, safeTime )
 			},
 			handleFullScreenChange: () => {
 				const { videoContainerRef } = get()
@@ -839,7 +856,8 @@ export const createVideoPlayerStore = () => {
 				},
 				handleError: ( event ) => {
 					const { actions } = get()
-					actions.setError( true )
+					const videoElement = event.target as HTMLVideoElement | null
+					actions.setError( videoElement?.error ?? true )
 					actions.setLoadingStatus( false )
 				},
 				handlePlaying: ( event ) => {
@@ -852,17 +870,19 @@ export const createVideoPlayerStore = () => {
 					actions.setLoadingStatus( true )
 				},
 				handlePlay: ( event ) => {
-					const { controlsContainerRef, actions } = get()
+					const { controlsContainerRef, actions, eventBus } = get()
 					actions.setIsPaused( false )
 					controlsContainerRef?.classList.remove( 'paused' )
 					actions.setShowReplayBtn( false )
 					set( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PLAYING, isPlaying: true } )
+					eventBus.emit( VIDEO_PLAYER_EVENTS.PLAY )
 				},
 				handlePause: ( event ) => {
-					const { controlsContainerRef, actions } = get()
+					const { controlsContainerRef, actions, eventBus } = get()
 					actions.setIsPaused( true )
 					controlsContainerRef?.classList.add( 'paused' )
 					set( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PAUSED, isPlaying: false } )
+					eventBus.emit( VIDEO_PLAYER_EVENTS.PAUSE )
 				},
 				handleVolumeChange: ( event ) => {
 					const { videoElement } = get()
@@ -906,6 +926,7 @@ export const createVideoPlayerStore = () => {
 						duration,
 						lastTime,
 						maxTimeWatched,
+						eventBus,
 					} = get()
 
 					if ( !videoElement || !timelineContainerRef ) return
@@ -921,6 +942,7 @@ export const createVideoPlayerStore = () => {
 
 					// 2. Zustand state updates
 					set( { currentTime } )
+					eventBus.emit( VIDEO_PLAYER_EVENTS.TIME_UPDATE, currentTime )
 
 					if ( currentTime > maxTimeWatched ) {
 						set( { maxTimeWatched: currentTime } )
@@ -1153,7 +1175,12 @@ export const createVideoPlayerStore = () => {
 										}
 									} )
 
+									const { eventBus, announcedChapterIndex } = get()
 									set( { currentChapterIndex: currentChapter } )
+									if ( currentChapter !== announcedChapterIndex ) {
+										set( { announcedChapterIndex: currentChapter } )
+										eventBus.emit( VIDEO_PLAYER_EVENTS.CHAPTER_CHANGE, currentChapter )
+									}
 								}
 							}
 

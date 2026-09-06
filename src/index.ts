@@ -5,6 +5,11 @@
 // Player configuration
 export { configurePlayer, getPlayerConfig, type PlayerConfig } from './core/playerConfig'
 
+// Event handler service
+export { createEventBus, type EventBus, type EventCallback } from './core/eventBus'
+export { useVideoPlayerEvents, useVideoPlayerEvent } from './core/useVideoPlayerEvents'
+export { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from './constants/events'
+
 // // Types
 // export type { ThemeClasses } from './types/theme'
 // export type { SlotProps, PlayerPlugin } from './types/plugin'

@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode, SyntheticEvent } from 'react'
 import { Icons, VideoPlayerClasses } from './defaults.types'
+import type { EventBus } from '../../core/eventBus'
+import type { VideoPlayerEventKey } from '../../constants/events'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
@@ -196,6 +198,9 @@ export interface VideoPlayerStoreState {
 
 	// Timeline Custom Data (Custom UX improvements Data)
 	currentChapterIndex: number
+	// Last chapter index actually announced via the chapterchange event bus key. Kept separate
+	// from currentChapterIndex, whose 0 default would otherwise collide with a real chapter index.
+	announcedChapterIndex: number | null
 	timelineChapters?: TimelineChapter[]
 	timelineEvents?: TimelineEvent[]
 	tracks: TrackProps[],
@@ -224,6 +229,9 @@ export interface VideoPlayerStoreState {
 	// Defaults, user values mergables
 	classes: VideoPlayerClasses,
 	icons: Icons,
+
+	// Event bus (one per instance, not reset by actions.reset())
+	eventBus: EventBus<VideoPlayerEventKey>,
 
 	actions: {
 
