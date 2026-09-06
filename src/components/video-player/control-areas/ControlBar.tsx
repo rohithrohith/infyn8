@@ -1,17 +1,17 @@
 import { useShallow } from 'zustand/react/shallow'
-import { ICONS } from '../../../constants/icons'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import FullscreenToggler from '../playback-controls/FullscreenToggler'
 import PlaybackRateController from '../playback-controls/PlaybackRateController'
 import TogglePlayButton from '../playback-controls/TogglePlayButton'
 import VolumeController from '../playback-controls/VolumeController'
-import VideoPlayerButton from '../VideoPlayerButton'
 import CaptionsToggler from '../playback-controls/CaptionsToggler'
 import Settings from '../playback-controls/Settings'
 import VideoTimeDisplay from '../playback-controls/VideoTimeDisplay'
 import CastToggle from '../playback-controls/CastToggle'
 import ChaptersButton from '../playback-controls/ChaptersButton'
 import PiPToggle from '../playback-controls/PipToggle'
+import SeekBackwardButton from '../playback-controls/SeekBackwardButton'
+import SeekForwardButton from '../playback-controls/SeekForwardButton'
 
 const ControlBar = () => {
     const { classes, areCaptionsAvailable } = useVideoPlayerStore( useShallow( ( state ) => ( {
@@ -27,10 +27,10 @@ const ControlBar = () => {
                 <div className={classes.controlBtnsGroup}>
                     <TogglePlayButton />
                 </div>
-                {/* <div className={classes.controlBtnsGroup}>
-                    <VideoPlayerButton className='transform-rotate-180' icon={ICONS.seekBackward} variant='stretched' />
-                    <VideoPlayerButton icon={ICONS.seekBackward} variant='stretched' />
-                </div> */}
+                <div className={classes.controlBtnsGroup}>
+                    <SeekBackwardButton />
+                    <SeekForwardButton />
+                </div>
                 <div className={classes.controlBtnsGroup}>
                     <VolumeController />
                 </div>

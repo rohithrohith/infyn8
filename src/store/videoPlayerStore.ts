@@ -140,6 +140,7 @@ export const createVideoPlayerStore = () => {
 		editOptions: playerConfig.editOptions,
 		keyBindings: initialKeyBindings.keyBindings,
 		actionsByKey: initialKeyBindings.actionsByKey,
+		seekStep: playerConfig.seekStep,
 		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 		userEventCallbacks: {},
@@ -260,6 +261,7 @@ export const createVideoPlayerStore = () => {
 				const resolved = resolveKeyBindings( playerConfig.keyBindings, overrides )
 				set( { keyBindings: resolved.keyBindings, actionsByKey: resolved.actionsByKey } )
 			},
+			setSeekStep: ( value ) => set( { seekStep: value } ),
 
 			setCallbacks: ( { onEvent, onEventsChange } ) => {
 				if ( typeof onEvent === 'function' ) {
@@ -643,16 +645,18 @@ export const createVideoPlayerStore = () => {
 
 			},
 			seekPlusTen: () => {
-				const { videoElement, eventBus } = get()
+				const { videoElement, eventBus, seekStep, controllerOptions } = get()
+				if ( controllerOptions?.seeking === false || controllerOptions?.forward === false ) return
 				if ( !videoElement ) return
-				const newTime = videoElement.currentTime + 10
+				const newTime = videoElement.currentTime + seekStep
 				videoElement.currentTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
 			},
 			seekMinusTen: () => {
-				const { videoElement, eventBus } = get()
+				const { videoElement, eventBus, seekStep, controllerOptions } = get()
+				if ( controllerOptions?.seeking === false || controllerOptions?.backward === false ) return
 				if ( !videoElement ) return
-				const newTime = videoElement.currentTime - 10
+				const newTime = videoElement.currentTime - seekStep
 				videoElement.currentTime = newTime <= 0 ? 0 : newTime
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
 			},
@@ -764,7 +768,7 @@ export const createVideoPlayerStore = () => {
 				set( { selectedTrack: nextState ? selectedTrackDetails : null, activeTrack: nextState ? targetTrack : activeTrack, areCaptionsEnabled: nextState } )
 			},
 			handleKeyDown: ( event: KeyboardEvent ) => {
-				const { actionsByKey, controllerOptions, videoElement, actions } = get()
+				const { actionsByKey, videoElement, actions } = get()
 				const action = actionsByKey[event.code]
 				if ( !action ) return
 
@@ -774,11 +778,9 @@ export const createVideoPlayerStore = () => {
 						actions.togglePlay()
 						break
 					case 'seekForward':
-						if ( controllerOptions?.seeking === false || controllerOptions?.forward === false ) return
 						actions.seekPlusTen()
 						break
 					case 'seekBackward':
-						if ( controllerOptions?.seeking === false || controllerOptions?.backward === false ) return
 						actions.seekMinusTen()
 						break
 					case 'volumeUp': {
@@ -1315,6 +1317,7 @@ export const createVideoPlayerStore = () => {
 					editOptions: playerConfig.editOptions,
 					keyBindings: initialKeyBindings.keyBindings,
 					actionsByKey: initialKeyBindings.actionsByKey,
+					seekStep: playerConfig.seekStep,
 					timelineEvents: [],
 					onEventsChangeCallback: null,
 					onEventCallback: null,

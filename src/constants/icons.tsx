@@ -1,4 +1,4 @@
-import { ArrowLeft, Captions, CaptionsOff, Cast, Check, ChevronRight, CircleGauge, ClosedCaption, FastForward, Hd, Maximize, Minimize, Pause, PictureInPicture, PictureInPicture2, Play, Settings, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeOff } from 'lucide-react'
+import { ArrowLeft, Captions, CaptionsOff, Cast, Check, ChevronRight, CircleGauge, ClosedCaption, FastForward, Hd, Maximize, Minimize, Pause, PictureInPicture, PictureInPicture2, Play, Rewind, Settings, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeOff } from 'lucide-react'
 import { DEFAULT_VIDEO_PLAYER_CLASSES as c } from './defaults'
 import { Icons } from '../types/video-player/defaults.types'
 
@@ -18,7 +18,7 @@ export const ICONS: Icons = {
     skipForward: <SkipForward className={c.icon} />,
     skipBackward: <SkipBack className={c.icon} />,
     seekForward: <FastForward className={c.icon} />,
-    seekBackward: <FastForward className={c.icon} />,
+    seekBackward: <Rewind className={c.icon} />,
     playbackSpeed: <CircleGauge className={c.icon} />,
 
     // Fullscreen

@@ -133,6 +133,7 @@ interface CustomVideoPlayerProps {
 	controllerOptions?: VideoPlayerControllerOptions
 	editOptions?: VideoPlayerEditOptions
 	keyBindings?: Partial<KeyBindingsMap>
+	seekStep?: number
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void
@@ -227,6 +228,7 @@ export interface VideoPlayerStoreState {
 	editOptions: VideoPlayerEditOptions
 	keyBindings: KeyBindingsMap
 	actionsByKey: Partial<Record<string, KeyBindingAction>>
+	seekStep: number
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
@@ -305,6 +307,7 @@ export interface VideoPlayerStoreState {
 		setControllerOptions: ( options: VideoPlayerControllerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
+		setSeekStep: ( value: number ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void
 		setTimelineEvents: ( events: TimelineEvent[] ) => void
 		setClasses: ( classes: VideoPlayerClasses ) => void
