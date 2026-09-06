@@ -3,7 +3,7 @@ import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps,
 import { ICONS } from '../constants/icons'
 import { EMPTY_ARRAY } from '../constants/defaults'
 import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
-import { _normalizeTimelineChapters, _normalizeTimelineEvents, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
+import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { createEventBus } from '../core/eventBus'
 import { resolveKeyBindings } from '../utilities/keyBindings'
@@ -564,7 +564,7 @@ export const createVideoPlayerStore = () => {
 			},
 
 			seekPlayback: async ( event ) => {
-				const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, controllerOptions, actions, isSeeking, controlsContainerRef } = get()
+				const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, controllerOptions, actions, isSeeking, controlsContainerRef, timelineChapters } = get()
 
 				if ( !timelineContainerRef || !videoElement || !controlsContainerRef ) return
 
@@ -615,10 +615,11 @@ export const createVideoPlayerStore = () => {
 								timelinePercent: percent
 							}
 						} )
-						videoElement.currentTime = targetTime
-						timelineContainerRef.style.setProperty( '--player-progress-seconds', `${targetTime}` )
-						timelineContainerRef.style.setProperty( '--player-progress-percentage', `${( targetTime / videoElement.duration ) * 100}%` )
-						timelineContainerRef.style.setProperty( '--player-progress-ratio', `${( targetTime / videoElement.duration )}` )
+						const guardedTargetTime = _resolveChapterSeekTarget( timelineChapters ?? [], targetTime )
+						videoElement.currentTime = guardedTargetTime
+						timelineContainerRef.style.setProperty( '--player-progress-seconds', `${guardedTargetTime}` )
+						timelineContainerRef.style.setProperty( '--player-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
+						timelineContainerRef.style.setProperty( '--player-progress-ratio', `${( guardedTargetTime / videoElement.duration )}` )
 						actions.updateTimelineCssVars()
 					}
 					set( { wasPaused: storedVideoPausedState } )
@@ -645,20 +646,24 @@ export const createVideoPlayerStore = () => {
 
 			},
 			seekPlusTen: () => {
-				const { videoElement, eventBus, seekStep, controllerOptions } = get()
+				const { videoElement, eventBus, seekStep, controllerOptions, timelineChapters } = get()
 				if ( controllerOptions?.seeking === false || controllerOptions?.forward === false ) return
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime + seekStep
-				videoElement.currentTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
-				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
+				const clampedTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
+				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
+				videoElement.currentTime = guardedTime
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
 			},
 			seekMinusTen: () => {
-				const { videoElement, eventBus, seekStep, controllerOptions } = get()
+				const { videoElement, eventBus, seekStep, controllerOptions, timelineChapters } = get()
 				if ( controllerOptions?.seeking === false || controllerOptions?.backward === false ) return
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime - seekStep
-				videoElement.currentTime = newTime <= 0 ? 0 : newTime
-				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, videoElement.currentTime )
+				const clampedTime = newTime <= 0 ? 0 : newTime
+				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
+				videoElement.currentTime = guardedTime
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
 			},
 			toggleFullScreen: async () => {
 				const { fullscreenElement, videoContainerRef, eventBus } = get()
@@ -694,11 +699,12 @@ export const createVideoPlayerStore = () => {
 				}
 			},
 			seekTo: ( time ) => {
-				const { videoElement, duration, eventBus } = get()
+				const { videoElement, duration, eventBus, timelineChapters } = get()
 				const safeTime = Math.max( 0, Math.min( duration || 0, time ) )
-				if ( videoElement ) videoElement.currentTime = safeTime
-				set( { currentTime: safeTime } )
-				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, safeTime )
+				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], safeTime )
+				if ( videoElement ) videoElement.currentTime = guardedTime
+				set( { currentTime: guardedTime } )
+				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
 			},
 			handleFullScreenChange: () => {
 				const { videoContainerRef } = get()

@@ -29,6 +29,7 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         timelineChapters: "buf-ren__timeline-chapters",
         chapterContainer: "buf-ren__timeline-chapter-container",
         chapterBlock: "buf-ren__timeline-chapter-block",
+        chapterLocked: "buf-ren__timeline-chapter-locked",
         chapterSeparator: "buf-ren__timeline-chapter-seperator",
         buffer: "buf-ren__timeline-buffer",
         progress: "buf-ren__timeline-progress",

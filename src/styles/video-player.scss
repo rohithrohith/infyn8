@@ -10,6 +10,7 @@
   --timeline-hovered-height: 10px;
   --timeline-timeline-focused-height: 6px;
   --timeline-default-height: 4px;
+  --timeline-chapter-locked-bg: rgba(120, 30, 30, 0.75);
   --event-marker-color: #ffc700;
 
   --caption-bg: #000000;
@@ -147,6 +148,10 @@
     flex-grow: 1;
     height: 100%;
     position: relative;
+  }
+
+  &-chapter-locked {
+    background: var(--timeline-chapter-locked-bg);
   }
 
   &-buffer {

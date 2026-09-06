@@ -80,6 +80,7 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         chapterContainer: string,
         chapterSeparator: string,
         chapterBlock: string,
+        chapterLocked: string,
         buffer: string,
         progress: string,
         currentTimeMarker: string,

@@ -63,6 +63,21 @@ export const _normalizeTimelineChapters = (
     return normalized
 }
 
+export const _resolveChapterSeekTarget = ( chapters: TimelineChapter[], time: number ): number => {
+    const index = chapters.findIndex( ( ch ) => time >= ch.startTime && time < ch.endTime )
+
+    if ( index === -1 || chapters[index].playable !== false ) {
+        return time
+    }
+
+    let firstUnplayableIndex = index
+    while ( chapters[firstUnplayableIndex - 1]?.playable === false ) {
+        firstUnplayableIndex = firstUnplayableIndex - 1
+    }
+
+    return Math.max( 0, chapters[firstUnplayableIndex].startTime - 5 )
+}
+
 export const _normalizeTimelineEvents = ( events: TimelineEvent[] ): TimelineEvent[] => {
     if ( !events || events.length === 0 ) {
         return []

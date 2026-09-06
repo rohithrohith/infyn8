@@ -3,6 +3,7 @@ import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { EMPTY_ARRAY } from '../../../constants/defaults'
 import { useEffect } from 'react'
 import TimelinePreviewContainer from './TimelinePreviewContainer'
+import { combineClasses } from '../../../utilities/mergers'
 
 const Timeline = () => {
     const {
@@ -81,7 +82,7 @@ const Timeline = () => {
                                     ['--chapter-end-seconds' as any]: chapter.endTime || videoDuration,
                                 }}
                             >
-                                <div className={classes.timeline.chapterBlock}>
+                                <div className={combineClasses( classes.timeline.chapterBlock, chapter.playable === false && classes.timeline.chapterLocked )}>
                                     <div className={classes.timeline.buffer} />
                                     <div className={classes.timeline.progress} />
                                 </div>
