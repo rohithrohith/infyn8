@@ -14,6 +14,9 @@ export { createEventBus, type EventBus, type EventCallback } from './core/eventB
 export { useVideoPlayerEvents, useVideoPlayerEvent } from './core/useVideoPlayerEvents'
 export { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from './constants/events'
 
+// Chapters list (standalone, prop-driven)
+export { default as ChaptersList, type ChaptersListProps } from './components/video-player/chapters/ChaptersList'
+
 // // Types
 // export type { ThemeClasses } from './types/theme'
 // export type { SlotProps, PlayerPlugin } from './types/plugin'

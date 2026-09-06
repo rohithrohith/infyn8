@@ -1,6 +1,8 @@
 // Data normalizers and other helper functions for the VideoPlayer component
 
 import { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
+import type { CSSProperties } from 'react'
 
 
 export const captionSettingsToCssVarsMap = {
@@ -76,6 +78,31 @@ export const _resolveChapterSeekTarget = ( chapters: TimelineChapter[], time: nu
     }
 
     return Math.max( 0, chapters[firstUnplayableIndex].startTime - 5 )
+}
+
+export const getSpritesheetThumbnailStyle = ( time: number, config: Partial<TimelinePreviewProps> ): CSSProperties | null => {
+    if ( config.variant === 'native' || !config.src ) return null
+
+    const {
+        src,
+        interval = 2,
+        columns = 20,
+        rows = 17,
+        thumbWidth = 160,
+        thumbHeight = 90,
+    } = config
+
+    const frameIndex = Math.floor( time / interval )
+    const col = frameIndex % columns
+    const row = Math.floor( frameIndex / columns )
+
+    return {
+        backgroundImage: `url("${src}")`,
+        backgroundPosition: `-${col * thumbWidth}px -${row * thumbHeight}px`,
+        backgroundSize: `${columns * thumbWidth}px ${rows * thumbHeight}px`,
+        width: thumbWidth,
+        height: thumbHeight,
+    }
 }
 
 export const _normalizeTimelineEvents = ( events: TimelineEvent[] ): TimelineEvent[] => {

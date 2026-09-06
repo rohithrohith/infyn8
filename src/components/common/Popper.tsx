@@ -42,73 +42,72 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
             const anchorRect = anchorRef.current!.getBoundingClientRect()
             const popperRect = popperRef.current!.getBoundingClientRect()
 
-            // Absolute baseline offsets considering window scrolling
-            const scrollY = window.scrollY
-            const scrollX = window.scrollX
+            // The wrapper's `position: absolute` containing block is `container` when one is
+            // given (it portals there), otherwise the document itself - so measure the anchor
+            // relative to whichever element actually establishes that containing block, not
+            // always the viewport/page.
+            const containerRect = container?.getBoundingClientRect()
+            const offsetTop = containerRect ? containerRect.top : -window.scrollY
+            const offsetLeft = containerRect ? containerRect.left : -window.scrollX
 
             let top = 0
             let left = 0
 
-
             switch ( placement ) {
                 // --- TOP PLACEMENTS ---
                 case 'top':
-                    top = anchorRect.top + scrollY - popperRect.height - offset
-                    left = anchorRect.left + scrollX + ( anchorRect.width / 2 ) - ( popperRect.width / 2 )
-                    console.log( anchorRect, { top, left } )
-
+                    top = anchorRect.top - offsetTop - popperRect.height - offset
+                    left = anchorRect.left - offsetLeft + ( anchorRect.width / 2 ) - ( popperRect.width / 2 )
                     break
                 case 'top-start':
-                    top = anchorRect.top + scrollY - popperRect.height - offset
-                    left = anchorRect.left + scrollX
-                    console.log( anchorRect, { top, left } )
+                    top = anchorRect.top - offsetTop - popperRect.height - offset
+                    left = anchorRect.left - offsetLeft
                     break
                 case 'top-end':
-                    top = anchorRect.top + scrollY - popperRect.height - offset
-                    left = anchorRect.left + scrollX + anchorRect.width - popperRect.width
-                    console.log( anchorRect, { top, left } )
+                    top = anchorRect.top - offsetTop - popperRect.height - offset
+                    left = anchorRect.left - offsetLeft + anchorRect.width - popperRect.width
                     break
 
                 // --- BOTTOM PLACEMENTS ---
                 case 'bottom':
-                    top = anchorRect.bottom + scrollY + offset
-                    left = anchorRect.left + scrollX + ( anchorRect.width / 2 ) - ( popperRect.width / 2 )
+                    top = anchorRect.bottom - offsetTop + offset
+                    left = anchorRect.left - offsetLeft + ( anchorRect.width / 2 ) - ( popperRect.width / 2 )
                     break
                 case 'bottom-start':
-                    top = anchorRect.bottom + scrollY + offset
-                    left = anchorRect.left + scrollX
+                    top = anchorRect.bottom - offsetTop + offset
+                    left = anchorRect.left - offsetLeft
                     break
                 case 'bottom-end':
-                    top = anchorRect.bottom + scrollY + offset
-                    left = anchorRect.left + scrollX + anchorRect.width - popperRect.width
+                    top = anchorRect.bottom - offsetTop + offset
+                    left = anchorRect.left - offsetLeft + anchorRect.width - popperRect.width
                     break
 
                 // --- LEFT PLACEMENTS ---
                 case 'left':
-                    top = anchorRect.top + scrollY + ( anchorRect.height / 2 ) - ( popperRect.height / 2 )
-                    left = anchorRect.left + scrollX - popperRect.width - offset
+                    top = anchorRect.top - offsetTop + ( anchorRect.height / 2 ) - ( popperRect.height / 2 )
+                    left = anchorRect.left - offsetLeft - popperRect.width - offset
                     break
                 case 'left-start':
-                    top = anchorRect.top + scrollY
-                    left = anchorRect.left + scrollX - popperRect.width - offset
+                    top = anchorRect.top - offsetTop
+                    left = anchorRect.left - offsetLeft - popperRect.width - offset
                     break
                 case 'left-end':
-                    top = anchorRect.bottom + scrollY - popperRect.height
-                    left = anchorRect.left + scrollX - popperRect.width - offset
+                    top = anchorRect.bottom - offsetTop - popperRect.height
+                    left = anchorRect.left - offsetLeft - popperRect.width - offset
                     break
 
                 // --- RIGHT PLACEMENTS ---
                 case 'right':
-                    top = anchorRect.top + scrollY + ( anchorRect.height / 2 ) - ( popperRect.height / 2 )
-                    left = anchorRect.right + scrollX + offset
+                    top = anchorRect.top - offsetTop + ( anchorRect.height / 2 ) - ( popperRect.height / 2 )
+                    left = anchorRect.right - offsetLeft + offset
                     break
                 case 'right-start':
-                    top = anchorRect.top + scrollY
-                    left = anchorRect.right + scrollX + offset
+                    top = anchorRect.top - offsetTop
+                    left = anchorRect.right - offsetLeft + offset
                     break
                 case 'right-end':
-                    top = anchorRect.bottom + scrollY - popperRect.height
-                    left = anchorRect.right + scrollX + offset
+                    top = anchorRect.bottom - offsetTop - popperRect.height
+                    left = anchorRect.right - offsetLeft + offset
                     break
             }
 
@@ -126,7 +125,7 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
             window.removeEventListener( 'resize', updatePosition )
             window.removeEventListener( 'scroll', updatePosition, true )
         }
-    }, [isOpen, anchorRef, placement, position] )
+    }, [isOpen, anchorRef, placement, position, container] )
 
     useEffect( () => {
         if ( !isOpen ) return

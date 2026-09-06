@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { formatDuration } from '../../../utilities/video-player/helpers'
 
-interface TimelinePreviewProps {
+export interface TimelinePreviewProps {
     variant?: 'spritesheet' | 'native'
     src?: string
     interval?: number

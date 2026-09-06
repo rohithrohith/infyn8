@@ -1,5 +1,5 @@
 import { VideoPlayer } from './core/video-player/VideoPlayer'
-import { TimelineChapter, TimelineData, TimelineEvent, TrackProps } from './types/video-player/player.types'
+import { TimelineData, TimelineEvent, TrackProps } from './types/video-player/player.types'
 
 const sampleEvents = [
 	{

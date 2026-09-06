@@ -61,6 +61,22 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         captionsContainer: 'buf-ren__captions-container',
     },
 
+    chaptersList: {
+        root: "buf-ren__chapters-list",
+        item: "buf-ren__chapters-list-item",
+        itemLocked: "buf-ren__chapters-list-item-locked",
+        itemActive: "buf-ren__chapters-list-item-active",
+        itemThumbnail: "buf-ren__chapters-list-item-thumbnail",
+        itemContent: "buf-ren__chapters-list-item-content",
+        itemTitle: "buf-ren__chapters-list-item-title",
+        itemTime: "buf-ren__chapters-list-item-time",
+        itemDescription: "buf-ren__chapters-list-item-description",
+        popper: "buf-ren__popper buf-ren__chapters-popper",
+        overlayHeader: "buf-ren__chapters-overlay-header",
+        overlayTitle: "buf-ren__chapters-overlay-title",
+        closeButton: "buf-ren__chapters-overlay-close",
+    },
+
     popper: {
         wrapper: "buf-ren__popper-wrapper",
         root: "buf-ren__popper"

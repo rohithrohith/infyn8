@@ -101,6 +101,21 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         captionsContainer: string,
     }
 
+    chaptersList: {
+        root: string,
+        item: string,
+        itemLocked: string,
+        itemActive: string,
+        itemThumbnail: string,
+        itemContent: string,
+        itemTitle: string,
+        itemTime: string,
+        itemDescription: string,
+        popper: string,
+        overlayHeader: string,
+        overlayTitle: string,
+        closeButton: string,
+    }
 
     playPauseIndicator: string,
 
@@ -147,4 +162,5 @@ export interface Icons {
     cast: JSX.Element
     pip: JSX.Element
     quality: JSX.Element
+    close: JSX.Element
 }

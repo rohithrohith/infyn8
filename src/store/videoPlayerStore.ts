@@ -141,6 +141,7 @@ export const createVideoPlayerStore = () => {
 		keyBindings: initialKeyBindings.keyBindings,
 		actionsByKey: initialKeyBindings.actionsByKey,
 		seekStep: playerConfig.seekStep,
+		previewConfig: null,
 		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 		userEventCallbacks: {},
@@ -262,6 +263,7 @@ export const createVideoPlayerStore = () => {
 				set( { keyBindings: resolved.keyBindings, actionsByKey: resolved.actionsByKey } )
 			},
 			setSeekStep: ( value ) => set( { seekStep: value } ),
+			setPreviewConfig: ( config ) => set( { previewConfig: config } ),
 
 			setCallbacks: ( { onEvent, onEventsChange } ) => {
 				if ( typeof onEvent === 'function' ) {
@@ -397,7 +399,10 @@ export const createVideoPlayerStore = () => {
 						startTime: ch.startTime,
 						endTime: ch.endTime,
 						title: ch.title,
-						id: cueId
+						id: cueId,
+						description: ch.description,
+						thumbnail: ch.thumbnail,
+						playable: ch.playable,
 					} )
 				} )
 
