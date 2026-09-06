@@ -117,6 +117,14 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         closeButton: string,
     }
 
+    transcript: {
+        root: string,
+        item: string,
+        itemActive: string,
+        itemTime: string,
+        itemText: string,
+    }
+
     playPauseIndicator: string,
 
     controlBar: string,

@@ -1,9 +1,9 @@
 import { create } from 'zustand'
-import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel, TranscriptCue } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
 import { EMPTY_ARRAY } from '../constants/defaults'
 import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
-import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX } from '../utilities/video-player/helpers'
+import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { createEventBus } from '../core/eventBus'
 import { resolveKeyBindings } from '../utilities/keyBindings'
@@ -52,6 +52,10 @@ export const createVideoPlayerStore = () => {
 	const playerConfig = getPlayerConfig()
 	const eventBus = createEventBus<VideoPlayerEventKey>()
 	const initialKeyBindings = resolveKeyBindings( playerConfig.keyBindings )
+
+	// Not store state - a plain closure ref so syncTranscriptTrack can remove the exact
+	// listener it previously attached, not a same-named-but-different closure.
+	let transcriptCueChangeCleanup: ( () => void ) | null = null
 
 	return create<VideoPlayerStoreState>( ( set, get ) => ( {
 
@@ -133,6 +137,8 @@ export const createVideoPlayerStore = () => {
 		tracks: [],
 		activeTrack: null,
 		selectedTrack: null,
+		transcriptCues: [],
+		currentTranscriptCueIndex: -1,
 
 		// User preferenced configs
 		defaults: playerConfig.defaults,
@@ -724,7 +730,7 @@ export const createVideoPlayerStore = () => {
 			},
 			setActiveTrack: ( trackId, source ) => {
 
-				const { videoElement, selectedTrack, activeTrack } = get()
+				const { videoElement, selectedTrack, activeTrack, actions } = get()
 
 				if ( !videoElement ) return
 
@@ -742,9 +748,10 @@ export const createVideoPlayerStore = () => {
 				} )
 
 				set( { selectedTrack: selectedTrackDetails, activeTrack: trackId || activeTrack, areCaptionsEnabled: trackId !== null } )
+				actions.eventHandlers.syncTranscriptTrack()
 			},
 			toggleCaptions: ( state?: boolean ) => {
-				const { videoElement, selectedTrack, activeTrack, areCaptionsEnabled } = get()
+				const { videoElement, selectedTrack, activeTrack, areCaptionsEnabled, actions } = get()
 				if ( !videoElement ) return
 
 				const tracks = Array.from( videoElement.textTracks )
@@ -777,6 +784,7 @@ export const createVideoPlayerStore = () => {
 				} )
 
 				set( { selectedTrack: nextState ? selectedTrackDetails : null, activeTrack: nextState ? targetTrack : activeTrack, areCaptionsEnabled: nextState } )
+				actions.eventHandlers.syncTranscriptTrack()
 			},
 			handleKeyDown: ( event: KeyboardEvent ) => {
 				const { actionsByKey, videoElement, actions } = get()
@@ -1232,6 +1240,89 @@ export const createVideoPlayerStore = () => {
 					} else {
 						setActiveTrack( null )
 					}
+				},
+
+				syncTranscriptTrack: () => {
+					const { videoElement, activeTrack, videoDuration } = get()
+
+					const extractTranscriptCues = ( track: TrackProps ): TranscriptCue[] => {
+						const cues: TranscriptCue[] = []
+						if ( !track.cues || track.cues.length === 0 ) return cues
+
+						Array.from( track.cues ).forEach( ( cue, cueIndex ) => {
+							if ( !cue.id ) cue.id = `${cueIndex + 1}`
+
+							let startTime = cue.startTime
+							let endTime = cue.endTime
+
+							if ( videoDuration > 0 ) {
+								if ( startTime >= videoDuration ) return
+								startTime = Math.max( 0, startTime )
+								endTime = Math.min( videoDuration, endTime )
+							}
+
+							if ( endTime <= startTime ) return
+
+							cues.push( {
+								id: cue.id,
+								startTime,
+								endTime,
+								text: typeof window !== 'undefined' && cue instanceof VTTCue ? stripCueMarkup( cue.text ) : '',
+							} )
+						} )
+
+						return cues
+					}
+
+					const resetTranscript = () => {
+						transcriptCueChangeCleanup?.()
+						transcriptCueChangeCleanup = null
+						set( { transcriptCues: EMPTY_ARRAY, currentTranscriptCueIndex: -1 } )
+					}
+
+					if ( !videoElement || activeTrack === null ) {
+						resetTranscript()
+						return
+					}
+
+					const activeNativeTrack = Array.from( videoElement.textTracks ).find(
+						( t ) => ( t.kind === 'subtitles' || t.kind === 'captions' ) &&
+							( t.id === activeTrack || t.label === activeTrack || t.language === activeTrack || ( t as TrackProps ).src === activeTrack )
+					) as TrackProps | undefined
+
+					if ( !activeNativeTrack ) {
+						resetTranscript()
+						return
+					}
+
+					// Remove whatever listener a previous call attached before wiring a new one -
+					// closes the reference over the exact track/handler it was actually added with.
+					transcriptCueChangeCleanup?.()
+
+					set( { transcriptCues: extractTranscriptCues( activeNativeTrack ) } )
+
+					const handleTranscriptCueChange = ( event: Event | TrackEvent ) => {
+						const target = event.target as TrackProps
+						if ( !target ) return
+
+						const { activeCues } = target
+						const { transcriptCues: cues, currentTranscriptCueIndex, eventBus } = get()
+
+						let currentIndex = -1
+						if ( activeCues ) {
+							cues.forEach( ( cue, cueIdx ) => {
+								if ( activeCues.getCueById( cue.id ) ) currentIndex = cueIdx
+							} )
+						}
+
+						if ( currentIndex !== currentTranscriptCueIndex ) {
+							set( { currentTranscriptCueIndex: currentIndex } )
+							eventBus.emit( VIDEO_PLAYER_EVENTS.TRANSCRIPT_CUE_CHANGE, currentIndex )
+						}
+					}
+
+					activeNativeTrack.addEventListener( 'cuechange', handleTranscriptCueChange )
+					transcriptCueChangeCleanup = () => activeNativeTrack.removeEventListener( 'cuechange', handleTranscriptCueChange )
 				}
 			},
 

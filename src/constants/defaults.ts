@@ -77,6 +77,14 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         closeButton: "buf-ren__chapters-overlay-close",
     },
 
+    transcript: {
+        root: "buf-ren__transcript",
+        item: "buf-ren__transcript-item",
+        itemActive: "buf-ren__transcript-item-active",
+        itemTime: "buf-ren__transcript-item-time",
+        itemText: "buf-ren__transcript-item-text",
+    },
+
     popper: {
         wrapper: "buf-ren__popper-wrapper",
         root: "buf-ren__popper"

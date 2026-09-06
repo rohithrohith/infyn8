@@ -19,6 +19,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         classes: userClasses,
         controls = false,
         children,
+        panel,
         tracks = EMPTY_ARRAY,
         timelineData = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
         controllerOptions,
@@ -203,6 +204,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
                 <Controls />
             </div>
+
+            {panel}
         </div>
     )
 }

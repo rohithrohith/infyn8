@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
-import { getClientX, getClientY } from '../../../utilities/video-player/helpers'
+import { getClientX, getClientY, sanitizeCueHtml } from '../../../utilities/video-player/helpers'
 
 type DragEvent = React.PointerEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
 
@@ -118,9 +118,10 @@ export default function CustomCaptionRenderer () {
                 return
             }
 
-            // Extract ongoing text payloads from active VTT tracks
+            // Extract ongoing text payloads from active VTT tracks, sanitized to the
+            // WebVTT-safe tag allowlist before this ever reaches dangerouslySetInnerHTML
             const lines = Array.from( activeNativeTrack.activeCues ).map(
-                ( cue: any ) => cue.text
+                ( cue: any ) => sanitizeCueHtml( cue.text )
             )
             setActiveCues( lines )
         }

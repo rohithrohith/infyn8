@@ -39,6 +39,13 @@ export interface TrackProps extends TextTrack {
 	default?: boolean
 }
 
+export interface TranscriptCue {
+	id: string
+	startTime: number
+	endTime: number
+	text: string
+}
+
 export interface NormalizedTrackState {
 	id: number
 	label: string
@@ -120,6 +127,9 @@ interface CustomVideoPlayerProps {
 	fallback?: ReactNode
 	errorFallback?: ReactNode
 	children?: ReactNode
+	// Extra content rendered inside the player wrapper, outside the native <video> element,
+	// so consumer components (e.g. Transcript) can reach the store via VideoPlayerContext.
+	panel?: ReactNode
 	tracks?: TrackProps[]
 
 	// Timeline Data
@@ -222,6 +232,10 @@ export interface VideoPlayerStoreState {
 	tracks: TrackProps[],
 	activeTrack: string | number | null
 	selectedTrack: TrackProps | TextTrack | null
+	transcriptCues: TranscriptCue[]
+	// Unlike currentChapterIndex, -1 is a safe "nothing active" sentinel here: caption cues
+	// have gaps between them, so there is no real cue index that -1 could collide with.
+	currentTranscriptCueIndex: number
 
 
 	// User preferenced configs
@@ -284,6 +298,7 @@ export interface VideoPlayerStoreState {
 
 			// Tracks
 			syncVideoTracks: ( event?: TrackEvent | Event ) => void
+			syncTranscriptTrack: () => void
 		},
 
 		// Hsl

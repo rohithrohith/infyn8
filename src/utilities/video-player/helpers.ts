@@ -167,3 +167,42 @@ export const getClientY = ( event: React.TouchEvent | React.PointerEvent ) => {
     }
     return 0
 }
+
+const CUE_HTML_ALLOWED_TAGS = new Set( ['b', 'i', 'u', 'c', 'v', 'ruby', 'rt'] )
+
+const escapeCueText = ( text: string ) => text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' )
+
+const sanitizeCueNode = ( node: ChildNode ): string => {
+    if ( node.nodeType === Node.TEXT_NODE ) return escapeCueText( node.textContent ?? '' )
+    if ( node.nodeType !== Node.ELEMENT_NODE ) return ''
+
+    const element = node as Element
+    const tag = element.tagName.toLowerCase()
+    const innerHtml = Array.from( element.childNodes ).map( sanitizeCueNode ).join( '' )
+
+    // No allowed tag needs attributes (WebVTT's class/voice annotations aren't real HTML
+    // attributes), so every attribute is dropped rather than allowlisted per-tag.
+    return CUE_HTML_ALLOWED_TAGS.has( tag ) ? `<${tag}>${innerHtml}</${tag}>` : innerHtml
+}
+
+// cue.text carries WebVTT markup (<b>/<i>/<u>/<c>/<v>/...) from a caller-controlled track file,
+// so it must be allowlist-sanitized before ever reaching dangerouslySetInnerHTML.
+export const sanitizeCueHtml = ( html: string ): string => {
+    if ( typeof window === 'undefined' || typeof DOMParser === 'undefined' ) {
+        return html.replace( /<[^>]*>/g, '' )
+    }
+
+    const doc = new DOMParser().parseFromString( html, 'text/html' )
+    return Array.from( doc.body.childNodes ).map( sanitizeCueNode ).join( '' )
+}
+
+// For plain-text consumers (e.g. Transcript) that don't render HTML at all - strips every
+// tag rather than allowlisting any, since even a "safe" <b>/<i> tag would show as literal
+// characters outside an HTML rendering context.
+export const stripCueMarkup = ( html: string ): string => {
+    if ( typeof window === 'undefined' || typeof DOMParser === 'undefined' ) {
+        return html.replace( /<[^>]*>/g, '' )
+    }
+
+    return new DOMParser().parseFromString( html, 'text/html' ).body.textContent ?? ''
+}

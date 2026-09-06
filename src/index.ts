@@ -17,6 +17,10 @@ export { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from './constants/event
 // Chapters list (standalone, prop-driven)
 export { default as ChaptersList, type ChaptersListProps } from './components/video-player/chapters/ChaptersList'
 
+// Transcript (standalone, prop-driven)
+export { default as Transcript, type TranscriptProps } from './components/video-player/transcript/Transcript'
+export type { TranscriptCue } from './types/video-player/player.types'
+
 // // Types
 // export type { ThemeClasses } from './types/theme'
 // export type { SlotProps, PlayerPlugin } from './types/plugin'

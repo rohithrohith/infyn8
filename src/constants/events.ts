@@ -5,6 +5,7 @@ export const VIDEO_PLAYER_EVENTS = {
 	TIME_UPDATE: 'timeupdate',
 	VOLUME_CHANGE: 'volumechange',
 	CHAPTER_CHANGE: 'chapterchange',
+	TRANSCRIPT_CUE_CHANGE: 'transcriptcuechange',
 	ERROR: 'error',
 	FULLSCREEN_CHANGE: 'fullscreenchange',
 } as const
