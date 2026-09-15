@@ -97,6 +97,9 @@
     display: flex;
     justify-content: center;
     transition: transform 0.1s ease;
+    // A horizontal drag here scrubs the video, not the page - without this,
+    // dragging to scrub on touch also scrolls the page underneath it.
+    touch-action: none;
 
     &:hover .buf-ren__timeline-preview {
       display: flex;
@@ -577,4 +580,34 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
+}
+
+// Touch-primary devices: grow tap targets toward the ~44px minimum (see the
+// matching block in global.scss for buttons/menu rows/slider thumb).
+@media (hover: none) and (pointer: coarse) {
+  // The touch target size plus the pill's own 2px top/bottom padding, so
+  // the button doesn't overflow the pill and trigger its `overflow: auto`
+  // scrollbar (the pill's padding is declared above, at :447).
+  .buf-ren__control-bar .buf-ren__control-btns-group {
+    height: calc(var(--touch-target-size) + 4px);
+  }
+
+  .buf-ren__chapters-list-item,
+  .buf-ren__transcript-item {
+    padding: 12px 8px;
+  }
+
+  // The volume slider is otherwise only reachable via :hover/:focus-within,
+  // neither of which a touch device can produce - keep it permanently
+  // expanded here instead of unreachable-by-tap. Two selectors: the
+  // control-bar-scoped one matches (and so overrides, by source order) the
+  // base rule's specificity for the normal in-control-bar location; the
+  // bare one covers the "more" overflow menu, which portals outside
+  // .buf-ren__control-bar so the scoped selector alone wouldn't reach it.
+  .buf-ren__control-bar .buf-ren__volume-controller .buf-ren__volume-controller-slider,
+  .buf-ren__volume-controller-slider {
+    margin-right: 5px;
+    max-width: 80px;
+    opacity: 1;
+  }
 }

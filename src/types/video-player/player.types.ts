@@ -199,6 +199,7 @@ export interface VideoPlayerStoreState {
 	// Data (internal)
 	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }
 	controlsVisibilityTimeoutId: number | null
+	openPopperCount: number
 	triggeredEvents: Set<string | number>
 	editableEvents: TimelineEvent[]
 	areCaptionsAvailable?: boolean
@@ -322,6 +323,10 @@ export interface VideoPlayerStoreState {
 		setControlsContainerRef: ( ref: HTMLElement | null ) => void
 		setVideoPlayerRef: ( ref: HTMLVideoElement | null ) => void
 		setVideoContainerRef: ( ref: HTMLElement | null ) => void
+
+		// Popper visibility tracking
+		registerPopperOpen: () => void
+		registerPopperClose: () => void
 
 		// Config setters
 		setCallbacks: ( callbacks: { onEvent?: ( payload: any ) => void; onEventsChange?: ( events: TimelineEvent[] ) => void } ) => void

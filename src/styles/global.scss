@@ -22,6 +22,12 @@
   --divider: #fff7;
 
   --sub-text: rgb(200, 200, 200);
+
+  // Minimum touch-primary tap target (applied under (hover: none) and
+  // (pointer: coarse) - see that media query below and in video-player.scss).
+  // Defined unconditionally so a consumer can override it without also
+  // repeating the media query.
+  --touch-target-size: 44px;
 }
 
 * {
@@ -356,6 +362,28 @@
 
 .buf-ren__icon.filled {
   fill: currentColor;
+}
+
+// Touch-primary devices: no hover state exists to reveal a hit area, so grow
+// tap targets toward the ~44px minimum instead of relying on mouse precision.
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --thumb-size: 20px;
+    --track-height: 4px;
+  }
+
+  .buf-ren__button {
+    min-width: var(--touch-target-size);
+    min-height: var(--touch-target-size);
+  }
+
+  .buf-ren__menu-button {
+    height: var(--touch-target-size);
+  }
+
+  .buf-ren__popper-back-button {
+    min-height: var(--touch-target-size);
+  }
 }
 
 // Loaders

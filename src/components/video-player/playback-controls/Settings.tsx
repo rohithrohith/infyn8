@@ -21,10 +21,11 @@ export default function SettingsMenu () {
 
     const settingsButtonRef = useRef<HTMLButtonElement | null>( null )
 
-    const { classes, icons, container, areCaptionsEnabled, selectedTrack, playbackRate, currentQuality, qualityLevels } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, icons, container, actions, areCaptionsEnabled, selectedTrack, playbackRate, currentQuality, qualityLevels } = useVideoPlayerStore( useShallow( ( state ) => ( {
         container: state.controlsContainerRef,
         classes: state.classes,
         icons: state.icons,
+        actions: state.actions,
         selectedTrack: state.selectedTrack,
         playbackRate: state.playbackRate,
         areCaptionsEnabled: state.areCaptionsEnabled,
@@ -75,17 +76,18 @@ export default function SettingsMenu () {
     }, [selectedTrack, areCaptionsEnabled, playbackRate, currentQuality] )
 
     const handlePopperOpen = () => {
-        setDialogOpen( prev => !prev )
-        if ( container )
-            container.classList.add( 'opened-popper' )
-
+        // The gear button toggles - read the pre-toggle state to register the
+        // matching open/close transition, not an open every time it's clicked.
+        const willOpen = !dialogOpen
+        setDialogOpen( willOpen )
+        if ( willOpen ) actions.registerPopperOpen()
+        else actions.registerPopperClose()
     }
 
     const handlePopperClose = () => {
         setDialogOpen( false )
         handleBackToMainMenu()
-        if ( container )
-            container.classList.remove( 'opened-popper' )
+        actions.registerPopperClose()
     }
 
     const handleItemClick = ( menu: any ) => {

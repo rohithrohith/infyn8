@@ -25,8 +25,18 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
     const { setPlaybackRate } = actions
     const controllerRef = useRef<HTMLDivElement | null>( null )
 
+    // Toggles - read the pre-toggle state to register the matching open/close
+    // transition, not an open every time it's clicked.
     const togglePopper = () => {
-        setDialogOpen( ( prev ) => !prev )
+        const willOpen = !dialogOpen
+        setDialogOpen( willOpen )
+        if ( willOpen ) actions.registerPopperOpen()
+        else actions.registerPopperClose()
+    }
+
+    const closePopper = () => {
+        setDialogOpen( false )
+        actions.registerPopperClose()
     }
 
     const formattedOptions = useMemo( () => {
@@ -70,7 +80,7 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
                 preventPropagation={false}
                 position={{ bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
-                onClose={() => setDialogOpen( false )}
+                onClose={closePopper}
                 anchorRef={controllerRef}
                 placement='top-end'
                 offset={30}

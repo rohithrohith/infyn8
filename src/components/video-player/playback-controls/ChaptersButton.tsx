@@ -25,6 +25,22 @@ export default function ChaptersButton () {
     if ( !currentChapter )
         return null
 
+    // The button toggles - read the pre-toggle state to register the matching
+    // open/close transition, not an open every time it's clicked.
+    const handleToggle = () => {
+        const willOpen = !isOpen
+        setIsOpen( willOpen )
+        if ( willOpen ) actions.registerPopperOpen()
+        else actions.registerPopperClose()
+    }
+
+    // The other three ways to close (outside click/Escape, the close button,
+    // selecting a chapter) always transition open -> closed, never a toggle.
+    const handleClose = () => {
+        setIsOpen( false )
+        actions.registerPopperClose()
+    }
+
     return (
         <div className={classes.controlBtnsGroup}>
             <VideoPlayerButton
@@ -32,14 +48,14 @@ export default function ChaptersButton () {
                 variant="stretched"
                 contentType="text"
                 label={currentChapter?.title || ""}
-                onClick={() => setIsOpen( prev => !prev )}
+                onClick={handleToggle}
                 tooltip="Chapter list"
             />
 
             <Popper
                 preventPropagation={false}
                 isOpen={isOpen}
-                onClose={() => setIsOpen( false )}
+                onClose={handleClose}
                 anchorRef={buttonRef}
                 placement="top-start"
                 offset={10}
@@ -51,7 +67,7 @@ export default function ChaptersButton () {
                     <VideoPlayerButton
                         className={classes.chaptersList.closeButton}
                         icon={icons.close}
-                        onClick={() => setIsOpen( false )}
+                        onClick={handleClose}
                         tooltip="Close"
                     />
                 </div>
@@ -62,7 +78,7 @@ export default function ChaptersButton () {
                     previewConfig={previewConfig}
                     onChapterSelect={( chapter ) => {
                         actions.seekTo( chapter.startTime )
-                        setIsOpen( false )
+                        handleClose()
                     }}
                 />
             </Popper>

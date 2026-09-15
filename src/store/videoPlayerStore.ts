@@ -98,6 +98,7 @@ export const createVideoPlayerStore = () => {
 		// Data (internal)
 		mousePositionOnTimeline: { globalX: 0, timelinePercent: 0 },
 		controlsVisibilityTimeoutId: null,
+		openPopperCount: 0,
 		triggeredEvents: new Set(),
 		draggingEventId: null,
 		draggingTime: null,
@@ -259,6 +260,23 @@ export const createVideoPlayerStore = () => {
 			setControlsContainerRef: ( element ) => set( { controlsContainerRef: element } ),
 			setVideoContainerRef: ( element ) => set( { videoContainerRef: element } ),
 			setFullscreenElement: ( element ) => set( { fullscreenElement: element } ),
+
+			// Popper visibility tracking - shared across every popper (Settings, chapters,
+			// both overflow "more" menus) so the auto-hide-controls timer only sees
+			// 'opened-popper' removed once the *last* open popper closes, not whenever
+			// any one of them does.
+			registerPopperOpen: () => {
+				const { controlsContainerRef, openPopperCount } = get()
+				const next = openPopperCount + 1
+				set( { openPopperCount: next } )
+				if ( next === 1 ) controlsContainerRef?.classList.add( 'opened-popper' )
+			},
+			registerPopperClose: () => {
+				const { controlsContainerRef, openPopperCount } = get()
+				const next = Math.max( 0, openPopperCount - 1 )
+				set( { openPopperCount: next } )
+				if ( next === 0 ) controlsContainerRef?.classList.remove( 'opened-popper' )
+			},
 
 			// Configs setters
 			setClasses: ( classes ) => set( { classes } ),
@@ -1086,7 +1104,7 @@ export const createVideoPlayerStore = () => {
 						const timeoutId = window.setTimeout( () => {
 							const { controlsContainerRef: currentRef } = get()
 							if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-								// currentRef?.classList.remove( 'controls-visible' )
+								currentRef?.classList.remove( 'controls-visible' )
 							}
 							set( { controlsVisibilityTimeoutId: null } )
 						}, 5000 )
@@ -1096,7 +1114,7 @@ export const createVideoPlayerStore = () => {
 				},
 
 				handlePointerLeave: ( event ) => {
-					const { controlsContainerRef, controlsVisibilityTimeoutId } = get()
+					const { controlsVisibilityTimeoutId } = get()
 
 					if ( controlsVisibilityTimeoutId ) {
 						window.clearTimeout( controlsVisibilityTimeoutId )
@@ -1106,7 +1124,7 @@ export const createVideoPlayerStore = () => {
 					const timeoutId = window.setTimeout( () => {
 						const { controlsContainerRef: currentRef } = get()
 						if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-							// currentRef?.classList.remove( 'controls-visible' )
+							currentRef?.classList.remove( 'controls-visible' )
 						}
 						set( { controlsVisibilityTimeoutId: null } )
 					}, 5000 )
@@ -1405,6 +1423,7 @@ export const createVideoPlayerStore = () => {
 					controls: true,
 					error: null,
 					controlsVisibilityTimeoutId: null,
+					openPopperCount: 0,
 					triggeredEvents: new Set(),
 					draggingEventId: null,
 					draggingTime: null,

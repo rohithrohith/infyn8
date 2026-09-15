@@ -26,23 +26,28 @@ export default function ControlsOverflowMenu ( { overflowItems, moreButtonRef }:
 
     const buttonRef = useRef<HTMLButtonElement | null>( null )
 
-    const { classes, icons, container } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, icons, container, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         icons: state.icons,
         container: state.controlsContainerRef,
+        actions: state.actions,
     } ) ) )
 
     if ( overflowItems.length === 0 ) return null
 
     const handleOpen = () => {
-        setDialogOpen( prev => !prev )
-        container?.classList.add( 'opened-popper' )
+        // The "more" button toggles - read the pre-toggle state to register the
+        // matching open/close transition, not an open every time it's clicked.
+        const willOpen = !dialogOpen
+        setDialogOpen( willOpen )
+        if ( willOpen ) actions.registerPopperOpen()
+        else actions.registerPopperClose()
     }
 
     const handleClose = () => {
         setDialogOpen( false )
         setActivePanelId( null )
-        container?.classList.remove( 'opened-popper' )
+        actions.registerPopperClose()
     }
 
     const handleBackToMain = () => setActivePanelId( null )
