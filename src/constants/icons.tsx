@@ -1,4 +1,4 @@
-import { ArrowLeft, Captions, CaptionsOff, Cast, Check, ChevronRight, CircleGauge, ClosedCaption, FastForward, Hd, Maximize, Minimize, MoreVertical, Pause, PictureInPicture, PictureInPicture2, Play, Rewind, Settings, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeOff, X } from 'lucide-react'
+import { ArrowLeft, Captions, CaptionsOff, Cast, Check, ChevronRight, CircleGauge, Clock, ClosedCaption, FastForward, Hd, ListVideo, Maximize, Minimize, MoreVertical, Pause, PictureInPicture, PictureInPicture2, Play, Rewind, Settings, SkipBack, SkipForward, Volume, Volume1, Volume2, VolumeOff, X } from 'lucide-react'
 import { DEFAULT_VIDEO_PLAYER_CLASSES as c } from './defaults'
 import { Icons } from '../types/video-player/defaults.types'
 
@@ -39,5 +39,7 @@ export const ICONS: Icons = {
     quality: <Hd className={c.icon} />,
     pip: <PictureInPicture2 className={c.icon} />,
     close: <X className={c.icon} />,
-    more: <MoreVertical className={c.icon} />
+    more: <MoreVertical className={c.icon} />,
+    time: <Clock className={c.icon} />,
+    chapters: <ListVideo className={c.icon} />
 }

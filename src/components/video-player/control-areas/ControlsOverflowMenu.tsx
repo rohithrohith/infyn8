@@ -4,13 +4,7 @@ import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
 import Popper from '../../common/Popper'
-import CaptionsToggler from '../playback-controls/CaptionsToggler'
-import PlaybackRateController from '../playback-controls/PlaybackRateController'
-import PiPToggle from '../playback-controls/PipToggle'
-import CastToggle from '../playback-controls/CastToggle'
 import { ControlDescriptor } from '../../../types/video-player/components.types'
-
-type PanelId = 'captions' | 'playbackRate'
 
 interface ControlsOverflowMenuProps {
     overflowItems: ControlDescriptor[]
@@ -18,14 +12,17 @@ interface ControlsOverflowMenuProps {
 }
 
 /**
- * The "more" menu for collapsed right-group controls. Reuses the same
- * main-menu / active-panel navigation Settings.tsx already established, so
- * captions and playback rate open as a nested panel (via their existing
- * `menu`/`settings-menu` variants) while PiP and cast act immediately.
+ * The "more" menu for a control group's collapsed items. Renders purely from
+ * each item's own `menuRow` (see `ControlDescriptor`) instead of switching on
+ * hardcoded ids, so it works unchanged for any group's descriptor list -
+ * `action` fires once and closes the menu, `panel` swaps the menu body for
+ * nested content behind a back header (the same main-menu/active-panel
+ * navigation `Settings.tsx` uses), and `custom` lets a self-contained control
+ * render its own row(s).
  */
 export default function ControlsOverflowMenu ( { overflowItems, moreButtonRef }: ControlsOverflowMenuProps ) {
     const [dialogOpen, setDialogOpen] = useState( false )
-    const [activePanel, setActivePanel] = useState<PanelId | null>( null )
+    const [activePanelId, setActivePanelId] = useState<string | null>( null )
 
     const buttonRef = useRef<HTMLButtonElement | null>( null )
 
@@ -44,11 +41,14 @@ export default function ControlsOverflowMenu ( { overflowItems, moreButtonRef }:
 
     const handleClose = () => {
         setDialogOpen( false )
-        setActivePanel( null )
+        setActivePanelId( null )
         container?.classList.remove( 'opened-popper' )
     }
 
-    const handleBackToMain = () => setActivePanel( null )
+    const handleBackToMain = () => setActivePanelId( null )
+
+    const activeItem = overflowItems.find( item => item.id === activePanelId )
+    const activePanel = activeItem?.menuRow?.kind === 'panel' ? activeItem.menuRow : null
 
     return (
         <div className={classes.controlsOverflow.root}>
@@ -71,52 +71,39 @@ export default function ControlsOverflowMenu ( { overflowItems, moreButtonRef }:
                 container={container as HTMLElement | undefined}
             >
                 <div className={classes.controlsOverflow.popper}>
-                    {activePanel === null && overflowItems.map( item => {
-                        switch ( item.id ) {
-                            case 'pip':
-                                return <PiPToggle key={item.id} variant="menu" onSelect={handleClose} />
-                            case 'cast':
-                                return <CastToggle key={item.id} variant="menu" onSelect={handleClose} />
-                            case 'captions':
-                                return (
-                                    <MenuButton
-                                        key={item.id}
-                                        item={{ value: 'captions', label: 'Captions', icon: icons.captions, endIcon: icons.chevronRight }}
-                                        onClick={() => setActivePanel( 'captions' )}
-                                    />
-                                )
-                            case 'playbackRate':
-                                return (
-                                    <MenuButton
-                                        key={item.id}
-                                        item={{ value: 'playbackRate', label: 'Playback speed', icon: icons.playbackSpeed, endIcon: icons.chevronRight }}
-                                        onClick={() => setActivePanel( 'playbackRate' )}
-                                    />
-                                )
-                            default:
-                                return null
+                    {!activePanel && overflowItems.map( item => {
+                        const { menuRow } = item
+
+                        if ( !menuRow ) {
+                            if ( process.env.NODE_ENV !== 'production' )
+                                console.warn( `ControlsOverflowMenu: collapsed control "${item.id}" has no menuRow - it won't appear in the "more" menu.` )
+                            return null
                         }
+
+                        if ( menuRow.kind === 'action' ) {
+                            return (
+                                <MenuButton
+                                    key={item.id}
+                                    item={{ value: item.id, label: menuRow.label, icon: menuRow.icon }}
+                                    onClick={() => { menuRow.onSelect(); handleClose() }}
+                                />
+                            )
+                        }
+
+                        if ( menuRow.kind === 'panel' ) {
+                            return (
+                                <MenuButton
+                                    key={item.id}
+                                    item={{ value: item.id, label: menuRow.label, icon: menuRow.icon, endIcon: icons.chevronRight }}
+                                    onClick={() => setActivePanelId( item.id )}
+                                />
+                            )
+                        }
+
+                        return <React.Fragment key={item.id}>{menuRow.renderRow( handleClose )}</React.Fragment>
                     } )}
 
-                    {activePanel === 'captions' && (
-                        <CaptionsToggler variant="settings-menu" onNavigateBack={handleBackToMain} />
-                    )}
-
-                    {activePanel === 'playbackRate' && (
-                        <>
-                            <div className={classes.settings.menuHeader}>
-                                <VideoPlayerButton onClick={handleBackToMain} className="buf-ren__popper-back-button">
-                                    <div>
-                                        {icons.arrowBack}
-                                        Playback speed
-                                    </div>
-                                </VideoPlayerButton>
-                            </div>
-                            <div className={classes.settings.subMenu}>
-                                <PlaybackRateController variant="menu" onNavigateBack={handleBackToMain} />
-                            </div>
-                        </>
-                    )}
+                    {activePanel && activePanel.renderPanel( handleBackToMain, handleClose )}
                 </div>
             </Popper>
         </div>

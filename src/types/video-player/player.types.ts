@@ -3,6 +3,7 @@ import { Icons, VideoPlayerClasses } from './defaults.types'
 import type { EventBus } from '../../core/eventBus'
 import type { VideoPlayerEventKey } from '../../constants/events'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
+import type { ControlId } from './components.types'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
@@ -146,6 +147,7 @@ interface CustomVideoPlayerProps {
 	keyBindings?: Partial<KeyBindingsMap>
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
+	controlPriority?: Partial<Record<ControlId, number>>
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void
@@ -245,6 +247,7 @@ export interface VideoPlayerStoreState {
 	keyBindings: KeyBindingsMap
 	actionsByKey: Partial<Record<string, KeyBindingAction>>
 	seekStep: number
+	controlPriority: Partial<Record<ControlId, number>>
 	previewConfig: Partial<TimelinePreviewProps> | null
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
@@ -326,6 +329,7 @@ export interface VideoPlayerStoreState {
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
 		setSeekStep: ( value: number ) => void
+		setControlPriority: ( priorities: Partial<Record<ControlId, number>> ) => void
 		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void
 		setTimelineEvents: ( events: TimelineEvent[] ) => void

@@ -178,4 +178,6 @@ export interface Icons {
     quality: JSX.Element
     close: JSX.Element
     more: JSX.Element
+    time: JSX.Element
+    chapters: JSX.Element
 }

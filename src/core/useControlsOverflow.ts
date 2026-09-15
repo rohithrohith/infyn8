@@ -54,11 +54,13 @@ export function computeOverflow (
  * (via ResizeObserver, no fixed breakpoints) and reports which currently fit.
  *
  * Consumers attach the ref returned by `itemRef(id)` to each *visible* item's
- * wrapper. Controls here are fixed-width icon buttons, so a width is cached the
- * first time an item renders and reused once it collapses into overflow (and is
- * therefore no longer mounted to re-measure) - this also means an item never
- * mounts twice just to be measured, which matters for controls like PiP/cast
- * that register global listeners on mount.
+ * wrapper. A width is cached per id and reused once an item collapses into
+ * overflow (and is therefore no longer mounted to re-measure) - this also means
+ * an item never mounts twice just to be measured, which matters for controls
+ * like PiP/cast that register global listeners on mount. While an item stays
+ * mounted, a dedicated `ResizeObserver` on its own element catches its width
+ * changing later (e.g. a chapters button whose title changes, or a time display
+ * crossing a digit boundary), not just its width at mount.
  */
 export function useControlsOverflow (
 	containerRef: React.RefObject<HTMLElement | null>,
@@ -66,6 +68,7 @@ export function useControlsOverflow (
 ) {
 	const widthsRef = useRef<Map<string, number>>( new Map() )
 	const itemRefCallbacksRef = useRef<Map<string, ( el: HTMLElement | null ) => void>>( new Map() )
+	const itemObserversRef = useRef<Map<string, ResizeObserver>>( new Map() )
 	const moreButtonElRef = useRef<HTMLElement | null>( null )
 
 	const [result, setResult] = useState<OverflowResult>( { visibleItems: items, overflowItems: [] } )
@@ -85,13 +88,29 @@ export function useControlsOverflow (
 	const getItemRef = ( id: string ) => {
 		let callback = itemRefCallbacksRef.current.get( id )
 		if ( !callback ) {
+			// React calls the same cached callback on every mount (with the element)
+			// and every unmount (with null) as this item moves in and out of overflow,
+			// so each call must tear down the previous observer and, on mount, start a
+			// fresh one rather than assuming it only ever runs once.
 			callback = ( el: HTMLElement | null ) => {
+				itemObserversRef.current.get( id )?.disconnect()
+				itemObserversRef.current.delete( id )
+
 				if ( !el ) return
-				const width = el.offsetWidth
-				if ( width > 0 && widthsRef.current.get( id ) !== width ) {
-					widthsRef.current.set( id, width )
-					recalculate()
+
+				const measure = () => {
+					const width = el.offsetWidth
+					if ( width > 0 && widthsRef.current.get( id ) !== width ) {
+						widthsRef.current.set( id, width )
+						recalculate()
+					}
 				}
+
+				measure()
+
+				const observer = new ResizeObserver( measure )
+				observer.observe( el )
+				itemObserversRef.current.set( id, observer )
 			}
 			itemRefCallbacksRef.current.set( id, callback )
 		}

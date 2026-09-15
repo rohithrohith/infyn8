@@ -28,6 +28,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         keyBindings,
         seekStep,
         preview,
+        controlPriority,
         ...extraProps
     } = props
 
@@ -60,6 +61,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setDefaults,
         setKeyBindings,
         setSeekStep,
+        setControlPriority,
         setPreviewConfig,
         handleKeyDown,
     } = useStore( ( state ) => state.actions )
@@ -118,6 +120,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useEffect( () => {
         if ( seekStep ) setSeekStep( seekStep )
     }, [seekStep] )
+
+    useEffect( () => {
+        if ( controlPriority ) setControlPriority( controlPriority )
+    }, [controlPriority] )
 
     useEffect( () => {
         if ( preview ) setPreviewConfig( preview )

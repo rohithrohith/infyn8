@@ -1,5 +1,6 @@
 import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
 import type { VideoPlayerControllerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
+import type { ControlId } from '../types/video-player/components.types'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
 import { resolveKeyBindings } from '../utilities/keyBindings'
@@ -13,6 +14,7 @@ export interface ResolvedPlayerConfig {
 	seekStep: number
 	keyBindings: KeyBindingsMap
 	behaviorFlags: Record<string, boolean>
+	controlPriority: Partial<Record<ControlId, number>>
 }
 
 export interface PlayerConfig {
@@ -25,6 +27,8 @@ export interface PlayerConfig {
 	seekStep?: number
 	keyBindings?: Partial<KeyBindingsMap>
 	behaviorFlags?: Record<string, boolean>
+	/** Which controls collapse first in the right/left control groups. Lower collapses first. */
+	controlPriority?: Partial<Record<ControlId, number>>
 }
 
 const BUILT_IN_CONTROLLER_OPTIONS: VideoPlayerControllerOptions = {
@@ -79,6 +83,7 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
 		keyBindings: { ...configuredPlayerConfig.keyBindings, ...config.keyBindings },
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
+		controlPriority: { ...configuredPlayerConfig.controlPriority, ...config.controlPriority },
 	}
 }
 
@@ -92,5 +97,6 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
 		keyBindings: resolveKeyBindings( configuredPlayerConfig.keyBindings ).keyBindings,
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
+		controlPriority: configuredPlayerConfig.controlPriority ?? {},
 	}
 }
