@@ -18,6 +18,15 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     // Controls
     controlsContainer: "buf-ren__controls-container",
     controlBtnsGroup: "buf-ren__control-btns-group",
+
+    // Double-tap seek indicator (feature 11d)
+    seekFlash: {
+        root: "buf-ren__seek-flash",
+        left: "buf-ren__seek-flash--left",
+        right: "buf-ren__seek-flash--right",
+        icon: "buf-ren__seek-flash-icon",
+        label: "buf-ren__seek-flash-label",
+    },
     controlsRight: "buf-ren__controls--right",
     controlsLeft: "buf-ren__controls--left",
     controlBar: "buf-ren__control-bar",

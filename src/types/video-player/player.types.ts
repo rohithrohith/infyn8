@@ -420,8 +420,8 @@ export interface VideoPlayerStoreState {
 		pause: () => Promise<void>
 		play: () => Promise<void>
 		loadDefaults: () => void
-		seekMinusTen: () => void
-		seekPlusTen: () => void
+		seekMinusTen: ( multiplier?: number ) => void
+		seekPlusTen: ( multiplier?: number ) => void
 		toggleMute: () => void
 
 		// Timeline event actions

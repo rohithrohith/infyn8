@@ -1,7 +1,28 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import CustomCaptionRenderer from '../captions/CustomCaptionRenderer'
+import { getClientX, isDoubleTap, resolveTapSide, TapRecord, TapSide } from '../../../utilities/video-player/helpers'
+
+// Gap allowed between two taps on the same side to count as one double-tap.
+const DOUBLE_TAP_WINDOW_MS = 300
+// Gap allowed between consecutive double-taps on the same side to keep escalating the streak.
+const STREAK_WINDOW_MS = 1000
+// Ceiling on the streak multiplier (3x seekStep), matching the mobile double-tap convention this mirrors.
+const STREAK_MULTIPLIER_CAP = 3
+// How long the seek-amount indicator stays on screen after a double-tap seek.
+const SEEK_FLASH_DISPLAY_MS = 600
+
+interface SeekStreak {
+    side: TapSide
+    multiplier: number
+    lastSeekAt: number
+}
+
+interface SeekFlash {
+    side: TapSide
+    amount: number
+}
 
 const InteractionArea = () => {
 
@@ -9,9 +30,10 @@ const InteractionArea = () => {
     const isPlaying = useVideoPlayerStore( ( state ) => state.isPlaying )
     const icons = useVideoPlayerStore( ( state ) => state.icons )
     const classes = useVideoPlayerStore( ( state ) => state.classes )
+    const seekStep = useVideoPlayerStore( ( state ) => state.seekStep )
 
     const actions = useVideoPlayerStore( ( state ) => state.actions )
-    const { togglePlay, eventHandlers: { handleInteractionAreaTap } } = actions
+    const { togglePlay, seekPlusTen, seekMinusTen, eventHandlers: { handleInteractionAreaTap } } = actions
 
     // Render-time gate for the centered button: a device-level signal (no
     // hover-capable pointer at all) is the right call for deciding whether
@@ -25,6 +47,30 @@ const InteractionArea = () => {
     // the click branch needs its own per-event read, same pattern as
     // Tootip.tsx's long-press pointerType tracking.
     const lastPointerTypeRef = useRef<string | null>( null )
+    const lastPointerXRef = useRef<number>( 0 )
+
+    // Double-tap detection (is this click the second tap of a pair?) and the
+    // escalating same-side streak (feature 11d) are tracked separately: a
+    // fired double-tap resets the former but not the latter.
+    const lastTapRef = useRef<TapRecord | null>( null )
+    const streakRef = useRef<SeekStreak | null>( null )
+    const pendingTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
+
+    // Transient indicator shown on a double-tap seek - plain React state, since it
+    // needs to re-render with new text/side rather than just toggling a DOM class.
+    const [seekFlash, setSeekFlash] = useState<SeekFlash | null>( null )
+    const flashTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
+
+    useEffect( () => {
+        return () => {
+            if ( pendingTapTimeoutRef.current !== undefined ) {
+                clearTimeout( pendingTapTimeoutRef.current )
+            }
+            if ( flashTimeoutRef.current !== undefined ) {
+                clearTimeout( flashTimeoutRef.current )
+            }
+        }
+    }, [] )
 
     return (
         <div
@@ -33,18 +79,72 @@ const InteractionArea = () => {
             data-buf-ren-interaction-area
             onPointerDown={( event ) => {
                 lastPointerTypeRef.current = event.pointerType
+                lastPointerXRef.current = getClientX( event )
             }}
-            onClick={() => {
-                if ( lastPointerTypeRef.current === 'touch' ) {
-                    handleInteractionAreaTap()
-                } else {
+            onClick={( event ) => {
+                if ( lastPointerTypeRef.current !== 'touch' ) {
                     togglePlay()
+                    return
                 }
+
+                const rect = event.currentTarget.getBoundingClientRect()
+                const side = resolveTapSide( lastPointerXRef.current, rect.left, rect.width )
+                const currentTap: TapRecord = { side, time: Date.now() }
+
+                if ( isDoubleTap( lastTapRef.current, currentTap, DOUBLE_TAP_WINDOW_MS ) ) {
+                    if ( pendingTapTimeoutRef.current !== undefined ) {
+                        clearTimeout( pendingTapTimeoutRef.current )
+                        pendingTapTimeoutRef.current = undefined
+                    }
+
+                    const streak = streakRef.current
+                    const multiplier = streak && streak.side === side && currentTap.time - streak.lastSeekAt <= STREAK_WINDOW_MS
+                        ? Math.min( streak.multiplier + 1, STREAK_MULTIPLIER_CAP )
+                        : 1
+
+                    if ( side === 'right' ) seekPlusTen( multiplier )
+                    else seekMinusTen( multiplier )
+
+                    streakRef.current = { side, multiplier, lastSeekAt: currentTap.time }
+                    lastTapRef.current = null
+
+                    if ( flashTimeoutRef.current !== undefined ) clearTimeout( flashTimeoutRef.current )
+                    setSeekFlash( { side, amount: seekStep * multiplier } )
+                    flashTimeoutRef.current = setTimeout( () => {
+                        setSeekFlash( null )
+                        flashTimeoutRef.current = undefined
+                    }, SEEK_FLASH_DISPLAY_MS )
+                    return
+                }
+
+                if ( streakRef.current && streakRef.current.side !== side ) {
+                    streakRef.current = null
+                }
+
+                lastTapRef.current = currentTap
+                pendingTapTimeoutRef.current = setTimeout( () => {
+                    handleInteractionAreaTap()
+                    pendingTapTimeoutRef.current = undefined
+                }, DOUBLE_TAP_WINDOW_MS )
             }}
             className={classes.defaultInteractionArea}
         >
 
             {isBuffering && <div className={classes.bufferLoader}></div>}
+
+            {seekFlash && (
+                <div
+                    className={`${classes.seekFlash.root} ${seekFlash.side === 'left' ? classes.seekFlash.left : classes.seekFlash.right}`}
+                    aria-hidden="true"
+                >
+                    <span className={classes.seekFlash.icon}>
+                        {seekFlash.side === 'left' ? icons.seekBackward : icons.seekForward}
+                    </span>
+                    <span className={classes.seekFlash.label}>
+                        {seekFlash.side === 'left' ? '-' : '+'}{seekFlash.amount}s
+                    </span>
+                </div>
+            )}
 
             {isTouchDevice && (
                 <button

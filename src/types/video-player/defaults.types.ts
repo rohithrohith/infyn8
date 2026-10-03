@@ -63,6 +63,15 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
     timelineAndControlBar: string,
     controlBtnsGroup: string,
 
+    // Double-tap seek indicator (feature 11d)
+    seekFlash: {
+        root: string,
+        left: string,
+        right: string,
+        icon: string,
+        label: string,
+    }
+
     volumeController: {
         root: string,
         sliderInputContainer: string,

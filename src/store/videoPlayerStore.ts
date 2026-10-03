@@ -704,21 +704,21 @@ export const createVideoPlayerStore = () => {
 				}
 
 			},
-			seekPlusTen: () => {
+			seekPlusTen: ( multiplier = 1 ) => {
 				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
 				if ( options?.seeking === false || options?.forward === false ) return
 				if ( !videoElement ) return
-				const newTime = videoElement.currentTime + seekStep
+				const newTime = videoElement.currentTime + seekStep * multiplier
 				const clampedTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
 				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
 				videoElement.currentTime = guardedTime
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
 			},
-			seekMinusTen: () => {
+			seekMinusTen: ( multiplier = 1 ) => {
 				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
 				if ( options?.seeking === false || options?.backward === false ) return
 				if ( !videoElement ) return
-				const newTime = videoElement.currentTime - seekStep
+				const newTime = videoElement.currentTime - seekStep * multiplier
 				const clampedTime = newTime <= 0 ? 0 : newTime
 				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
 				videoElement.currentTime = guardedTime

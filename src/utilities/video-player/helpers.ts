@@ -168,6 +168,24 @@ export const getClientY = ( event: React.TouchEvent | React.PointerEvent ) => {
     return 0
 }
 
+export type TapSide = 'left' | 'right'
+
+export interface TapRecord {
+    side: TapSide
+    time: number
+}
+
+export const resolveTapSide = ( clientX: number, rectLeft: number, rectWidth: number ): TapSide => {
+    return clientX - rectLeft < rectWidth / 2 ? 'left' : 'right'
+}
+
+// Double-tap requires the second tap to land on the same side within the threshold -
+// taps on opposite halves are tracked as independent single taps, never combined.
+export const isDoubleTap = ( previousTap: TapRecord | null, currentTap: TapRecord, thresholdMs: number ): boolean => {
+    if ( !previousTap ) return false
+    return previousTap.side === currentTap.side && currentTap.time - previousTap.time <= thresholdMs
+}
+
 const CUE_HTML_ALLOWED_TAGS = new Set( ['b', 'i', 'u', 'c', 'v', 'ruby', 'rt'] )
 
 const escapeCueText = ( text: string ) => text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' )

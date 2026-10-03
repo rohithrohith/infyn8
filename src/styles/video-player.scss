@@ -69,6 +69,45 @@
         pointer-events: none;
         transition: opacity 200ms ease;
       }
+
+      // Double-tap seek indicator (feature 11d) - deliberately outside the
+      // controls-visible rules above, so it flashes whether controls are
+      // shown or hidden.
+      .buf-ren__seek-flash {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 40%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: #fff;
+        pointer-events: none;
+        background: rgba(0, 0, 0, 0.25);
+        animation: buf-ren-seek-flash-fade 600ms ease forwards;
+
+        &--left {
+          left: 0;
+          border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+        }
+
+        &--right {
+          right: 0;
+          border-radius: 100% 0 0 100% / 50% 0 0 50%;
+        }
+      }
+
+      .buf-ren__seek-flash-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .buf-ren__seek-flash-label {
+        font-size: 14px;
+        font-weight: 600;
+      }
     }
 
     .buf-ren__timeline-and-control-bar {
@@ -645,4 +684,19 @@
 
 .buf-ren__centered-play-pause-btn:hover {
   background: rgba(28, 28, 28, 0.75);
+}
+
+// Double-tap seek indicator (feature 11d) - fades in then out over its whole
+// display window, driven purely by CSS since the element is mounted/unmounted
+// for each flash rather than toggled via a state class.
+@keyframes buf-ren-seek-flash-fade {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
