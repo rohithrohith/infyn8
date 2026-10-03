@@ -143,7 +143,7 @@ export const createVideoPlayerStore = () => {
 
 		// User preferenced configs
 		defaults: playerConfig.defaults,
-		controllerOptions: playerConfig.controllerOptions,
+		options: playerConfig.options,
 		editOptions: playerConfig.editOptions,
 		keyBindings: initialKeyBindings.keyBindings,
 		actionsByKey: initialKeyBindings.actionsByKey,
@@ -281,7 +281,7 @@ export const createVideoPlayerStore = () => {
 			// Configs setters
 			setClasses: ( classes ) => set( { classes } ),
 			setDefaults: ( defaults ) => set( state => ( { defaults: { ...state.defaults, ...defaults } } ) ),
-			setControllerOptions: ( options ) => set( state => ( { controllerOptions: { ...state.controllerOptions, ...options } } ) ),
+			setOptions: ( options ) => set( state => ( { options: { ...state.options, ...options } } ) ),
 			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
 			setKeyBindings: ( overrides ) => {
 				const resolved = resolveKeyBindings( playerConfig.keyBindings, overrides )
@@ -595,7 +595,7 @@ export const createVideoPlayerStore = () => {
 			},
 
 			seekPlayback: async ( event ) => {
-				const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, controllerOptions, actions, isSeeking, controlsContainerRef, timelineChapters } = get()
+				const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, options, actions, isSeeking, controlsContainerRef, timelineChapters } = get()
 
 				if ( !timelineContainerRef || !videoElement || !controlsContainerRef ) return
 
@@ -610,7 +610,7 @@ export const createVideoPlayerStore = () => {
 					const targetTime = percent * videoElement.duration
 
 					const isTryingToSkipAhead = targetTime > maxTimeWatched
-					const isForwardRestricted = controllerOptions?.seekingforward === false
+					const isForwardRestricted = options?.seekingforward === false
 
 					timelineContainerRef.classList.toggle( 'scrubbing', isSeeking )
 					controlsContainerRef.classList.toggle( 'scrubbing', isSeeking )
@@ -677,8 +677,8 @@ export const createVideoPlayerStore = () => {
 
 			},
 			seekPlusTen: () => {
-				const { videoElement, eventBus, seekStep, controllerOptions, timelineChapters } = get()
-				if ( controllerOptions?.seeking === false || controllerOptions?.forward === false ) return
+				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
+				if ( options?.seeking === false || options?.forward === false ) return
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime + seekStep
 				const clampedTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
@@ -687,8 +687,8 @@ export const createVideoPlayerStore = () => {
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
 			},
 			seekMinusTen: () => {
-				const { videoElement, eventBus, seekStep, controllerOptions, timelineChapters } = get()
-				if ( controllerOptions?.seeking === false || controllerOptions?.backward === false ) return
+				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
+				if ( options?.seeking === false || options?.backward === false ) return
 				if ( !videoElement ) return
 				const newTime = videoElement.currentTime - seekStep
 				const clampedTime = newTime <= 0 ? 0 : newTime
@@ -1044,9 +1044,9 @@ export const createVideoPlayerStore = () => {
 				// Timeline event handlers
 				handleMouseDownOnTimeline: async ( event ) => {
 
-					const { controllerOptions, actions } = get()
+					const { options, actions } = get()
 
-					if ( controllerOptions.seeking === false )
+					if ( options.seeking === false )
 						return
 
 					const isSeekingNow = ( getButtons( event ) & 1 ) === 1
@@ -1057,7 +1057,7 @@ export const createVideoPlayerStore = () => {
 				},
 
 				handlePointerMoveOnTimeline: async ( event ) => {
-					const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, controllerOptions, actions, isSeeking } = get()
+					const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, options, actions, isSeeking } = get()
 
 					if ( !timelineContainerRef || !videoElement ) return
 
@@ -1436,7 +1436,7 @@ export const createVideoPlayerStore = () => {
 					videoDuration: 0,
 					volume: 1,
 					defaults: playerConfig.defaults,
-					controllerOptions: playerConfig.controllerOptions,
+					options: playerConfig.options,
 					editOptions: playerConfig.editOptions,
 					keyBindings: initialKeyBindings.keyBindings,
 					actionsByKey: initialKeyBindings.actionsByKey,

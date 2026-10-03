@@ -12,16 +12,16 @@ interface SeekForwardButtonProps {
 
 export default function SeekForwardButton ( { variant = 'icon-button', onSelect }: SeekForwardButtonProps ) {
 
-    const { icons, seekStep, controllerOptions, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { icons, seekStep, options, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
         icons: state.icons,
         seekStep: state.seekStep,
-        controllerOptions: state.controllerOptions,
+        options: state.options,
         actions: state.actions,
     } ) ) )
 
     const shortcut = useKeyBindingLabel( 'seekForward' )
 
-    if ( controllerOptions?.seekPlus10 === false ) return null
+    if ( options?.seekPlus10 === false ) return null
 
     if ( variant === 'menu' ) {
         return (

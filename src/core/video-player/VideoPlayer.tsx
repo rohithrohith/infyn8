@@ -22,7 +22,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         panel,
         tracks = EMPTY_ARRAY,
         timelineData = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
-        controllerOptions,
+        options,
         editOptions,
         defaults,
         keyBindings,
@@ -56,7 +56,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         loadTimelineEvents,
         setTimelineData,
         setClasses,
-        setControllerOptions,
+        setOptions,
         setEditOptions,
         setDefaults,
         setKeyBindings,
@@ -102,8 +102,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [classes] )
 
     useEffect( () => {
-        if ( controllerOptions ) setControllerOptions( controllerOptions )
-    }, [controllerOptions] )
+        if ( options ) setOptions( options )
+    }, [options] )
 
     useEffect( () => {
         if ( editOptions ) setEditOptions( editOptions )

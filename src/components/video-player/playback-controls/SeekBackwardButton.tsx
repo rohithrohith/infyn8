@@ -12,16 +12,16 @@ interface SeekBackwardButtonProps {
 
 export default function SeekBackwardButton ( { variant = 'icon-button', onSelect }: SeekBackwardButtonProps ) {
 
-    const { icons, seekStep, controllerOptions, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { icons, seekStep, options, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
         icons: state.icons,
         seekStep: state.seekStep,
-        controllerOptions: state.controllerOptions,
+        options: state.options,
         actions: state.actions,
     } ) ) )
 
     const shortcut = useKeyBindingLabel( 'seekBackward' )
 
-    if ( controllerOptions?.seekMinus10 === false ) return null
+    if ( options?.seekMinus10 === false ) return null
 
     if ( variant === 'menu' ) {
         return (

@@ -1,5 +1,5 @@
 import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
-import type { VideoPlayerControllerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
+import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
 import type { ControlId } from '../types/video-player/components.types'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
@@ -7,7 +7,7 @@ import { resolveKeyBindings } from '../utilities/keyBindings'
 
 export interface ResolvedPlayerConfig {
 	classes: VideoPlayerClasses
-	controllerOptions: VideoPlayerControllerOptions
+	options: VideoPlayerOptions
 	editOptions: VideoPlayerEditOptions
 	defaults: VideoPlayerDefaults
 	playbackRateOptions: number[]
@@ -19,7 +19,7 @@ export interface ResolvedPlayerConfig {
 
 export interface PlayerConfig {
 	classes?: Partial<VideoPlayerClasses>
-	controllerOptions?: VideoPlayerControllerOptions
+	options?: VideoPlayerOptions
 	editOptions?: VideoPlayerEditOptions
 	defaults?: VideoPlayerDefaults
 	playbackRateOptions?: number[]
@@ -31,7 +31,7 @@ export interface PlayerConfig {
 	controlPriority?: Partial<Record<ControlId, number>>
 }
 
-const BUILT_IN_CONTROLLER_OPTIONS: VideoPlayerControllerOptions = {
+const BUILT_IN_OPTIONS: VideoPlayerOptions = {
 	volume: true,
 	seeking: true,
 	seekingforward: true,
@@ -78,7 +78,7 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		...configuredPlayerConfig,
 		...config,
 		classes: mergePartialClasses( configuredPlayerConfig.classes, config.classes ),
-		controllerOptions: { ...configuredPlayerConfig.controllerOptions, ...config.controllerOptions },
+		options: { ...configuredPlayerConfig.options, ...config.options },
 		editOptions: { ...configuredPlayerConfig.editOptions, ...config.editOptions },
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
 		keyBindings: { ...configuredPlayerConfig.keyBindings, ...config.keyBindings },
@@ -90,7 +90,7 @@ export function configurePlayer ( config: PlayerConfig ): void {
 export function getPlayerConfig (): ResolvedPlayerConfig {
 	return {
 		classes: mergeVideoPlayerCssClasses( configuredPlayerConfig.classes, DEFAULT_VIDEO_PLAYER_CLASSES ),
-		controllerOptions: { ...BUILT_IN_CONTROLLER_OPTIONS, ...configuredPlayerConfig.controllerOptions },
+		options: { ...BUILT_IN_OPTIONS, ...configuredPlayerConfig.options },
 		editOptions: { ...BUILT_IN_EDIT_OPTIONS, ...configuredPlayerConfig.editOptions },
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
 		playbackRateOptions: configuredPlayerConfig.playbackRateOptions ?? BUILT_IN_PLAYBACK_RATE_OPTIONS,

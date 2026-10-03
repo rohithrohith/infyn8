@@ -92,7 +92,7 @@ export interface CaptionStyles {
 	padding?: { label: string, value: number },
 }
 
-export interface VideoPlayerControllerOptions {
+export interface VideoPlayerOptions {
 	volume?: ControllerOptionValue
 	seeking?: ControllerOptionValue
 	seekingforward?: ControllerOptionValue
@@ -142,7 +142,7 @@ interface CustomVideoPlayerProps {
 
 	// Configs
 	defaults?: VideoPlayerDefaults
-	controllerOptions?: VideoPlayerControllerOptions
+	options?: VideoPlayerOptions
 	editOptions?: VideoPlayerEditOptions
 	keyBindings?: Partial<KeyBindingsMap>
 	seekStep?: number
@@ -243,7 +243,7 @@ export interface VideoPlayerStoreState {
 
 	// User preferenced configs
 	defaults: VideoPlayerDefaults,
-	controllerOptions: VideoPlayerControllerOptions,
+	options: VideoPlayerOptions,
 	editOptions: VideoPlayerEditOptions
 	keyBindings: KeyBindingsMap
 	actionsByKey: Partial<Record<string, KeyBindingAction>>
@@ -330,7 +330,7 @@ export interface VideoPlayerStoreState {
 
 		// Config setters
 		setCallbacks: ( callbacks: { onEvent?: ( payload: any ) => void; onEventsChange?: ( events: TimelineEvent[] ) => void } ) => void
-		setControllerOptions: ( options: VideoPlayerControllerOptions ) => void
+		setOptions: ( options: VideoPlayerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
 		setSeekStep: ( value: number ) => void
