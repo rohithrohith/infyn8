@@ -27,6 +27,9 @@ export const Tooltip: React.FC<TooltipProps> = ( {
     const triggerRef = useRef<HTMLDivElement>( null )
     const tooltipRef = useRef<HTMLDivElement>( null )
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>( null )
+    const pointerTypeRef = useRef<string | null>( null )
+    const longPressFiredRef = useRef( false )
+    const touchSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>( null )
 
     const calculatePosition = useCallback( () => {
         if ( !triggerRef.current || !tooltipRef.current ) return
@@ -86,15 +89,83 @@ export const Tooltip: React.FC<TooltipProps> = ( {
         setIsVisible( false )
     }
 
+    // Tapping a button gives it native focus, which would otherwise trigger
+    // showTooltip() via onFocus below - that's the "tooltip flashes on every
+    // tap" bug. Track the pointer type so a touch-caused focus can be told
+    // apart from a real keyboard focus; the touch gesture itself is handled
+    // by the pointer handlers (long-press-to-reveal) instead.
+    const handlePointerDown = ( event: React.PointerEvent ) => {
+        if ( touchSettleTimeoutRef.current ) {
+            clearTimeout( touchSettleTimeoutRef.current )
+            touchSettleTimeoutRef.current = null
+        }
+
+        pointerTypeRef.current = event.pointerType
+        if ( event.pointerType !== "touch" ) return
+
+        longPressFiredRef.current = false
+        timeoutRef.current = setTimeout( () => {
+            longPressFiredRef.current = true
+            setIsVisible( true )
+        }, delay )
+    }
+
+    // A real tap also fires a compatibility mouse sequence afterwards
+    // (mouseover, mousedown, focus, mouseup, click) so desktop-oriented sites
+    // still work on touchscreens. onMouseEnter below would otherwise treat
+    // that synthetic mouseover as real hover and show the tooltip anyway -
+    // keep pointerTypeRef "touch" for a moment after release to catch it,
+    // then let it expire so a genuine later mouse hover on a hybrid
+    // (touch + mouse) device isn't blocked forever.
+    const handleTouchPointerEnd = ( event: React.PointerEvent ) => {
+        if ( event.pointerType !== "touch" ) return
+
+        hideTooltip()
+        touchSettleTimeoutRef.current = setTimeout( () => {
+            pointerTypeRef.current = null
+        }, 500 )
+    }
+
+    // A long-press that revealed the tooltip shouldn't also trigger the
+    // wrapped button's action - swallow that click in the capture phase,
+    // before it reaches the button's own onClick.
+    const handleClickCapture = ( event: React.MouseEvent ) => {
+        if ( pointerTypeRef.current !== "touch" || !longPressFiredRef.current ) return
+
+        event.preventDefault()
+        event.stopPropagation()
+        longPressFiredRef.current = false
+    }
+
+    const handleMouseEnter = () => {
+        if ( pointerTypeRef.current === "touch" ) return
+        showTooltip()
+    }
+
+    const handleFocus = () => {
+        if ( pointerTypeRef.current === "touch" ) return
+        showTooltip()
+    }
+
+    const handleBlur = () => {
+        pointerTypeRef.current = null
+        hideTooltip()
+    }
+
     return (
         <>
             <div
                 ref={triggerRef}
                 className={classes?.tooltip?.triggerWrapper || "buf-ren__tooltip-trigger"}
-                onMouseEnter={showTooltip}
+                onMouseEnter={handleMouseEnter}
                 onMouseLeave={hideTooltip}
-                onFocus={showTooltip}
-                onBlur={hideTooltip}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                onPointerDown={handlePointerDown}
+                onPointerUp={handleTouchPointerEnd}
+                onPointerCancel={handleTouchPointerEnd}
+                onPointerLeave={handleTouchPointerEnd}
+                onClickCapture={handleClickCapture}
             >
                 {children}
             </div>
