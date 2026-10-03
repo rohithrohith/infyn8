@@ -64,6 +64,23 @@
       justify-content: center;
       outline: none;
 
+      .buf-ren__seek-block--left,
+      .buf-ren__seek-block--right {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        pointer-events: none;
+      }
+
+      .buf-ren__seek-block--left {
+        left: 0;
+      }
+
+      .buf-ren__seek-block--right {
+        right: 0;
+      }
+
       .buf-ren__centered-play-pause-btn {
         opacity: 0;
         pointer-events: none;
@@ -463,6 +480,28 @@
 
   &-item-text {
     font-size: 14px;
+  }
+}
+
+.buf-ren__control-bar-top {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+
+  .buf-ren__controls-top--right,
+  .buf-ren__controls-top--left {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    overflow: hidden;
+    min-width: 0;
+    flex-grow: 1;
+  }
+
+  .buf-ren__controls-top--right {
+    justify-content: flex-end;
   }
 }
 

@@ -1,5 +1,30 @@
 import { VideoPlayer } from './core/video-player/VideoPlayer'
-import { TimelineData, TimelineEvent, TrackProps } from './types/video-player/player.types'
+import { TimelineData, TimelineEvent, TrackProps, VideoPlayerComponentsLayout } from './types/video-player/player.types'
+
+// Every region/slot flagged on, as a switchboard for manually checking 12b-12e: once a region is
+// wired to read `layout`, flipping its `enabled` to false here is the check for that region.
+const layout: VideoPlayerComponentsLayout = {
+	controlsBarTop: {
+		enabled: true,
+		left: { enabled: true },
+		right: { enabled: true },
+	},
+	controlsBar: {
+		enabled: true,
+		left: { enabled: true },
+		right: { enabled: true },
+	},
+	timeline: { enabled: true },
+	interactionArea: {
+		enabled: true,
+		playPause: { enabled: true },
+		leftSeekBlock: { enabled: true },
+		rightSeekBlock: { enabled: true },
+		bufferLoader: { enabled: true },
+		seekFlash: { enabled: true },
+		captionsOverlay: { enabled: true },
+	},
+}
 
 const sampleEvents = [
 	{
@@ -62,7 +87,7 @@ function App () {
 			</VideoPlayer> */}
 
 			{/* TYPE: ABS */}
-			<VideoPlayer loop timelineData={timelineData} src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'>
+			<VideoPlayer loop layout={layout} timelineData={timelineData} src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'>
 				<track kind="subtitles" id='/test-files/video/Elephants Dream/subtitles/en.vtt' src="/test-files/video/Elephants Dream/subtitles/en.vtt" srcLang="en" label="English" default />
 				<track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" />
 			</VideoPlayer>

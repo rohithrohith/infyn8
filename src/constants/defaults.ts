@@ -14,6 +14,8 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     // Controls and timeline
     timelineAndControlBar: "buf-ren__timeline-and-control-bar",
     defaultInteractionArea: "buf-ren__interactive-area",
+    seekBlockLeft: "buf-ren__seek-block--left",
+    seekBlockRight: "buf-ren__seek-block--right",
 
     // Controls
     controlsContainer: "buf-ren__controls-container",
@@ -30,6 +32,9 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     controlsRight: "buf-ren__controls--right",
     controlsLeft: "buf-ren__controls--left",
     controlBar: "buf-ren__control-bar",
+    controlBarTop: "buf-ren__control-bar-top",
+    controlsTopLeft: "buf-ren__controls-top--left",
+    controlsTopRight: "buf-ren__controls-top--right",
 
     // Timeline
     timeline: {

@@ -5,17 +5,25 @@ import { Pause, Play } from 'lucide-react'
 import { ICONS } from '../../../constants/icons'
 import TogglePlayButton from '../playback-controls/TogglePlayButton'
 import ControlBar from './ControlBar'
+import ControlsBarTop from './ControlsBarTop'
 import Timeline from '../timeline/Timeline'
 import InteractionArea from './InteractionArea'
+import LayoutGroupRenderer from './LayoutGroupRenderer'
 
 
 const TimelineAndControls = () => {
 
     const classes = useVideoPlayerStore( ( state ) => state.classes )
+    const timelineLayout = useVideoPlayerStore( ( state ) => state.layout.timeline )
+
+    const timelineVisible = timelineLayout?.enabled !== false
 
     return (
         <div className={classes.timelineAndControlBar}>
-            <Timeline />
+            <ControlsBarTop />
+            {timelineVisible && ( timelineLayout?.component
+                ? <LayoutGroupRenderer components={[timelineLayout.component]} />
+                : <Timeline /> )}
             <ControlBar />
         </div>
     )
@@ -28,9 +36,11 @@ export default function Controls () {
 
     const classes = useVideoPlayerStore( ( state ) => state.classes )
     const actions = useVideoPlayerStore( ( state ) => state.actions )
+    const interactionAreaLayout = useVideoPlayerStore( ( state ) => state.layout.interactionArea )
 
     const { setControlsContainerRef, eventHandlers: { handlePointerEnter, handlePointerLeave } } = actions
 
+    const interactionAreaVisible = interactionAreaLayout?.enabled !== false
 
     return (
         <div
@@ -43,7 +53,9 @@ export default function Controls () {
 
 
             {/* Interaction area on the video player white space */}
-            <InteractionArea />
+            {interactionAreaVisible && ( interactionAreaLayout?.component
+                ? <LayoutGroupRenderer components={[interactionAreaLayout.component]} />
+                : <InteractionArea /> )}
 
             {/* Timeline and Control Bar */}
             <TimelineAndControls />

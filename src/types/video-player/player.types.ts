@@ -120,32 +120,46 @@ export interface VideoPlayerEditOptions {
 	canAddTimelineEvents?: boolean
 }
 
+/** A single swappable component (no built-in list to preserve, or a whole-region override). */
+export interface LayoutSlot {
+	enabled?: boolean
+	component?: Element | React.ReactElement
+}
+
+/** A swappable group of components (replaces a built-in descriptor list wholesale). */
+export interface LayoutGroupSlot {
+	enabled?: boolean
+	components?: ( Element | string | React.ReactElement )[]
+}
+
+/** A left/right-split bar, e.g. the control bars. `enabled: false` hides both halves. */
+export interface LayoutSplitBar {
+	enabled?: boolean
+	left?: LayoutGroupSlot
+	right?: LayoutGroupSlot
+}
+
 export interface VideoPlayerComponentsLayout {
-	controlsBar?: {
-		enabled?: boolean,
-		components?: ( Element | string | React.ReactElement )[],
-		left?: {
-			enabled?: boolean
-			components?: ( Element | string | React.ReactElement )[],
-		},
-		right?: {
-			enabled?: boolean
-			components?: ( Element | string | React.ReactElement )[],
-		}
-	},
-	interacticeArea?: {
-		playPause?: {
-			enabled?: boolean,
-			component?: Element | React.ReactElement
-		},
-		rightSeekBlock?: {
-			enabled?: boolean,
-			component?: Element | React.ReactElement
-		},
-		leftSeekBlock?: {
-			enabled?: boolean,
-			component?: Element | React.ReactElement
-		}
+	/** Above the Timeline. Empty by default - nothing built-in renders here yet. */
+	controlsBarTop?: LayoutSplitBar
+
+	/** Below the Timeline. left: play/seek/volume/time/chapters. right: captions/pip/playbackRate/cast/settings/fullscreen. */
+	controlsBar?: LayoutSplitBar
+
+	/** Whole-component override/hide for the scrub bar; no per-marker slotting. */
+	timeline?: LayoutSlot
+
+	interactionArea?: {
+		/** Whole-area override/hide. When set, nothing below is consulted. */
+		enabled?: boolean
+		component?: Element | React.ReactElement
+
+		playPause?: LayoutSlot
+		leftSeekBlock?: LayoutSlot
+		rightSeekBlock?: LayoutSlot
+		bufferLoader?: LayoutSlot
+		seekFlash?: LayoutSlot
+		captionsOverlay?: LayoutSlot
 	}
 }
 
@@ -177,7 +191,7 @@ interface CustomVideoPlayerProps {
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
 	controlPriority?: Partial<Record<ControlId, number>>
-	layout: VideoPlayerComponentsLayout,
+	layout?: VideoPlayerComponentsLayout,
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void
@@ -280,6 +294,7 @@ export interface VideoPlayerStoreState {
 	seekStep: number
 	controlPriority: Partial<Record<ControlId, number>>
 	previewConfig: Partial<TimelinePreviewProps> | null
+	layout: VideoPlayerComponentsLayout
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
@@ -367,6 +382,7 @@ export interface VideoPlayerStoreState {
 		setSeekStep: ( value: number ) => void
 		setControlPriority: ( priorities: Partial<Record<ControlId, number>> ) => void
 		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
+		setLayout: ( layout: VideoPlayerComponentsLayout ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void
 		setTimelineEvents: ( events: TimelineEvent[] ) => void
 		setClasses: ( classes: VideoPlayerClasses ) => void

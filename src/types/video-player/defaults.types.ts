@@ -60,6 +60,8 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
     // Controls
     controlsContainer: string,
     defaultInteractionArea: string,
+    seekBlockLeft: string,
+    seekBlockRight: string,
     timelineAndControlBar: string,
     controlBtnsGroup: string,
 
@@ -145,6 +147,9 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
     controlBar: string,
     controlsLeft: string,
     controlsRight: string,
+    controlBarTop: string,
+    controlsTopLeft: string,
+    controlsTopRight: string,
     ctaOverlay: string,
 
     icon: string,

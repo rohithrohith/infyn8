@@ -178,6 +178,7 @@ export const createVideoPlayerStore = () => {
 		seekStep: playerConfig.seekStep,
 		controlPriority: playerConfig.controlPriority,
 		previewConfig: null,
+		layout: {},
 		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 		userEventCallbacks: {},
@@ -318,6 +319,7 @@ export const createVideoPlayerStore = () => {
 			setSeekStep: ( value ) => set( { seekStep: value } ),
 			setControlPriority: ( priorities ) => set( state => ( { controlPriority: { ...state.controlPriority, ...priorities } } ) ),
 			setPreviewConfig: ( config ) => set( { previewConfig: config } ),
+			setLayout: ( layout ) => set( { layout } ),
 
 			setCallbacks: ( { onEvent, onEventsChange } ) => {
 				if ( typeof onEvent === 'function' ) {
@@ -1478,6 +1480,7 @@ export const createVideoPlayerStore = () => {
 					actionsByKey: initialKeyBindings.actionsByKey,
 					seekStep: playerConfig.seekStep,
 					controlPriority: playerConfig.controlPriority,
+					layout: {},
 					timelineEvents: [],
 					onEventsChangeCallback: null,
 					onEventCallback: null,

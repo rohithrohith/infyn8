@@ -19,9 +19,10 @@ import ControlsOverflowMenu from './ControlsOverflowMenu'
 import { useControlsOverflow } from '../../../core/useControlsOverflow'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import { ControlDescriptor } from '../../../types/video-player/components.types'
+import LayoutGroupRenderer from './LayoutGroupRenderer'
 
 const ControlBar = () => {
-    const { classes, icons, areCaptionsAvailable, chapters = [], currentChapterIndex, previewConfig, actions, controlPriority } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, icons, areCaptionsAvailable, chapters = [], currentChapterIndex, previewConfig, actions, controlPriority, layout } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         icons: state.icons,
         areCaptionsAvailable: state.areCaptionsAvailable,
@@ -30,7 +31,16 @@ const ControlBar = () => {
         previewConfig: state.previewConfig,
         actions: state.actions,
         controlPriority: state.controlPriority,
+        layout: state.layout,
     } ) ) )
+
+    // Top-level `controlsBar.enabled` hides both groups. Each side also has its own
+    // `enabled`/`components` override, applied identically on both sides.
+    const controlsBarEnabled = layout.controlsBar?.enabled !== false
+    const leftGroupVisible = controlsBarEnabled && layout.controlsBar?.left?.enabled !== false
+    const leftOverride = layout.controlsBar?.left?.components
+    const rightGroupVisible = controlsBarEnabled && layout.controlsBar?.right?.enabled !== false
+    const rightOverride = layout.controlsBar?.right?.components
 
     const isTouchDevice = useIsTouchDevice()
 
@@ -160,24 +170,40 @@ const ControlBar = () => {
 
     return (
         <div className={classes.controlBar}>
-            <div className={classes.controlsLeft} ref={leftGroupRef}>
-                {visibleLeftItems.map( item => (
-                    <span key={item.id} ref={leftItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
-                ) )}
-                {overflowLeftItems.length > 0 && (
-                    <div className={classes.controlBtnsGroup}>
-                        <ControlsOverflowMenu overflowItems={overflowLeftItems} moreButtonRef={leftMoreButtonRef} />
-                    </div>
-                )}
-            </div>
-            <div className={classes.controlsRight} ref={rightGroupRef}>
-                <div className={classes.controlBtnsGroup}>
-                    {visibleRightItems.map( item => (
-                        <span key={item.id} ref={rightItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
-                    ) )}
-                    <ControlsOverflowMenu overflowItems={overflowRightItems} moreButtonRef={rightMoreButtonRef} />
+            {leftGroupVisible && (
+                <div className={classes.controlsLeft} ref={leftGroupRef}>
+                    {leftOverride ? (
+                        <LayoutGroupRenderer components={leftOverride} />
+                    ) : (
+                        <>
+                            {visibleLeftItems.map( item => (
+                                <span key={item.id} ref={leftItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
+                            ) )}
+                            {overflowLeftItems.length > 0 && (
+                                <div className={classes.controlBtnsGroup}>
+                                    <ControlsOverflowMenu overflowItems={overflowLeftItems} moreButtonRef={leftMoreButtonRef} />
+                                </div>
+                            )}
+                        </>
+                    )}
                 </div>
-            </div>
+            )}
+            {rightGroupVisible && (
+                <div className={classes.controlsRight} ref={rightGroupRef}>
+                    <div className={classes.controlBtnsGroup}>
+                        {rightOverride ? (
+                            <LayoutGroupRenderer components={rightOverride} />
+                        ) : (
+                            <>
+                                {visibleRightItems.map( item => (
+                                    <span key={item.id} ref={rightItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
+                                ) )}
+                                <ControlsOverflowMenu overflowItems={overflowRightItems} moreButtonRef={rightMoreButtonRef} />
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
         </div >
     )
 }

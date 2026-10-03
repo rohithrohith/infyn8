@@ -29,6 +29,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         seekStep,
         preview,
         controlPriority,
+        layout,
         ...extraProps
     } = props
 
@@ -63,6 +64,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setSeekStep,
         setControlPriority,
         setPreviewConfig,
+        setLayout,
         handleKeyDown,
     } = useStore( ( state ) => state.actions )
 
@@ -128,6 +130,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useEffect( () => {
         if ( preview ) setPreviewConfig( preview )
     }, [preview] )
+
+    useEffect( () => {
+        if ( layout ) setLayout( layout )
+    }, [layout] )
 
     useEffect( () => {
         setTimelineData( chapters, events )
