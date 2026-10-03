@@ -17,6 +17,7 @@ import SeekForwardButton from '../playback-controls/SeekForwardButton'
 import VideoPlayerButton from '../VideoPlayerButton'
 import ControlsOverflowMenu from './ControlsOverflowMenu'
 import { useControlsOverflow } from '../../../core/useControlsOverflow'
+import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import { ControlDescriptor } from '../../../types/video-player/components.types'
 
 const ControlBar = () => {
@@ -31,6 +32,8 @@ const ControlBar = () => {
         controlPriority: state.controlPriority,
     } ) ) )
 
+    const isTouchDevice = useIsTouchDevice()
+
     // Each item owns its wrapper (or none), matching the DOM these controls rendered with
     // before this list was data-driven - some are grouped into a shared pill, some stand alone.
     // Priorities collapse lowest-first: chapters duplicates the chapters overlay and a long
@@ -41,7 +44,13 @@ const ControlBar = () => {
                 id: 'play', priority: 0, essential: true,
                 render: () => <div className={classes.controlBtnsGroup}><TogglePlayButton /></div>,
             },
-            {
+        ]
+
+        // Seek buttons are mobile-only (feature 11c): keyboard shortcuts and seek-bar
+        // scrubbing already cover desktop, so the descriptor is left out of the
+        // overflow candidate set entirely rather than rendering it empty.
+        if ( isTouchDevice )
+            items.push( {
                 id: 'seek', priority: controlPriority.seek ?? 4,
                 render: () => <div className={classes.controlBtnsGroup}><SeekBackwardButton /><SeekForwardButton /></div>,
                 menuRow: {
@@ -53,7 +62,9 @@ const ControlBar = () => {
                         </>
                     ),
                 },
-            },
+            } )
+
+        items.push(
             {
                 id: 'volume', priority: controlPriority.volume ?? 3,
                 render: () => <div className={classes.controlBtnsGroup}><VolumeController /></div>,
@@ -67,7 +78,7 @@ const ControlBar = () => {
                     onSelect: () => actions.toggleTimeDisplayType(),
                 },
             },
-        ]
+        )
 
         const currentChapter = chapters[currentChapterIndex]
         if ( currentChapter )
@@ -91,7 +102,7 @@ const ControlBar = () => {
             } )
 
         return items
-    }, [classes, icons, chapters, currentChapterIndex, previewConfig, actions, controlPriority] )
+    }, [classes, icons, chapters, currentChapterIndex, previewConfig, actions, controlPriority, isTouchDevice] )
 
     // Right-side items are bare (no per-item wrapper) - they share one pill wrapper below,
     // same as before this list was data-driven.
