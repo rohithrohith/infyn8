@@ -120,6 +120,35 @@ export interface VideoPlayerEditOptions {
 	canAddTimelineEvents?: boolean
 }
 
+export interface VideoPlayerComponentsLayout {
+	controlsBar?: {
+		enabled?: boolean,
+		components?: ( Element | string | React.ReactElement )[],
+		left?: {
+			enabled?: boolean
+			components?: ( Element | string | React.ReactElement )[],
+		},
+		right?: {
+			enabled?: boolean
+			components?: ( Element | string | React.ReactElement )[],
+		}
+	},
+	interacticeArea?: {
+		playPause?: {
+			enabled?: boolean,
+			component?: Element | React.ReactElement
+		},
+		rightSeekBlock?: {
+			enabled?: boolean,
+			component?: Element | React.ReactElement
+		},
+		leftSeekBlock?: {
+			enabled?: boolean,
+			component?: Element | React.ReactElement
+		}
+	}
+}
+
 interface CustomVideoPlayerProps {
 	src: string
 	poster?: string
@@ -148,6 +177,7 @@ interface CustomVideoPlayerProps {
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
 	controlPriority?: Partial<Record<ControlId, number>>
+	layout: VideoPlayerComponentsLayout,
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void

@@ -219,7 +219,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 export function VideoPlayer ( props: VideoPlayerProps ) {
     return (
         <VideoPlayerProvider>
-            <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
             <VideoPlayerInner {...props} />
         </VideoPlayerProvider>
     )
