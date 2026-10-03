@@ -329,6 +329,7 @@ export interface VideoPlayerStoreState {
 			// Controls
 			handlePointerLeave: ( controlsOrEvent?: any ) => void
 			handlePointerEnter: ( event: any ) => void
+			handleInteractionAreaTap: () => void
 
 			// Tracks
 			syncVideoTracks: ( event?: TrackEvent | Event ) => void

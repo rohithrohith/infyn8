@@ -63,6 +63,12 @@
       align-items: center;
       justify-content: center;
       outline: none;
+
+      .buf-ren__centered-play-pause-btn {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms ease;
+      }
     }
 
     .buf-ren__timeline-and-control-bar {
@@ -76,6 +82,12 @@
     &.controls-visible .buf-ren__timeline-and-control-bar {
       max-height: 300px;
       opacity: 1;
+    }
+
+    &.opened-popper .buf-ren__centered-play-pause-btn,
+    &.controls-visible .buf-ren__centered-play-pause-btn {
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 }
@@ -611,4 +623,26 @@
     max-width: 80px;
     opacity: 1;
   }
+}
+
+// Shape only - only rendered on touch devices (gated in JS, not CSS, see
+// InteractionArea and useIsTouchDevice), so this rule always applies rather
+// than being scoped inside the (hover: none) and (pointer: coarse) block
+// above. Its show/hide-with-the-controls opacity lives with
+// .buf-ren__timeline-and-control-bar's near the top of this file, since both
+// follow the same controls-visible/opened-popper state.
+.buf-ren__centered-play-pause-btn {
+  background: rgba(28, 28, 28, 0.6);
+  border-radius: 50%;
+  width: calc(var(--touch-target-size) + 16px);
+  height: calc(var(--touch-target-size) + 16px);
+
+  .buf-ren__icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.buf-ren__centered-play-pause-btn:hover {
+  background: rgba(28, 28, 28, 0.75);
 }

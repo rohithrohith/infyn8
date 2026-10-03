@@ -48,6 +48,34 @@ const getSafePosition = ( time: number, duration: number ) => {
 	return Math.min( 100, Math.max( 0, ( time / duration ) * 100 ) )
 }
 
+type GetVideoPlayerState = () => VideoPlayerStoreState
+type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
+
+// Shared by handlePointerEnter, handlePointerLeave, and handleInteractionAreaTap -
+// all three need to cancel whatever auto-hide timer is already pending before
+// deciding what happens next.
+function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
+	const { controlsVisibilityTimeoutId } = get()
+	if ( controlsVisibilityTimeoutId ) {
+		window.clearTimeout( controlsVisibilityTimeoutId )
+		set( { controlsVisibilityTimeoutId: null } )
+	}
+}
+
+// Shared by the same three handlers - arms the 5s timer that hides the
+// controls again, unless a popper (settings/chapters menu, etc.) is open.
+function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
+	const timeoutId = window.setTimeout( () => {
+		const { controlsContainerRef: currentRef } = get()
+		if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
+			currentRef?.classList.remove( 'controls-visible' )
+		}
+		set( { controlsVisibilityTimeoutId: null } )
+	}, 5000 )
+
+	set( { controlsVisibilityTimeoutId: timeoutId } )
+}
+
 export const createVideoPlayerStore = () => {
 	const playerConfig = getPlayerConfig()
 	const eventBus = createEventBus<VideoPlayerEventKey>()
@@ -1085,12 +1113,22 @@ export const createVideoPlayerStore = () => {
 
 				// Controls Event Handlers
 				handlePointerEnter: ( event ) => {
-					const { controlsVisibilityTimeoutId, controlsContainerRef } = get()
-
-					if ( controlsVisibilityTimeoutId ) {
-						window.clearTimeout( controlsVisibilityTimeoutId )
-						set( { controlsVisibilityTimeoutId: null } )
+					// On touch, the interactive area owns its own show/hide toggle
+					// (see handleInteractionAreaTap) so a tap there doesn't also
+					// race this ambient reveal - only reachable interactive-area
+					// descendant is the centered play/pause button, which is only
+					// visible (and thus only tappable) while controls are already
+					// shown, so skipping ambient reveal there is safe. Touches
+					// elsewhere (timeline, control bar) keep this ambient
+					// reveal/keep-alive behavior unchanged, e.g. so a scrub drag
+					// doesn't let the 5s timer hide controls mid-gesture.
+					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( '[data-buf-ren-interaction-area]' ) ) {
+						return
 					}
+
+					clearControlsAutoHideTimer( get, set )
+
+					const { controlsContainerRef } = get()
 
 					if (
 						controlsContainerRef &&
@@ -1101,35 +1139,33 @@ export const createVideoPlayerStore = () => {
 					}
 
 					if ( event.type !== 'mouseenter' ) {
-						const timeoutId = window.setTimeout( () => {
-							const { controlsContainerRef: currentRef } = get()
-							if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-								currentRef?.classList.remove( 'controls-visible' )
-							}
-							set( { controlsVisibilityTimeoutId: null } )
-						}, 5000 )
-
-						set( { controlsVisibilityTimeoutId: timeoutId } )
+						armControlsAutoHideTimer( get, set )
 					}
 				},
 
 				handlePointerLeave: ( event ) => {
-					const { controlsVisibilityTimeoutId } = get()
+					clearControlsAutoHideTimer( get, set )
+					armControlsAutoHideTimer( get, set )
+				},
 
-					if ( controlsVisibilityTimeoutId ) {
-						window.clearTimeout( controlsVisibilityTimeoutId )
-						set( { controlsVisibilityTimeoutId: null } )
+				// Touch-only: tapping the interactive area's background (or the
+				// centered play/pause button's area) toggles controls visibility
+				// directly, instead of the hover-driven reveal above. See the
+				// touch guard at the top of handlePointerEnter.
+				handleInteractionAreaTap: () => {
+					const { controlsContainerRef } = get()
+
+					if ( !controlsContainerRef ) return
+
+					clearControlsAutoHideTimer( get, set )
+
+					if ( controlsContainerRef.classList.contains( 'controls-visible' ) ) {
+						controlsContainerRef.classList.remove( 'controls-visible' )
+						return
 					}
 
-					const timeoutId = window.setTimeout( () => {
-						const { controlsContainerRef: currentRef } = get()
-						if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-							currentRef?.classList.remove( 'controls-visible' )
-						}
-						set( { controlsVisibilityTimeoutId: null } )
-					}, 5000 )
-
-					set( { controlsVisibilityTimeoutId: timeoutId } )
+					controlsContainerRef.classList.add( 'controls-visible' )
+					armControlsAutoHideTimer( get, set )
 				},
 
 				// Tracks
