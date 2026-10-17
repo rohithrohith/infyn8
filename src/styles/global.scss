@@ -398,6 +398,19 @@
   animation: spin 1s linear infinite;
 }
 
+// Media
+@media (max-width: 600px) {
+  .buf-ren__button--icon .buf-ren__icon {
+    font-size: 0.75rem;
+    width: 15px;
+    height: 15px;
+  }
+  .buf-ren__button {
+    font-size: 0.75rem;
+  }
+}
+
+// Key frames
 @keyframes spin {
   0% {
     transform: rotate(0deg);
