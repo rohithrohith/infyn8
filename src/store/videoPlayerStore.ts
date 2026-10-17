@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel, TranscriptCue } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
-import { EMPTY_ARRAY } from '../constants/defaults'
+import { EMPTY_ARRAY, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
@@ -126,6 +126,8 @@ export const createVideoPlayerStore = () => {
 		// Data (internal)
 		mousePositionOnTimeline: { globalX: 0, timelinePercent: 0 },
 		controlsVisibilityTimeoutId: null,
+		seekFlash: null,
+		seekFlashTimeoutId: null,
 		openPopperCount: 0,
 		triggeredEvents: new Set(),
 		draggingEventId: null,
@@ -708,23 +710,37 @@ export const createVideoPlayerStore = () => {
 			},
 			seekPlusTen: ( multiplier = 1 ) => {
 				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
-				if ( options?.seeking === false || options?.forward === false ) return
-				if ( !videoElement ) return
-				const newTime = videoElement.currentTime + seekStep * multiplier
+				if ( options?.seeking === false || options?.forward === false ) return 0
+				if ( !videoElement ) return 0
+				const previousTime = videoElement.currentTime
+				const newTime = previousTime + seekStep * multiplier
 				const clampedTime = newTime >= videoElement.duration ? Math.max( 0, videoElement.duration - 2 ) : newTime
 				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
 				videoElement.currentTime = guardedTime
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
+				return Math.abs( guardedTime - previousTime )
 			},
 			seekMinusTen: ( multiplier = 1 ) => {
 				const { videoElement, eventBus, seekStep, options, timelineChapters } = get()
-				if ( options?.seeking === false || options?.backward === false ) return
-				if ( !videoElement ) return
-				const newTime = videoElement.currentTime - seekStep * multiplier
+				if ( options?.seeking === false || options?.backward === false ) return 0
+				if ( !videoElement ) return 0
+				const previousTime = videoElement.currentTime
+				const newTime = previousTime - seekStep * multiplier
 				const clampedTime = newTime <= 0 ? 0 : newTime
 				const guardedTime = _resolveChapterSeekTarget( timelineChapters ?? [], clampedTime )
 				videoElement.currentTime = guardedTime
 				eventBus.emit( VIDEO_PLAYER_EVENTS.SEEK, guardedTime )
+				return Math.abs( guardedTime - previousTime )
+			},
+			triggerSeekFlash: ( side, amount ) => {
+				const { seekFlashTimeoutId } = get()
+				if ( seekFlashTimeoutId ) window.clearTimeout( seekFlashTimeoutId )
+
+				const timeoutId = window.setTimeout( () => {
+					set( { seekFlash: null, seekFlashTimeoutId: null } )
+				}, SEEK_FLASH_DISPLAY_MS )
+
+				set( { seekFlash: { side, amount }, seekFlashTimeoutId: timeoutId } )
 			},
 			toggleFullScreen: async () => {
 				const { fullscreenElement, videoContainerRef, eventBus } = get()
@@ -846,12 +862,16 @@ export const createVideoPlayerStore = () => {
 						event.preventDefault()
 						actions.togglePlay()
 						break
-					case 'seekForward':
-						actions.seekPlusTen()
+					case 'seekForward': {
+						const appliedDelta = actions.seekPlusTen()
+						if ( appliedDelta > 0 ) actions.triggerSeekFlash( 'right', Math.round( appliedDelta ) )
 						break
-					case 'seekBackward':
-						actions.seekMinusTen()
+					}
+					case 'seekBackward': {
+						const appliedDelta = actions.seekMinusTen()
+						if ( appliedDelta > 0 ) actions.triggerSeekFlash( 'left', Math.round( appliedDelta ) )
 						break
+					}
 					case 'volumeUp': {
 						event.preventDefault()
 						if ( videoElement && videoElement.volume + 0.1 <= 1 ) {
@@ -1461,6 +1481,8 @@ export const createVideoPlayerStore = () => {
 					controls: true,
 					error: null,
 					controlsVisibilityTimeoutId: null,
+					seekFlash: null,
+					seekFlashTimeoutId: null,
 					openPopperCount: 0,
 					triggeredEvents: new Set(),
 					draggingEventId: null,

@@ -103,6 +103,7 @@
         color: #fff;
         pointer-events: none;
         background: rgba(0, 0, 0, 0.25);
+        // Keep in sync with SEEK_FLASH_DISPLAY_MS in src/constants/defaults.ts
         animation: buf-ren-seek-flash-fade 600ms ease forwards;
 
         &--left {

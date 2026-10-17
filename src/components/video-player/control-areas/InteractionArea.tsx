@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import CustomCaptionRenderer from '../captions/CustomCaptionRenderer'
@@ -11,18 +11,11 @@ const DOUBLE_TAP_WINDOW_MS = 300
 const STREAK_WINDOW_MS = 1000
 // Ceiling on the streak multiplier (3x seekStep), matching the mobile double-tap convention this mirrors.
 const STREAK_MULTIPLIER_CAP = 3
-// How long the seek-amount indicator stays on screen after a double-tap seek.
-const SEEK_FLASH_DISPLAY_MS = 600
 
 interface SeekStreak {
     side: TapSide
     multiplier: number
     lastSeekAt: number
-}
-
-interface SeekFlash {
-    side: TapSide
-    amount: number
 }
 
 const InteractionArea = () => {
@@ -31,11 +24,11 @@ const InteractionArea = () => {
     const isPlaying = useVideoPlayerStore( ( state ) => state.isPlaying )
     const icons = useVideoPlayerStore( ( state ) => state.icons )
     const classes = useVideoPlayerStore( ( state ) => state.classes )
-    const seekStep = useVideoPlayerStore( ( state ) => state.seekStep )
     const interactionAreaLayout = useVideoPlayerStore( ( state ) => state.layout.interactionArea )
+    const seekFlash = useVideoPlayerStore( ( state ) => state.seekFlash )
 
     const actions = useVideoPlayerStore( ( state ) => state.actions )
-    const { togglePlay, seekPlusTen, seekMinusTen, eventHandlers: { handleInteractionAreaTap } } = actions
+    const { togglePlay, seekPlusTen, seekMinusTen, triggerSeekFlash, eventHandlers: { handleInteractionAreaTap } } = actions
 
     // See current-feature.md's inheritance table: bufferLoader/seekFlash are transient and
     // keep their built-in trigger even when overridden; playPause/captionsOverlay don't.
@@ -76,20 +69,12 @@ const InteractionArea = () => {
     const streakRef = useRef<SeekStreak | null>( null )
     const pendingTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
 
-    // Transient indicator shown on a double-tap seek - plain React state, since it
-    // needs to re-render with new text/side rather than just toggling a DOM class.
-    const [seekFlash, setSeekFlash] = useState<SeekFlash | null>( null )
-    const flashTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
-
     const seekFlashVisible = seekFlash !== null && seekFlashSlot?.enabled !== false
 
     useEffect( () => {
         return () => {
             if ( pendingTapTimeoutRef.current !== undefined ) {
                 clearTimeout( pendingTapTimeoutRef.current )
-            }
-            if ( flashTimeoutRef.current !== undefined ) {
-                clearTimeout( flashTimeoutRef.current )
             }
         }
     }, [] )
@@ -124,18 +109,12 @@ const InteractionArea = () => {
                         ? Math.min( streak.multiplier + 1, STREAK_MULTIPLIER_CAP )
                         : 1
 
-                    if ( side === 'right' ) seekPlusTen( multiplier )
-                    else seekMinusTen( multiplier )
+                    const appliedDelta = side === 'right' ? seekPlusTen( multiplier ) : seekMinusTen( multiplier )
 
                     streakRef.current = { side, multiplier, lastSeekAt: currentTap.time }
                     lastTapRef.current = null
 
-                    if ( flashTimeoutRef.current !== undefined ) clearTimeout( flashTimeoutRef.current )
-                    setSeekFlash( { side, amount: seekStep * multiplier } )
-                    flashTimeoutRef.current = setTimeout( () => {
-                        setSeekFlash( null )
-                        flashTimeoutRef.current = undefined
-                    }, SEEK_FLASH_DISPLAY_MS )
+                    if ( appliedDelta > 0 ) triggerSeekFlash( side, Math.round( appliedDelta ) )
                     return
                 }
 

@@ -5,6 +5,10 @@ export const EMPTY_ARRAY = []
 export const EMPTY_OBJECT = {}
 export const EMPTY_ARROW_FN = () => { }
 
+// How long the seek-amount flash (double-tap and keyboard seeks) stays on screen.
+// Keep in sync with the 600ms animation duration at src/styles/video-player.scss:106 (buf-ren-seek-flash-fade)
+export const SEEK_FLASH_DISPLAY_MS = 600
+
 
 export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     root: "buf-ren",

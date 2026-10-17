@@ -110,7 +110,7 @@ export const _normalizeTimelineEvents = ( events: TimelineEvent[] ): TimelineEve
         return []
     }
 
-    const sortedEvents = [...events].sort( ( a, b ) => a.time - b.time )
+    const sortedEvents = [...events].sort( ( a, b ) => a.startTime - b.startTime )
     return sortedEvents.map( ( event, index ) => ( {
         ...event,
         eventIndex: index

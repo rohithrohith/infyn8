@@ -4,10 +4,19 @@ import type { EventBus } from '../../core/eventBus'
 import type { VideoPlayerEventKey } from '../../constants/events'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { ControlId } from './components.types'
+import type { TapSide } from '../../utilities/video-player/helpers'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
 export type ControllerOptionValue = boolean | 'disabled'
+
+// Shared by the double-tap seek flash (feature 11d) and the keyboard-seek flash
+// (feature 14) - both sides of the same transient indicator, triggered from
+// different places but rendered identically.
+export interface SeekFlashState {
+	side: TapSide
+	amount: number
+}
 
 // DATA 
 interface CustomTimelineEvent {
@@ -243,6 +252,8 @@ export interface VideoPlayerStoreState {
 	// Data (internal)
 	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }
 	controlsVisibilityTimeoutId: number | null
+	seekFlash: SeekFlashState | null
+	seekFlashTimeoutId: number | null
 	openPopperCount: number
 	triggeredEvents: Set<string | number>
 	editableEvents: TimelineEvent[]
@@ -436,8 +447,11 @@ export interface VideoPlayerStoreState {
 		pause: () => Promise<void>
 		play: () => Promise<void>
 		loadDefaults: () => void
-		seekMinusTen: ( multiplier?: number ) => void
-		seekPlusTen: ( multiplier?: number ) => void
+		// Returns the actual seconds moved (0 when gated by options, or clamped/snapped
+		// to the same position) so callers can show what really happened, not what was requested.
+		seekMinusTen: ( multiplier?: number ) => number
+		seekPlusTen: ( multiplier?: number ) => number
+		triggerSeekFlash: ( side: TapSide, amount: number ) => void
 		toggleMute: () => void
 
 		// Timeline event actions
