@@ -666,13 +666,6 @@
   padding: 0;
 }
 
-.buf-ren__controls-overflow-popper {
-  padding: 5px;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-}
-
 // Touch-primary devices: grow tap targets toward the ~44px minimum (see the
 // matching block in global.scss for buttons/menu rows/slider thumb).
 @media (hover: none) and (pointer: coarse) {
@@ -690,13 +683,8 @@
 
   // The volume slider is otherwise only reachable via :hover/:focus-within,
   // neither of which a touch device can produce - keep it permanently
-  // expanded here instead of unreachable-by-tap. Two selectors: the
-  // control-bar-scoped one matches (and so overrides, by source order) the
-  // base rule's specificity for the normal in-control-bar location; the
-  // bare one covers the "more" overflow menu, which portals outside
-  // .buf-ren__control-bar so the scoped selector alone wouldn't reach it.
-  .buf-ren__control-bar .buf-ren__volume-controller .buf-ren__volume-controller-slider,
-  .buf-ren__volume-controller-slider {
+  // expanded here instead of unreachable-by-tap.
+  .buf-ren__control-bar .buf-ren__volume-controller .buf-ren__volume-controller-slider {
     margin-right: 5px;
     max-width: 80px;
     opacity: 1;

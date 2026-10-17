@@ -64,8 +64,11 @@ export function computeOverflow (
  */
 export function useControlsOverflow (
 	containerRef: React.RefObject<HTMLElement | null>,
-	items: ControlDescriptor[]
+	items: ControlDescriptor[],
+	options: { reserveForExpansion?: boolean } = {}
 ) {
+	const { reserveForExpansion = false } = options
+
 	const widthsRef = useRef<Map<string, number>>( new Map() )
 	const itemRefCallbacksRef = useRef<Map<string, ( el: HTMLElement | null ) => void>>( new Map() )
 	const itemObserversRef = useRef<Map<string, ResizeObserver>>( new Map() )
@@ -82,7 +85,18 @@ export function useControlsOverflow (
 
 		const moreButtonWidth = moreButtonElRef.current?.offsetWidth || FALLBACK_MORE_BUTTON_WIDTH
 
-		setResult( computeOverflow( items, itemWidths, container.clientWidth, moreButtonWidth ) )
+		const baseline = computeOverflow( items, itemWidths, container.clientWidth, moreButtonWidth )
+
+		if ( !reserveForExpansion || baseline.overflowItems.length === 0 ) {
+			setResult( baseline )
+			return
+		}
+
+		// Collapse earlier than bare-minimum-fit: reserve the width the currently-hidden
+		// items would need so clicking "more" to reveal them inline doesn't need more
+		// room than this group already gave up for them.
+		const reserve = baseline.overflowItems.reduce( ( sum, item ) => sum + ( itemWidths[item.id] ?? 0 ), 0 )
+		setResult( computeOverflow( items, itemWidths, container.clientWidth - reserve, moreButtonWidth ) )
 	}
 
 	const getItemRef = ( id: string ) => {

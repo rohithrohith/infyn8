@@ -60,13 +60,4 @@ export interface ControlDescriptor {
     priority: number
     essential?: boolean
     render: () => React.ReactNode
-    /**
-     * How this item renders inside the "more" menu once collapsed. Omit only
-     * for an `essential` item, which never collapses and so never needs one -
-     * `ControlsOverflowMenu` warns in dev if a collapsible item lacks this.
-     */
-    menuRow?:
-        | { kind: 'action', icon: React.ReactNode, label: string, onSelect: () => void }
-        | { kind: 'panel', icon: React.ReactNode, label: string, renderPanel: ( onBack: () => void, closeMenu: () => void ) => React.ReactNode }
-        | { kind: 'custom', renderRow: ( closeMenu: () => void ) => React.ReactNode }
 }

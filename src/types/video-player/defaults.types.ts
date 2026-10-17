@@ -106,12 +106,6 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         subMenu: string,
     }
 
-    controlsOverflow: {
-        root: string,
-        moreButton: string,
-        popper: string,
-    }
-
     captions: {
         root: string,
         captionsText: string,

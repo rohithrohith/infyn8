@@ -33,7 +33,7 @@ export const ICONS: Icons = {
     cast: <Cast className={c.icon} />,
     settings: <Settings className={c.icon} />,
     arrowBack: <ArrowLeft className={c.icon} />,
-    chevronRight: <ChevronRight calcMode={c.icon} />,
+    chevronRight: <ChevronRight className={c.icon} />,
 
     checkIcon: <Check className={c.icon} />,
     quality: <Hd className={c.icon} />,

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import FullscreenToggler from '../playback-controls/FullscreenToggler'
@@ -10,25 +10,22 @@ import Settings from '../playback-controls/Settings'
 import VideoTimeDisplay from '../playback-controls/VideoTimeDisplay'
 import CastToggle from '../playback-controls/CastToggle'
 import ChaptersButton from '../playback-controls/ChaptersButton'
-import ChaptersList from '../chapters/ChaptersList'
 import PiPToggle from '../playback-controls/PipToggle'
 import SeekBackwardButton from '../playback-controls/SeekBackwardButton'
 import SeekForwardButton from '../playback-controls/SeekForwardButton'
 import VideoPlayerButton from '../VideoPlayerButton'
-import ControlsOverflowMenu from './ControlsOverflowMenu'
 import { useControlsOverflow } from '../../../core/useControlsOverflow'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import { ControlDescriptor } from '../../../types/video-player/components.types'
 import LayoutGroupRenderer from './LayoutGroupRenderer'
 
 const ControlBar = () => {
-    const { classes, icons, areCaptionsAvailable, chapters = [], currentChapterIndex, previewConfig, actions, controlPriority, layout } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, icons, areCaptionsAvailable, chapters = [], currentChapterIndex, actions, controlPriority, layout } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         icons: state.icons,
         areCaptionsAvailable: state.areCaptionsAvailable,
         chapters: state.timelineChapters,
         currentChapterIndex: state.currentChapterIndex,
-        previewConfig: state.previewConfig,
         actions: state.actions,
         controlPriority: state.controlPriority,
         layout: state.layout,
@@ -63,30 +60,16 @@ const ControlBar = () => {
             items.push( {
                 id: 'seek', priority: controlPriority.seek ?? 4,
                 render: () => <div className={classes.controlBtnsGroup}><SeekBackwardButton /><SeekForwardButton /></div>,
-                menuRow: {
-                    kind: 'custom',
-                    renderRow: ( closeMenu ) => (
-                        <>
-                            <SeekBackwardButton variant="menu" onSelect={closeMenu} />
-                            <SeekForwardButton variant="menu" onSelect={closeMenu} />
-                        </>
-                    ),
-                },
             } )
 
         items.push(
             {
                 id: 'volume', priority: controlPriority.volume ?? 3,
                 render: () => <div className={classes.controlBtnsGroup}><VolumeController /></div>,
-                menuRow: { kind: 'custom', renderRow: () => <VolumeController /> },
             },
             {
                 id: 'time', priority: controlPriority.time ?? 2,
                 render: () => <div className={classes.controlBtnsGroup}><VideoTimeDisplay /></div>,
-                menuRow: {
-                    kind: 'action', icon: icons.time, label: 'Time display',
-                    onSelect: () => actions.toggleTimeDisplayType(),
-                },
             },
         )
 
@@ -94,25 +77,10 @@ const ControlBar = () => {
         if ( currentChapter )
             items.push( {
                 id: 'chapters', priority: controlPriority.chapters ?? 1, render: () => <ChaptersButton />,
-                menuRow: {
-                    kind: 'panel', icon: icons.chapters, label: 'Chapters',
-                    renderPanel: ( _onBack, closeMenu ) => (
-                        <ChaptersList
-                            chapters={chapters}
-                            currentChapterIndex={currentChapterIndex}
-                            classes={classes.chaptersList}
-                            previewConfig={previewConfig}
-                            onChapterSelect={( chapter ) => {
-                                actions.seekTo( chapter.startTime )
-                                closeMenu()
-                            }}
-                        />
-                    ),
-                },
             } )
 
         return items
-    }, [classes, icons, chapters, currentChapterIndex, previewConfig, actions, controlPriority, isTouchDevice] )
+    }, [classes, chapters, currentChapterIndex, controlPriority, isTouchDevice] )
 
     // Right-side items are bare (no per-item wrapper) - they share one pill wrapper below,
     // same as before this list was data-driven.
@@ -121,52 +89,63 @@ const ControlBar = () => {
         if ( areCaptionsAvailable )
             items.push( {
                 id: 'captions', priority: controlPriority.captions ?? 4, render: () => <CaptionsToggler />,
-                menuRow: {
-                    kind: 'panel', icon: icons.captions, label: 'Captions',
-                    renderPanel: ( onBack ) => <CaptionsToggler variant="settings-menu" onNavigateBack={onBack} />,
-                },
             } )
         items.push(
             {
                 id: 'pip', priority: controlPriority.pip ?? 3, render: () => <PiPToggle />,
-                menuRow: { kind: 'custom', renderRow: ( closeMenu ) => <PiPToggle variant="menu" onSelect={closeMenu} /> },
             },
             {
                 id: 'playbackRate', priority: controlPriority.playbackRate ?? 2, render: () => <PlaybackRateController />,
-                menuRow: {
-                    kind: 'panel', icon: icons.playbackSpeed, label: 'Playback speed',
-                    renderPanel: ( onBack ) => (
-                        <>
-                            <div className={classes.settings.menuHeader}>
-                                <VideoPlayerButton onClick={onBack} className="buf-ren__popper-back-button">
-                                    <div>
-                                        {icons.arrowBack}
-                                        Playback speed
-                                    </div>
-                                </VideoPlayerButton>
-                            </div>
-                            <div className={classes.settings.subMenu}>
-                                <PlaybackRateController variant="menu" onNavigateBack={onBack} />
-                            </div>
-                        </>
-                    ),
-                },
             },
             {
                 id: 'cast', priority: controlPriority.cast ?? 1, render: () => <CastToggle />,
-                menuRow: { kind: 'custom', renderRow: ( closeMenu ) => <CastToggle variant="menu" onSelect={closeMenu} /> },
             },
             { id: 'settings', priority: 0, essential: true, render: () => <Settings /> },
             { id: 'fullscreen', priority: 0, essential: true, render: () => <FullscreenToggler /> },
         )
         return items
-    }, [areCaptionsAvailable, classes, icons, controlPriority] )
+    }, [areCaptionsAvailable, controlPriority] )
 
     const leftGroupRef = useRef<HTMLDivElement | null>( null )
-    const { visibleItems: visibleLeftItems, overflowItems: overflowLeftItems, itemRef: leftItemRef, moreButtonRef: leftMoreButtonRef } = useControlsOverflow( leftGroupRef, leftControls )
+    const { visibleItems: visibleLeftItems, itemRef: leftItemRef } = useControlsOverflow( leftGroupRef, leftControls )
 
     const rightGroupRef = useRef<HTMLDivElement | null>( null )
-    const { visibleItems: visibleRightItems, overflowItems: overflowRightItems, itemRef: rightItemRef, moreButtonRef: rightMoreButtonRef } = useControlsOverflow( rightGroupRef, rightControls )
+    const { visibleItems: visibleRightItems, overflowItems: overflowRightItems, itemRef: rightItemRef, moreButtonRef: rightMoreButtonRef } = useControlsOverflow( rightGroupRef, rightControls, { reserveForExpansion: true } )
+
+    // Tracks whether the user has asked the right group's "more" toggle to expand.
+    const [requestedExpand, setRequestedExpand] = useState( false )
+    const overflowIsEmpty = overflowRightItems.length === 0
+
+    // React's "adjust state while rendering" pattern (not an effect, so no setState-in-effect
+    // risk): the moment overflow resolves to zero, drop the stale expand request immediately
+    // instead of carrying it forward - otherwise a later resize that overflows again would
+    // silently reopen without a click (part of F-18).
+    const [wasOverflowEmpty, setWasOverflowEmpty] = useState( overflowIsEmpty )
+    if ( overflowIsEmpty !== wasOverflowEmpty ) {
+        setWasOverflowEmpty( overflowIsEmpty )
+        if ( overflowIsEmpty ) setRequestedExpand( false )
+    }
+
+    // The group can only actually be expanded while there's something to expand into -
+    // this is what makes the toggle disappearing (nothing left to collapse) and the expand
+    // request being dropped happen together, instead of the toggle's unmount racing ahead
+    // of a separate reset.
+    const isRightGroupExpanded = requestedExpand && !overflowIsEmpty
+    const handleToggleRightGroupExpanded = () => setRequestedExpand( expanded => !expanded )
+
+    // Synchronizes the shared popper-open counter with the derived state above - covering
+    // every way it can change (a click, or overflow resolving to zero) with one rule, rather
+    // than pairing ad-hoc open/close calls at each call site and missing one (the rest of F-18).
+    const openedPopperRef = useRef( false )
+    useEffect( () => {
+        if ( isRightGroupExpanded && !openedPopperRef.current ) {
+            openedPopperRef.current = true
+            actions.registerPopperOpen()
+        } else if ( !isRightGroupExpanded && openedPopperRef.current ) {
+            openedPopperRef.current = false
+            actions.registerPopperClose()
+        }
+    }, [isRightGroupExpanded, actions] )
 
     return (
         <div className={classes.controlBar}>
@@ -175,16 +154,9 @@ const ControlBar = () => {
                     {leftOverride ? (
                         <LayoutGroupRenderer components={leftOverride} />
                     ) : (
-                        <>
-                            {visibleLeftItems.map( item => (
-                                <span key={item.id} ref={leftItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
-                            ) )}
-                            {overflowLeftItems.length > 0 && (
-                                <div className={classes.controlBtnsGroup}>
-                                    <ControlsOverflowMenu overflowItems={overflowLeftItems} moreButtonRef={leftMoreButtonRef} />
-                                </div>
-                            )}
-                        </>
+                        visibleLeftItems.map( item => (
+                            <span key={item.id} ref={leftItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
+                        ) )
                     )}
                 </div>
             )}
@@ -195,10 +167,21 @@ const ControlBar = () => {
                             <LayoutGroupRenderer components={rightOverride} />
                         ) : (
                             <>
+                                {overflowRightItems.length > 0 && (
+                                    <VideoPlayerButton
+                                        ref={rightMoreButtonRef}
+                                        variant="stretched"
+                                        icon={isRightGroupExpanded ? icons.chevronRight : icons.more}
+                                        tooltip={isRightGroupExpanded ? 'Fewer options' : 'More options'}
+                                        onClick={handleToggleRightGroupExpanded}
+                                    />
+                                )}
+                                {isRightGroupExpanded && overflowRightItems.map( item => (
+                                    <span key={item.id} style={{ flexShrink: 0 }}>{item.render()}</span>
+                                ) )}
                                 {visibleRightItems.map( item => (
                                     <span key={item.id} ref={rightItemRef( item.id )} style={{ flexShrink: 0 }}>{item.render()}</span>
                                 ) )}
-                                <ControlsOverflowMenu overflowItems={overflowRightItems} moreButtonRef={rightMoreButtonRef} />
                             </>
                         )}
                     </div>
