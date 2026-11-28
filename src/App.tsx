@@ -77,7 +77,7 @@ const timelineData: TimelineData = {
 
 function App () {
 	return (
-		<div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+		<div style={{ fontFamily: 'sans-serif' }}>
 
 			{/* TYPE: Normal */}
 
@@ -88,7 +88,6 @@ function App () {
 
 			{/* TYPE: ABS */}
 			<VideoPlayer loop layout={layout} timelineData={timelineData} src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'>
-				<track kind="subtitles" id='/test-files/video/Elephants Dream/subtitles/en.vtt' src="/test-files/video/Elephants Dream/subtitles/en.vtt" srcLang="en" label="English" default />
 				<track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" />
 			</VideoPlayer>
 

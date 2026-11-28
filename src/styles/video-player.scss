@@ -526,20 +526,6 @@
     justify-content: flex-end;
   }
 
-  .buf-ren__control-btns-group {
-    overflow: auto;
-    width: fit-content;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    flex-shrink: 0;
-    background: rgba($color: #000000, $alpha: 0.4);
-    border-radius: 20px;
-    padding: 2px;
-    height: 34px;
-  }
-
   .buf-ren__volume-controller {
     display: flex;
     align-items: center;
@@ -590,14 +576,11 @@
 
 // Captions
 .buf-ren__captions-root {
-  position: relative;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   width: 100%;
   height: 100%;
-  // display: flex;
-  // flex-direction: column;
-  // justify-content: flex-end;
-  // align-items: center;
-  // background-color: grey;
 
   .buf-ren__captions-container {
     cursor: grab;
@@ -699,6 +682,10 @@
 // .buf-ren__timeline-and-control-bar's near the top of this file, since both
 // follow the same controls-visible/opened-popper state.
 .buf-ren__centered-play-pause-btn {
+  position: absolute;
+  top: calc(50% + 32px);
+  left: 50%;
+  transform: translate(-50%, -50%);
   background: rgba(28, 28, 28, 0.6);
   border-radius: 50%;
   width: calc(var(--touch-target-size) + 16px);

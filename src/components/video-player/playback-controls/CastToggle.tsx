@@ -75,8 +75,6 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
         }
     }
 
-    console.log( isCastReady )
-
     if ( variant === 'menu' ) {
         return (
             <MenuButton

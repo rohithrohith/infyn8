@@ -28,7 +28,7 @@ const InteractionArea = () => {
     const seekFlash = useVideoPlayerStore( ( state ) => state.seekFlash )
 
     const actions = useVideoPlayerStore( ( state ) => state.actions )
-    const { togglePlay, seekPlusTen, seekMinusTen, triggerSeekFlash, eventHandlers: { handleInteractionAreaTap } } = actions
+    const { toggleFullScreen, togglePlay, seekPlusTen, seekMinusTen, triggerSeekFlash, eventHandlers: { handleInteractionAreaTap } } = actions
 
     // See current-feature.md's inheritance table: bufferLoader/seekFlash are transient and
     // keep their built-in trigger even when overridden; playPause/captionsOverlay don't.
@@ -44,32 +44,72 @@ const InteractionArea = () => {
     const leftSeekBlockVisible = !!leftSeekBlockSlot?.component && leftSeekBlockSlot.enabled !== false
     const rightSeekBlockVisible = !!rightSeekBlockSlot?.component && rightSeekBlockSlot.enabled !== false
 
-    // Render-time gate for the centered button: a device-level signal (no
-    // hover-capable pointer at all) is the right call for deciding whether
-    // this element exists, same precedent as feature 9's touch-only CSS.
+    // device detector for interaction flow management
     const isTouchDevice = useIsTouchDevice()
 
-    // A custom playPause.component bypasses the touch-only gate (full override); the
-    // built-in button stays mobile-only, per current-feature.md's inheritance table.
+    // A custom playPause.component bypasses the touch-only
     const playPauseVisible = playPauseSlot?.enabled !== false && ( playPauseSlot?.component ? true : isTouchDevice )
 
-    // Per-gesture gate for the click branch below: must agree with the
-    // store's own handlePointerEnter touch guard, which checks the actual
-    // event's pointerType - not the device-level signal above. On a hybrid
-    // touch+mouse device (e.g. a touchscreen laptop) those two disagree, so
-    // the click branch needs its own per-event read, same pattern as
-    // Tootip.tsx's long-press pointerType tracking.
+    // long-press pointerType tracking.
     const lastPointerTypeRef = useRef<string | null>( null )
     const lastPointerXRef = useRef<number>( 0 )
 
     // Double-tap detection (is this click the second tap of a pair?) and the
-    // escalating same-side streak (feature 11d) are tracked separately: a
-    // fired double-tap resets the former but not the latter.
+    // escalating same-side streak are tracked separately: 
+    // A fired double-tap resets the former but not the latter.
     const lastTapRef = useRef<TapRecord | null>( null )
     const streakRef = useRef<SeekStreak | null>( null )
     const pendingTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
 
     const seekFlashVisible = seekFlash !== null && seekFlashSlot?.enabled !== false
+
+    const handleDoubleClickOnInteractiveArea = ( event: React.MouseEvent ) => {
+        if ( lastPointerTypeRef.current !== 'touch' ) {
+            toggleFullScreen()
+            return
+        }
+    }
+
+    const handleClickOnInteractiveArea = ( event: React.MouseEvent ) => {
+        if ( lastPointerTypeRef.current !== 'touch' ) {
+            togglePlay()
+            return
+        }
+
+        const rect = event.currentTarget.getBoundingClientRect()
+        const side = resolveTapSide( lastPointerXRef.current, rect.left, rect.width )
+        const currentTap: TapRecord = { side, time: Date.now() }
+
+        if ( isDoubleTap( lastTapRef.current, currentTap, DOUBLE_TAP_WINDOW_MS ) ) {
+            if ( pendingTapTimeoutRef.current !== undefined ) {
+                clearTimeout( pendingTapTimeoutRef.current )
+                pendingTapTimeoutRef.current = undefined
+            }
+
+            const streak = streakRef.current
+            const multiplier = streak && streak.side === side && currentTap.time - streak.lastSeekAt <= STREAK_WINDOW_MS
+                ? Math.min( streak.multiplier + 1, STREAK_MULTIPLIER_CAP )
+                : 1
+
+            const appliedDelta = side === 'right' ? seekPlusTen( multiplier ) : seekMinusTen( multiplier )
+
+            streakRef.current = { side, multiplier, lastSeekAt: currentTap.time }
+            lastTapRef.current = null
+
+            if ( appliedDelta > 0 ) triggerSeekFlash( side, Math.round( appliedDelta ) )
+            return
+        }
+
+        if ( streakRef.current && streakRef.current.side !== side ) {
+            streakRef.current = null
+        }
+
+        lastTapRef.current = currentTap
+        pendingTapTimeoutRef.current = setTimeout( () => {
+            handleInteractionAreaTap()
+            pendingTapTimeoutRef.current = undefined
+        }, DOUBLE_TAP_WINDOW_MS )
+    }
 
     useEffect( () => {
         return () => {
@@ -88,46 +128,8 @@ const InteractionArea = () => {
                 lastPointerTypeRef.current = event.pointerType
                 lastPointerXRef.current = getClientX( event )
             }}
-            onClick={( event ) => {
-                if ( lastPointerTypeRef.current !== 'touch' ) {
-                    togglePlay()
-                    return
-                }
-
-                const rect = event.currentTarget.getBoundingClientRect()
-                const side = resolveTapSide( lastPointerXRef.current, rect.left, rect.width )
-                const currentTap: TapRecord = { side, time: Date.now() }
-
-                if ( isDoubleTap( lastTapRef.current, currentTap, DOUBLE_TAP_WINDOW_MS ) ) {
-                    if ( pendingTapTimeoutRef.current !== undefined ) {
-                        clearTimeout( pendingTapTimeoutRef.current )
-                        pendingTapTimeoutRef.current = undefined
-                    }
-
-                    const streak = streakRef.current
-                    const multiplier = streak && streak.side === side && currentTap.time - streak.lastSeekAt <= STREAK_WINDOW_MS
-                        ? Math.min( streak.multiplier + 1, STREAK_MULTIPLIER_CAP )
-                        : 1
-
-                    const appliedDelta = side === 'right' ? seekPlusTen( multiplier ) : seekMinusTen( multiplier )
-
-                    streakRef.current = { side, multiplier, lastSeekAt: currentTap.time }
-                    lastTapRef.current = null
-
-                    if ( appliedDelta > 0 ) triggerSeekFlash( side, Math.round( appliedDelta ) )
-                    return
-                }
-
-                if ( streakRef.current && streakRef.current.side !== side ) {
-                    streakRef.current = null
-                }
-
-                lastTapRef.current = currentTap
-                pendingTapTimeoutRef.current = setTimeout( () => {
-                    handleInteractionAreaTap()
-                    pendingTapTimeoutRef.current = undefined
-                }, DOUBLE_TAP_WINDOW_MS )
-            }}
+            onDoubleClick={handleDoubleClickOnInteractiveArea}
+            onClick={handleClickOnInteractiveArea}
             className={classes.defaultInteractionArea}
         >
 
@@ -163,7 +165,7 @@ const InteractionArea = () => {
                 </div>
             )}
 
-            {playPauseVisible && ( playPauseSlot?.component
+            {!bufferLoaderVisible && playPauseVisible && ( playPauseSlot?.component
                 ? <LayoutGroupRenderer components={[playPauseSlot.component]} />
                 : (
                     <button

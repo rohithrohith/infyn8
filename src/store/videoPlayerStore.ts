@@ -55,25 +55,27 @@ type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
 // all three need to cancel whatever auto-hide timer is already pending before
 // deciding what happens next.
 function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
-	const { controlsVisibilityTimeoutId } = get()
-	if ( controlsVisibilityTimeoutId ) {
-		window.clearTimeout( controlsVisibilityTimeoutId )
-		set( { controlsVisibilityTimeoutId: null } )
-	}
+	// FIXME:
+	// const { controlsVisibilityTimeoutId } = get()
+	// if ( controlsVisibilityTimeoutId ) {
+	// 	window.clearTimeout( controlsVisibilityTimeoutId )
+	// 	set( { controlsVisibilityTimeoutId: null } )
+	// }
 }
 
 // Shared by the same three handlers - arms the 5s timer that hides the
 // controls again, unless a popper (settings/chapters menu, etc.) is open.
 function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
-	const timeoutId = window.setTimeout( () => {
-		const { controlsContainerRef: currentRef } = get()
-		if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-			currentRef?.classList.remove( 'controls-visible' )
-		}
-		set( { controlsVisibilityTimeoutId: null } )
-	}, 5000 )
+	// FIXME:
+	// const timeoutId = window.setTimeout( () => {
+	// 	const { controlsContainerRef: currentRef } = get()
+	// 	if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
+	// 		currentRef?.classList.remove( 'controls-visible' )
+	// 	}
+	// 	set( { controlsVisibilityTimeoutId: null } )
+	// }, 5000 )
 
-	set( { controlsVisibilityTimeoutId: timeoutId } )
+	// set( { controlsVisibilityTimeoutId: timeoutId } )
 }
 
 export const createVideoPlayerStore = () => {

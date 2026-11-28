@@ -17,7 +17,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         src,
         poster,
         classes: userClasses,
-        controls = false,
+        controls = true,
         children,
         panel,
         tracks = EMPTY_ARRAY,
@@ -70,13 +70,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
     const videoElement = useStore( state => state.videoElement )
 
-    // Check for HLS source (.m3u8)
     const isHls = typeof src === 'string' && ( src.includes( '.m3u8' ) || src.includes( 'format=m3u8' ) )
 
-    // Evaluate track source mechanism
     const hasTracksProp = Array.isArray( tracks ) && tracks.length > 0
 
-    // Initialize HLS Engine
     useEffect( () => {
         if ( !videoElement || !src ) return
 
@@ -94,7 +91,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                 videoElement.src = src
             }
         } else {
-            // Standard progressive MP4/WebM files
             videoElement.src = src
         }
     }, [videoElement, src, isHls] )
@@ -180,7 +176,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 
-                {/* Native Video Player — Note: src attribute removed from tag directly */}
                 <video
                     ref={setVideoElement}
                     poster={poster}
@@ -193,7 +188,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                     onCanPlay={handleOnCanPlay}
                     onPlay={handlePlay}
                     onPause={handlePause}
-                    controls={controls}
+                    controls={false}
                     preload="metadata"
                     {...extraProps}
                 >
@@ -214,7 +209,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                     )}
                 </video>
 
-                <Controls />
+                {controls && <Controls />}
             </div>
 
             {panel}

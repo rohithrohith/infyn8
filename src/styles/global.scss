@@ -326,6 +326,21 @@
 }
 
 /* Buttons */
+
+.buf-ren__control-btns-group {
+  overflow: auto;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  background: rgba($color: #000000, $alpha: 0.4);
+  border-radius: 20px;
+  padding: 2px;
+  height: 34px;
+}
+
 .buf-ren__button {
   border: none;
   background: none;
@@ -396,6 +411,10 @@
   border: 5px solid #4f5051;
   border-top-color: #dfe2e6;
   animation: spin 1s linear infinite;
+  // position: absolute;
+  // left: 50%;
+  // top: 50%;
+  // transform: translate(-50%, -50%);
 }
 
 // Media

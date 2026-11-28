@@ -11,9 +11,9 @@ export default function CustomCaptionRenderer () {
     // 1. Locally compute active cues to keep store footprint small and fast
     const [activeCues, setActiveCues] = useState<string[]>( [] )
 
+    const grabOffsetRef = useRef<{ x: number, y: number }>( { x: 0, y: 0 } )
     const captionsContainerRef = useRef<any>( null )
     const captionsRootRef = useRef<any>( null )
-    const grabOffsetRef = useRef<{ x: number, y: number }>( { x: 0, y: 0 } )
     const isDragging = useRef<boolean>( false )
 
     const { videoElement, activeTrack, isEditingCaptionStyles, classes, areCaptionsEnabled } = useVideoPlayerStore(
@@ -73,13 +73,13 @@ export default function CustomCaptionRenderer () {
         const maxY = boundaryRect.height - 20
 
 
-        // 3. Clamp target positions securely within the corrected boundaries
+        // Clamp target positions securely within the boundaries of video
         if ( targetX < minX ) targetX = minX
         if ( targetX > maxX ) targetX = maxX
         if ( targetY < minY ) targetY = minY
         if ( targetY > maxY ) targetY = maxY
 
-        // 4. Update the positioning properties directly
+        // Update the positioning properties directly
         captionsContainerRef.current.style.left = `${targetX}px`
         captionsContainerRef.current.style.top = `${targetY}px`
     }
@@ -93,7 +93,7 @@ export default function CustomCaptionRenderer () {
         isDragging.current = false
     }
 
-    // 2. Encapsulated Subtitle Engine Sync Lifecycle
+    // Encapsulated Subtitle Engine Sync Lifecycle
     useEffect( () => {
         if ( !videoElement || activeTrack === null ) {
             setActiveCues( [] )

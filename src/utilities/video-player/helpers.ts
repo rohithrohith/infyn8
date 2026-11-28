@@ -139,7 +139,7 @@ export const formatDuration = ( totalSeconds: number ) => {
     }
 
     // 4. Add the minus sign to the beginning if original input was negative
-    return isNegative ? `-${timeString}` : timeString
+    return isNegative ? `- ${timeString}` : timeString
 }
 
 export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {

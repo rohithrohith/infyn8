@@ -13,8 +13,8 @@ export interface TimelinePreviewProps {
 }
 
 const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
-    variant = 'spritesheet',
-    src = './test-files/video/Elephants Dream/preview/spritesheet.jpg',
+    variant = 'native',
+    src = '',
     interval = 2,
     columns = 20,
     rows = 17,
