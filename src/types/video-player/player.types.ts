@@ -3,7 +3,7 @@ import { Icons, VideoPlayerClasses } from './defaults.types'
 import type { EventBus } from '../../core/eventBus'
 import type { VideoPlayerEventKey } from '../../constants/events'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
-import type { ControlId } from './components.types'
+import type { ControlPosition, RightControlId } from './components.types'
 import type { TapSide } from '../../utilities/video-player/helpers'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
@@ -155,6 +155,9 @@ export interface VideoPlayerComponentsLayout {
 	/** Below the Timeline. left: play/seek/volume/time/chapters. right: captions/pip/playbackRate/cast/settings/fullscreen. */
 	controlsBar?: LayoutSplitBar
 
+	/** Top-right corner row. By default holds the right-group controls positioned 'top' while the player is narrow. */
+	topRight?: LayoutGroupSlot
+
 	/** Whole-component override/hide for the scrub bar; no per-marker slotting. */
 	timeline?: LayoutSlot
 
@@ -199,7 +202,8 @@ interface CustomVideoPlayerProps {
 	keyBindings?: Partial<KeyBindingsMap>
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
-	controlPriority?: Partial<Record<ControlId, number>>
+	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
+	narrowBreakpoint?: number
 	layout?: VideoPlayerComponentsLayout,
 
 	// Callbacks
@@ -303,7 +307,8 @@ export interface VideoPlayerStoreState {
 	keyBindings: KeyBindingsMap
 	actionsByKey: Partial<Record<string, KeyBindingAction>>
 	seekStep: number
-	controlPriority: Partial<Record<ControlId, number>>
+	controlPositions: Record<RightControlId, ControlPosition>
+	narrowBreakpoint: number
 	previewConfig: Partial<TimelinePreviewProps> | null
 	layout: VideoPlayerComponentsLayout
 	editModePossible: boolean
@@ -391,7 +396,8 @@ export interface VideoPlayerStoreState {
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
 		setSeekStep: ( value: number ) => void
-		setControlPriority: ( priorities: Partial<Record<ControlId, number>> ) => void
+		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void
+		setNarrowBreakpoint: ( px: number ) => void
 		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
 		setLayout: ( layout: VideoPlayerComponentsLayout ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void

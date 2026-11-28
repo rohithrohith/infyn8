@@ -28,7 +28,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         keyBindings,
         seekStep,
         preview,
-        controlPriority,
+        controlPositions,
+        narrowBreakpoint,
         layout,
         ...extraProps
     } = props
@@ -62,7 +63,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setDefaults,
         setKeyBindings,
         setSeekStep,
-        setControlPriority,
+        setControlPositions,
+        setNarrowBreakpoint,
         setPreviewConfig,
         setLayout,
         handleKeyDown,
@@ -120,8 +122,12 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [seekStep] )
 
     useEffect( () => {
-        if ( controlPriority ) setControlPriority( controlPriority )
-    }, [controlPriority] )
+        if ( controlPositions ) setControlPositions( controlPositions )
+    }, [controlPositions] )
+
+    useEffect( () => {
+        if ( narrowBreakpoint !== undefined ) setNarrowBreakpoint( narrowBreakpoint )
+    }, [narrowBreakpoint] )
 
     useEffect( () => {
         if ( preview ) setPreviewConfig( preview )

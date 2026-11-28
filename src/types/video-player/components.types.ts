@@ -54,10 +54,12 @@ export type ControlId =
     | 'play' | 'seek' | 'volume' | 'time' | 'chapters'
     | 'captions' | 'pip' | 'playbackRate' | 'cast' | 'settings' | 'fullscreen'
 
-export interface ControlDescriptor {
-    id: ControlId
-    /** Lower collapses first. Ignored when `essential` is true. */
-    priority: number
-    essential?: boolean
+export type RightControlId = Extract<ControlId, 'captions' | 'pip' | 'playbackRate' | 'cast' | 'settings' | 'fullscreen'>
+
+/** Where a right-group control renders while the player is below `narrowBreakpoint`. */
+export type ControlPosition = 'bottom' | 'top'
+
+export interface ControlDescriptor<Id extends ControlId = ControlId> {
+    id: Id
     render: () => React.ReactNode
 }

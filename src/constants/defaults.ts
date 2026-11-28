@@ -36,9 +36,12 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     controlsRight: "buf-ren__controls--right",
     controlsLeft: "buf-ren__controls--left",
     controlBar: "buf-ren__control-bar",
+    controlBarNarrow: "buf-ren__control-bar--narrow",
     controlBarTop: "buf-ren__control-bar-top",
     controlsTopLeft: "buf-ren__controls-top--left",
     controlsTopRight: "buf-ren__controls-top--right",
+    topRightControls: "buf-ren__top-right-controls",
+    chaptersButton: "buf-ren__chapters-button",
 
     // Timeline
     timeline: {

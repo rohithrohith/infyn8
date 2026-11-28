@@ -4,6 +4,7 @@ import React from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { formatDuration } from '../../../utilities/video-player/helpers'
+import { useIsNarrowPlayer } from '../../../core/useIsNarrowPlayer'
 
 const VideoTimeDisplay = () => {
 
@@ -15,13 +16,16 @@ const VideoTimeDisplay = () => {
     } ) ) )
 
     const { toggleTimeDisplayType } = actions
+    const isNarrow = useIsNarrowPlayer()
+
+    const shownTime = formatDuration( timeDisplayType === 'inverted' ? currentTime - duration : currentTime )
 
     return (
         <VideoPlayerButton
             variant="stretched"
             contentType="text"
             onClick={toggleTimeDisplayType}
-            label={`${formatDuration( timeDisplayType === 'inverted' ? currentTime - duration : currentTime )} / ${formatDuration( duration )}`}
+            label={isNarrow ? shownTime : `${shownTime} / ${formatDuration( duration )}`}
         />
     )
 }

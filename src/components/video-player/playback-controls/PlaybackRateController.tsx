@@ -7,6 +7,7 @@ import VideoPlayerButton from '../VideoPlayerButton'
 import { ICONS } from '../../../constants/icons'
 import MenuList from '../../common/MenuList'
 import Popper from '../../common/Popper'
+import { useControlRowPlacement } from '../../../contexts/ControlRowPlacementContext'
 
 import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
@@ -23,6 +24,7 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
     } ) ) )
 
     const { setPlaybackRate } = actions
+    const rowPlacement = useControlRowPlacement()
     const controllerRef = useRef<HTMLDivElement | null>( null )
 
     // Toggles - read the pre-toggle state to register the matching open/close
@@ -78,11 +80,11 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
             {/* The Popper */}
             <Popper
                 preventPropagation={false}
-                position={{ bottom: 70, right: 10 }}
+                position={rowPlacement === 'top' ? { top: 50, right: 10 } : { bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
                 onClose={closePopper}
                 anchorRef={controllerRef}
-                placement='top-end'
+                placement={rowPlacement === 'top' ? 'bottom-end' : 'top-end'}
                 offset={30}
                 container={container as HTMLElement | undefined}
             >

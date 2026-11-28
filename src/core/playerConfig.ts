@@ -1,6 +1,6 @@
 import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
 import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
-import type { ControlId } from '../types/video-player/components.types'
+import type { ControlPosition, RightControlId } from '../types/video-player/components.types'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
 import { resolveKeyBindings } from '../utilities/keyBindings'
@@ -14,7 +14,8 @@ export interface ResolvedPlayerConfig {
 	seekStep: number
 	keyBindings: KeyBindingsMap
 	behaviorFlags: Record<string, boolean>
-	controlPriority: Partial<Record<ControlId, number>>
+	controlPositions: Record<RightControlId, ControlPosition>
+	narrowBreakpoint: number
 }
 
 export interface PlayerConfig {
@@ -27,8 +28,10 @@ export interface PlayerConfig {
 	seekStep?: number
 	keyBindings?: Partial<KeyBindingsMap>
 	behaviorFlags?: Record<string, boolean>
-	/** Which controls collapse first in the right/left control groups. Lower collapses first. */
-	controlPriority?: Partial<Record<ControlId, number>>
+	/** Right-group controls marked 'top' move to the top-right row while the player is narrow. */
+	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
+	/** Player width in px below which 'top' controls move to the top-right row. */
+	narrowBreakpoint?: number
 }
 
 const BUILT_IN_OPTIONS: VideoPlayerOptions = {
@@ -55,6 +58,17 @@ const BUILT_IN_DEFAULTS: VideoPlayerDefaults = {
 const BUILT_IN_PLAYBACK_RATE_OPTIONS = [0.5, 0.75, 1, 1.5, 2]
 
 const BUILT_IN_SEEK_STEP = 10
+
+const BUILT_IN_CONTROL_POSITIONS: Record<RightControlId, ControlPosition> = {
+	captions: 'bottom',
+	pip: 'top',
+	playbackRate: 'top',
+	cast: 'top',
+	settings: 'bottom',
+	fullscreen: 'bottom',
+}
+
+const BUILT_IN_NARROW_BREAKPOINT = 600
 
 let configuredPlayerConfig: PlayerConfig = {}
 
@@ -83,7 +97,7 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
 		keyBindings: { ...configuredPlayerConfig.keyBindings, ...config.keyBindings },
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
-		controlPriority: { ...configuredPlayerConfig.controlPriority, ...config.controlPriority },
+		controlPositions: { ...configuredPlayerConfig.controlPositions, ...config.controlPositions },
 	}
 }
 
@@ -97,6 +111,7 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
 		keyBindings: resolveKeyBindings( configuredPlayerConfig.keyBindings ).keyBindings,
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
-		controlPriority: configuredPlayerConfig.controlPriority ?? {},
+		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
+		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,
 	}
 }

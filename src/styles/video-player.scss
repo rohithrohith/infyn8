@@ -146,6 +146,19 @@
       opacity: 1;
       pointer-events: auto;
     }
+
+    // Hidden, the row lets taps fall through to the interaction area, which reveals the controls.
+    .buf-ren__top-right-controls {
+      transition: opacity 200ms ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &.opened-popper .buf-ren__top-right-controls,
+    &.controls-visible .buf-ren__top-right-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
 }
 
@@ -506,6 +519,16 @@
   }
 }
 
+.buf-ren__top-right-controls {
+  position: absolute;
+  top: var(--controls-padding-y);
+  right: var(--controls-padding-x);
+  z-index: 1;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
 .buf-ren__control-bar {
   display: flex;
   gap: 20px;
@@ -522,8 +545,27 @@
     flex-grow: 1;
   }
 
+  // Pinned so the left group absorbs any squeeze, where the chapter title can ellipsize.
   .buf-ren__controls--right {
     justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .buf-ren__chapters-button {
+    max-width: 100%;
+
+    .buf-ren__tooltip-trigger,
+    .buf-ren__button {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .buf-ren__button > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .buf-ren__volume-controller {
@@ -667,8 +709,9 @@
 
   // The volume slider is otherwise only reachable via :hover/:focus-within,
   // neither of which a touch device can produce - keep it permanently
-  // expanded here instead of unreachable-by-tap.
-  .buf-ren__control-bar .buf-ren__volume-controller .buf-ren__volume-controller-slider {
+  // expanded here instead of unreachable-by-tap. A narrow bar has no room for
+  // it, so there it opens only while the control has focus (after a tap).
+  .buf-ren__control-bar:not(.buf-ren__control-bar--narrow) .buf-ren__volume-controller .buf-ren__volume-controller-slider {
     margin-right: 5px;
     max-width: 80px;
     opacity: 1;

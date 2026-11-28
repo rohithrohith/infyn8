@@ -9,6 +9,7 @@ import ControlsBarTop from './ControlsBarTop'
 import Timeline from '../timeline/Timeline'
 import InteractionArea from './InteractionArea'
 import LayoutGroupRenderer from './LayoutGroupRenderer'
+import TopRightControls from './TopRightControls'
 
 
 const TimelineAndControls = () => {
@@ -56,6 +57,8 @@ export default function Controls () {
             {interactionAreaVisible && ( interactionAreaLayout?.component
                 ? <LayoutGroupRenderer components={[interactionAreaLayout.component]} />
                 : <InteractionArea /> )}
+
+            <TopRightControls />
 
             {/* Timeline and Control Bar */}
             <TimelineAndControls />

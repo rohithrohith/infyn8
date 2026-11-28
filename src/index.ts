@@ -4,6 +4,7 @@
 
 // Player configuration
 export { configurePlayer, getPlayerConfig, type PlayerConfig } from './core/playerConfig'
+export type { ControlPosition, RightControlId } from './types/video-player/components.types'
 
 // Key bindings
 export { DEFAULT_KEY_BINDINGS } from './constants/keyBindings'

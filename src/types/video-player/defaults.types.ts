@@ -139,11 +139,14 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
     playPauseIndicator: string,
 
     controlBar: string,
+    controlBarNarrow: string,
     controlsLeft: string,
     controlsRight: string,
     controlBarTop: string,
     controlsTopLeft: string,
     controlsTopRight: string,
+    topRightControls: string,
+    chaptersButton: string,
     ctaOverlay: string,
 
     icon: string,

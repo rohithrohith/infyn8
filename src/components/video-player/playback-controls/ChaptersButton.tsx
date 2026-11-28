@@ -42,12 +42,12 @@ export default function ChaptersButton () {
     }
 
     return (
-        <div className={classes.controlBtnsGroup}>
+        <div className={`${classes.controlBtnsGroup} ${classes.chaptersButton}`}>
             <VideoPlayerButton
                 ref={buttonRef}
                 variant="stretched"
                 contentType="text"
-                label={currentChapter?.title || ""}
+                label={<span>{currentChapter?.title || ""}</span>}
                 onClick={handleToggle}
                 tooltip="Chapter list"
             />
