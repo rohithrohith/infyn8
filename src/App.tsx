@@ -156,12 +156,17 @@ function App () {
 				loop
 				layout={layout}
 				timelineData={timelineData}
-				src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'
+				src='https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'
 				panel={<HookListeners />}
 				onPlay={() => console.log( '[prop] play' )}
 				onTimeUpdate={( e ) => console.log( '[prop] timeupdate', e.detail.time.toFixed( 2 ) )}
 			>
 				{/* <track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" /> */}
+			</VideoPlayer>
+
+			{/* TYPE: Normal (second player on the page, for instance isolation) */}
+			<VideoPlayer src='./test-files/video/Elephants Dream/ed_1024.mp4'>
+				<track kind="subtitles" src="/test-files/video/Elephants Dream/subtitles/en.vtt" srcLang="en" label="English" />
 			</VideoPlayer>
 
 			<section style={{ marginTop: 16 }}>

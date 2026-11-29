@@ -572,6 +572,24 @@ describe( '<VideoPlayer>', () => {
 			expect( root ).not.toHaveAttribute( 'data-captions' )
 		} )
 
+		it( 'the caption box has data-grabbing only while it is dragged', async () => {
+			const user = userEvent.setup()
+			const { video, player } = renderPlayer()
+			act( () => {
+				video.addTextTrack( 'captions', 'English', 'en' )
+			} )
+			await user.click( screen.getByRole( 'button', { name: 'Captions' } ) )
+			const box = rootOf( player() ).querySelector<HTMLElement>( '.infyn8__captions-container' )
+			if ( !box ) throw new Error( 'No caption box' )
+			expect( box ).not.toHaveAttribute( 'data-grabbing' )
+
+			await user.pointer( { keys: '[MouseLeft>]', target: box } )
+			expect( box ).toHaveAttribute( 'data-grabbing' )
+
+			await user.pointer( { keys: '[/MouseLeft]', target: box } )
+			expect( box ).not.toHaveAttribute( 'data-grabbing' )
+		} )
+
 		it( 'data-error is present after a media error', () => {
 			vi.spyOn( console, 'error' ).mockImplementation( () => { } )
 			const { video, player } = renderPlayer()
@@ -580,6 +598,18 @@ describe( '<VideoPlayer>', () => {
 
 			fire( video, 'error' )
 			expect( root ).toHaveAttribute( 'data-error' )
+		} )
+
+		it( 'data-error is removed when a new source starts loading', () => {
+			vi.spyOn( console, 'error' ).mockImplementation( () => { } )
+			const { video, player, rerenderWith } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'error' )
+
+			rerenderWith( { src: 'other.mp4' } )
+			// What the browser fires when a new source replaces a failed one.
+			fire( video, 'emptied' )
+			expect( root ).not.toHaveAttribute( 'data-error' )
 		} )
 	} )
 

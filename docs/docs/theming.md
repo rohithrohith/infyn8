@@ -45,15 +45,22 @@ page style independently. These attributes are part of the public styling API.
 | `data-playing` | Playback has started and is not paused. |
 | `data-buffering` | The player is waiting for data: from load until it can play, and from a `waiting` event until playback resumes. |
 | `data-ended` | Playback reached the end. Removed when playback restarts or the viewer seeks back. |
-| `data-seeking` | The viewer is scrubbing the timeline or dragging a timeline event. |
+| `data-seeking` | The viewer is scrubbing the timeline or dragging a timeline event. Not set for keyboard or programmatic seeks. |
 | `data-fullscreen` | This player is in fullscreen. |
 | `data-pip` | The video is in picture-in-picture. |
 | `data-captions` | Captions are turned on. |
 | `data-controls-visible` | The controls are shown. See [Controls auto-hide](#controls-auto-hide). |
 | `data-popper-open` | A menu (settings, playback speed, chapters) is open. The built-in styles keep the controls shown while it is. |
-| `data-error` | The media failed to load or play. |
+| `data-error` | The media failed to load or play. Removed when a new source starts loading. |
 | `data-touch` | The device is touch-primary (`(hover: none) and (pointer: coarse)`). |
 | `data-narrow` | The controls are narrower than the `narrowBreakpoint` prop. |
+
+Two elements inside the player carry their own state attribute:
+
+| Element | Attribute | Present when |
+| --- | --- | --- |
+| `.infyn8__timeline-event-marker` | `data-highlighted` | Its event chip was just clicked (for 2 seconds). |
+| `.infyn8__captions-container` | `data-grabbing` | The viewer is dragging the caption box. |
 
 ```css
 /* Dim the video while paused, but not once it has ended. */

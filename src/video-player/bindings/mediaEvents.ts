@@ -53,6 +53,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	onVideo( 'emptied', () => {
 		hasMetadata = false
 		isReady = false
+		actions().setError( null )
 	} )
 
 	const syncBuffered = () => {

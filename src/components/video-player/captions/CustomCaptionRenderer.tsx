@@ -14,7 +14,7 @@ export default function CustomCaptionRenderer () {
     const grabOffsetRef = useRef<{ x: number, y: number }>( { x: 0, y: 0 } )
     const captionsContainerRef = useRef<any>( null )
     const captionsRootRef = useRef<any>( null )
-    const isDragging = useRef<boolean>( false )
+    const [isDragging, setIsDragging] = useState( false )
 
     const { videoElement, activeTrack, isEditingCaptionStyles, classes, areCaptionsEnabled } = useVideoPlayerStore(
         useShallow( ( state ) => ( {
@@ -49,13 +49,11 @@ export default function CustomCaptionRenderer () {
             x: posX - containerRect.left,
             y: posY - containerRect.top
         }
-        captionsContainerRef.current.classList.toggle( 'grabbing', true )
-
-        isDragging.current = true
+        setIsDragging( true )
     }
 
     const handleDrag = ( event: DragEvent ) => {
-        if ( !isDragging.current || !captionsRootRef.current || !captionsContainerRef.current ) return
+        if ( !isDragging || !captionsRootRef.current || !captionsContainerRef.current ) return
 
         const posX = getClientX( event )
         const posY = getClientY( event )
@@ -89,8 +87,7 @@ export default function CustomCaptionRenderer () {
         event.preventDefault()
         event.stopPropagation()
 
-        captionsContainerRef.current.classList.toggle( 'grabbing', false )
-        isDragging.current = false
+        setIsDragging( false )
     }
 
     // Encapsulated Subtitle Engine Sync Lifecycle
@@ -154,6 +151,7 @@ export default function CustomCaptionRenderer () {
             <div
                 ref={captionsContainerRef}
                 className={classes.captions.captionsContainer}
+                data-grabbing={isDragging || undefined}
                 onDoubleClick={resetCaptionsPosition}
                 onTouchStart={handleDragStart}
                 onPointerDown={handleDragStart}
