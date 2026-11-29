@@ -622,6 +622,71 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'shortcuts overlay', () => {
+		// Focuses the player root, where the keyboard listener is, as a user tabbing to it would.
+		const focusPlayer = ( container: HTMLElement ): HTMLElement => {
+			const root = container.firstElementChild as HTMLElement
+			act( () => root.focus() )
+			return root
+		}
+
+		it( "opens on '?' as a modal dialog with focus inside, listing bound actions by group", async () => {
+			const user = userEvent.setup()
+			const { container } = renderPlayer( {
+				keyboard: { actions: { bookmark: { keys: 'b', handler: () => {}, label: 'Bookmark', group: 'Notes' } } },
+			} )
+			focusPlayer( container )
+
+			await user.keyboard( '?' )
+
+			const dialog = screen.getByRole( 'dialog', { name: 'Keyboard shortcuts' } )
+			expect( dialog ).toHaveAttribute( 'aria-modal', 'true' )
+			expect( container.contains( dialog ) ).toBe( true )
+			expect( dialog ).toContainElement( document.activeElement as HTMLElement )
+			expect( within( dialog ).getAllByRole( 'heading', { level: 3 } ).map( ( h ) => h.textContent ) )
+				.toEqual( ['Playback', 'Seeking', 'Volume', 'Display', 'Chapters', 'Notes'] )
+			expect( within( dialog ).getByText( 'Play / pause' ).nextElementSibling ).toHaveTextContent( 'SpaceK' )
+			expect( within( dialog ).getByText( 'Bookmark' ).nextElementSibling ).toHaveTextContent( 'B' )
+		} )
+
+		it( 'keeps Tab inside the dialog', async () => {
+			const user = userEvent.setup()
+			const { container } = renderPlayer()
+			focusPlayer( container )
+			await user.keyboard( '?' )
+			const dialog = screen.getByRole( 'dialog' )
+
+			for ( let i = 0; i < 3; i++ ) {
+				await user.tab()
+				expect( dialog ).toContainElement( document.activeElement as HTMLElement )
+			}
+			await user.tab( { shift: true } )
+			expect( dialog ).toContainElement( document.activeElement as HTMLElement )
+		} )
+
+		it.each( ['{Escape}', '?'] )( 'closes on %s and returns focus to where it was', async ( key ) => {
+			const user = userEvent.setup()
+			const { container } = renderPlayer()
+			const root = focusPlayer( container )
+			await user.keyboard( '?' )
+
+			await user.keyboard( key )
+
+			expect( screen.queryByRole( 'dialog' ) ).toBeNull()
+			expect( document.activeElement ).toBe( root )
+		} )
+
+		it( 'never opens when showShortcuts is unbound', async () => {
+			const user = userEvent.setup()
+			const { container } = renderPlayer( { keyboard: { bindings: { showShortcuts: null } } } )
+			focusPlayer( container )
+
+			await user.keyboard( '?' )
+
+			expect( screen.queryByRole( 'dialog' ) ).toBeNull()
+		} )
+	} )
+
 	describe( 'inline timelineData', () => {
 		const chapters = ( title = 'Intro' ): TimelineChapter[] => [
 			{ id: 'intro', title, startTime: 0, endTime: 30 },

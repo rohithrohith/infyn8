@@ -8,7 +8,7 @@ Click the player (or tab to it) and use these keys. Every binding can be changed
 
 :::info In progress
 
-Keyboard shortcuts are being rebuilt. Every action below runs, but `scope` currently behaves as `'focus'` whatever you set, and the shortcuts overlay (<kbd>?</kbd>) is not there yet.
+Keyboard shortcuts are being rebuilt. Every action below runs, but `scope` currently behaves as `'focus'` whatever you set.
 
 :::
 
@@ -236,6 +236,33 @@ function BookmarkButton () {
 
 Outside React, `formatBinding( binding, platform )` and `toAriaKeyShortcuts( binding, platform )` convert a single binding; `platform` is `'mac'` or `'other'`.
 
+## Shortcuts overlay
+
+Press <kbd>?</kbd> (the `showShortcuts` action) to open a dialog listing every bound shortcut with its platform [labels](#shortcut-labels--accessibility). It groups them as **Playback**, **Seeking**, **Volume**, **Display** and **Chapters**, followed by [custom actions](#custom-shortcuts) under their `group`. A custom `group` with a built-in group's name, such as `'Playback'`, joins that group. Unbound actions are left out, and so is a group left empty.
+
+The overlay renders inside the player, so it also works in fullscreen.
+
+- It is a modal dialog (`role="dialog"`, `aria-modal="true"`) labelled by its title.
+- Opening it moves focus to its close button, and <kbd>Tab</kbd> stays inside it.
+- <kbd>Escape</kbd>, <kbd>?</kbd> again, the close button or a click on the backdrop closes it, and focus returns to where it was.
+- Other shortcuts keep working while it is open, arrows and <kbd>Escape</kbd> included: the [ignored-key rule](#when-shortcuts-are-ignored) for dialogs makes an exception for this one.
+
+Remove it by unbinding its action. While `showShortcuts` is unbound, or shortcuts are disabled, the overlay never opens:
+
+```tsx
+<VideoPlayer src="/video.mp4" keyboard={{ bindings: { showShortcuts: null } }} />
+```
+
+Restyle it with the `classes.shortcutsOverlay` entries (`root`, `dialog`, `header`, `title`, `closeButton`, `body`, `group`, `groupTitle`, `list`, `item`, `description`, `keys`, `key`) or these CSS variables:
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--infyn8-shortcuts-backdrop` | `rgba(0, 0, 0, 0.5)` | Backdrop over the video. |
+| `--infyn8-shortcuts-bg` | `rgba(20, 20, 20, 0.92)` | Dialog background. |
+| `--infyn8-shortcuts-color` | `#fff` | Dialog text. |
+| `--infyn8-shortcuts-key-bg` | `rgba(255, 255, 255, 0.12)` | Key caps. |
+| `--infyn8-shortcuts-key-border` | `rgba(255, 255, 255, 0.3)` | Key cap borders. |
+
 ## Custom shortcuts
 
 Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<VideoPlayer>`:
@@ -270,10 +297,11 @@ Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<Vid
 
 - Custom actions follow the same [rules for ignored keys](#when-shortcuts-are-ignored) and fire the same [`before:shortcut`](#cancel-or-intercept-a-shortcut), with `detail.action` set to the action name. Without `repeat: true` they run once per press, like toggles.
 - A handler that throws is caught and logged as an error under `video-player:keyboard`; it never breaks the player.
+- The [shortcuts overlay](#shortcuts-overlay) lists a custom action under its `group` with its `label`.
 - Get a custom action's key label and `aria-keyshortcuts` value for your own buttons with `useShortcutLabel` and `useAriaKeyShortcuts`, see [In your own controls](#in-your-own-controls).
 
 :::info In progress
 
-Custom actions run on key presses and have labels. Showing them in the shortcuts overlay, and a live example, are coming in this release.
+Custom actions run on key presses, have labels and are listed in the [shortcuts overlay](#shortcuts-overlay). A live example is coming in this release.
 
 :::

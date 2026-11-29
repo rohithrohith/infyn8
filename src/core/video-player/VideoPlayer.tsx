@@ -10,6 +10,7 @@ import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
 import { getPlayerConfig } from '../playerConfig'
 
 import Controls from '../../components/video-player/control-areas/Controls'
+import ShortcutsOverlay from '../../components/video-player/overlays/ShortcutsOverlay'
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../constants/defaults'
 import { isStructurallyEqual } from '../../shared/utils/equal'
 import { useStableValue } from './useStableValue'
@@ -247,6 +248,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                 </video>
 
                 {controls && <Controls />}
+                <ShortcutsOverlay />
             </div>
 
             {panel}

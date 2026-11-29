@@ -254,6 +254,7 @@ export interface VideoPlayerStoreState {
 	controlsVisibilityTimeoutId: number | null
 	seekFlash: SeekFlashState | null
 	seekFlashTimeoutId: number | null
+	isShortcutsOverlayOpen: boolean
 	openPopperCount: number
 	triggeredEvents: Set<string | number>
 	editableEvents: TimelineEvent[]
@@ -459,6 +460,7 @@ export interface VideoPlayerStoreState {
 
 		// Keyboard event handler
 		handleKeyDown: ( event: KeyboardEvent ) => void
+		setShortcutsOverlayOpen: ( open: boolean ) => void
 
 		// Reset
 		reset: () => void

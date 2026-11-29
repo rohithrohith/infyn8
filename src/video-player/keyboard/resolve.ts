@@ -1,6 +1,7 @@
 import type { Logger } from '../../shared/logger'
 import { bindingSignature, parseBinding, type KeyBinding } from './binding'
 import { DEFAULT_KEYBOARD_BINDINGS, KEYBOARD_ACTIONS, type KeyboardAction } from './defaults'
+import { CUSTOM_SHORTCUTS_GROUP } from './overlay'
 import type { CustomKeyboardAction, KeyboardLayer, KeyboardOptions, ResolvedBinding, ResolvedCustomKeyboardAction, ResolvedKeyboard } from './types'
 
 type Report = ( level: 'warn' | 'error', message: string ) => void
@@ -150,7 +151,7 @@ export function resolveKeyboardOptions ( layers: readonly KeyboardLayer[], logge
 		bindings: customClaimants[index].bindings,
 		handler: action.handler,
 		label: action.label ?? name,
-		group: action.group ?? 'Custom',
+		group: action.group ?? CUSTOM_SHORTCUTS_GROUP,
 		repeat: action.repeat ?? false,
 		preventDefault: action.preventDefault ?? true,
 	} ) )

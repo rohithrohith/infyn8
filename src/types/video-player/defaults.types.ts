@@ -74,6 +74,23 @@ export interface VideoPlayerClasses extends CommonComponentClasses {
         label: string,
     }
 
+    // Keyboard shortcuts dialog ('?')
+    shortcutsOverlay: {
+        root: string,
+        dialog: string,
+        header: string,
+        title: string,
+        closeButton: string,
+        body: string,
+        group: string,
+        groupTitle: string,
+        list: string,
+        item: string,
+        description: string,
+        keys: string,
+        key: string,
+    }
+
     volumeController: {
         root: string,
         sliderInputContainer: string,

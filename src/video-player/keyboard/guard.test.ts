@@ -92,10 +92,10 @@ describe( 'shouldIgnore', () => {
 		} )
 	} )
 
-	it( 'allows arrows inside the shortcuts overlay dialog', () => {
+	it.each( ['ArrowRight', 'Escape'] )( 'allows %s inside the shortcuts overlay dialog', ( key ) => {
 		const target = mount( `<div role="dialog" ${SHORTCUTS_OVERLAY_ATTRIBUTE}><div id="target" tabindex="0"></div></div>` )
 
-		expect( check( target, { key: 'ArrowRight' } ) ).toBe( false )
+		expect( check( target, { key } ) ).toBe( false )
 	} )
 
 	it.each( [

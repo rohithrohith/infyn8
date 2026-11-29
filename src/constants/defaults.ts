@@ -39,6 +39,23 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         icon: "infyn8__seek-flash-icon",
         label: "infyn8__seek-flash-label",
     },
+
+    // Keyboard shortcuts dialog ('?')
+    shortcutsOverlay: {
+        root: "infyn8__shortcuts-overlay",
+        dialog: "infyn8__shortcuts-dialog",
+        header: "infyn8__shortcuts-header",
+        title: "infyn8__shortcuts-title",
+        closeButton: "infyn8__shortcuts-close-btn",
+        body: "infyn8__shortcuts-body",
+        group: "infyn8__shortcuts-group",
+        groupTitle: "infyn8__shortcuts-group-title",
+        list: "infyn8__shortcuts-list",
+        item: "infyn8__shortcuts-item",
+        description: "infyn8__shortcuts-description",
+        keys: "infyn8__shortcuts-keys",
+        key: "infyn8__shortcuts-key",
+    },
     controlsRight: "infyn8__controls--right",
     controlsLeft: "infyn8__controls--left",
     controlBar: "infyn8__control-bar",

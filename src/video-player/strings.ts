@@ -37,6 +37,8 @@ export interface VideoPlayerStrings {
 	/** `{title}` - the chapters button, which shows the current chapter's title. */
 	currentChapter: string
 	closeChapters: string
+	keyboardShortcuts: string
+	closeKeyboardShortcuts: string
 	playbackSpeed: string
 	quality: string
 	cast: string
@@ -80,6 +82,8 @@ export const DEFAULT_STRINGS: VideoPlayerStrings = {
 	chapters: 'Chapters',
 	currentChapter: 'Chapters: {title}',
 	closeChapters: 'Close chapters',
+	keyboardShortcuts: 'Keyboard shortcuts',
+	closeKeyboardShortcuts: 'Close keyboard shortcuts',
 	playbackSpeed: 'Playback speed',
 	quality: 'Quality',
 	cast: 'Cast',

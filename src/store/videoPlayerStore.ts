@@ -198,6 +198,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		controlsVisibilityTimeoutId: null,
 		seekFlash: null,
 		seekFlashTimeoutId: null,
+		isShortcutsOverlayOpen: false,
 		openPopperCount: 0,
 		triggeredEvents: new Set(),
 		draggingEventId: null,
@@ -944,10 +945,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					actions,
 					player: instance,
 					logger: keyboardLogger,
-					// Replaced by the shortcuts overlay (K7).
-					onShowShortcuts: () => keyboardLogger.debug( 'The shortcuts overlay is not available yet.' ),
+					// The same key closes it again; `repeat` is already blocked for this toggle.
+					onShowShortcuts: () => set( { isShortcutsOverlayOpen: !get().isShortcutsOverlayOpen } ),
 				} )
 			},
+			setShortcutsOverlayOpen: ( open ) => set( { isShortcutsOverlayOpen: open } ),
 			handlePiPToggle: async () => {
 				const { videoElement } = get()
 				if ( !videoElement ) return
@@ -1414,6 +1416,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					controlsVisibilityTimeoutId: null,
 					seekFlash: null,
 					seekFlashTimeoutId: null,
+					isShortcutsOverlayOpen: false,
 					openPopperCount: 0,
 					triggeredEvents: new Set(),
 					draggingEventId: null,
