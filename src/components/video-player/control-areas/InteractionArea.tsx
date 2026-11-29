@@ -91,7 +91,7 @@ const InteractionArea = () => {
                 ? Math.min( streak.multiplier + 1, STREAK_MULTIPLIER_CAP )
                 : 1
 
-            const appliedDelta = side === 'right' ? seekPlusTen( multiplier ) : seekMinusTen( multiplier )
+            const appliedDelta = side === 'right' ? seekPlusTen( multiplier, 'button' ) : seekMinusTen( multiplier, 'button' )
 
             streakRef.current = { side, multiplier, lastSeekAt: currentTap.time }
             lastTapRef.current = null

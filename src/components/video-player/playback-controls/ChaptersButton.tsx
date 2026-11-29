@@ -77,7 +77,7 @@ export default function ChaptersButton () {
                     classes={classes.chaptersList}
                     previewConfig={previewConfig}
                     onChapterSelect={( chapter ) => {
-                        actions.seekTo( chapter.startTime )
+                        actions.seekTo( chapter.startTime, 'button' )
                         handleClose()
                     }}
                 />

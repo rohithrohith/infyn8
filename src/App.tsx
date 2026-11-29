@@ -1,4 +1,5 @@
-import { VideoPlayer } from './core/video-player/VideoPlayer'
+import { useEffect, useRef, useState } from 'react'
+import { VideoPlayer, useVideoPlayerEvent, useVideoPlayerInstance, type VideoPlayerInstance } from './video-player'
 import { TimelineData, TimelineEvent, TrackProps, VideoPlayerComponentsLayout } from './types/video-player/player.types'
 
 // Every region/slot flagged on, as a switchboard for manually checking 12b-12e: once a region is
@@ -75,8 +76,69 @@ const timelineData: TimelineData = {
 	events: sampleEvents
 }
 
+// Open the demo with `?debug` to see the player's debug logs (seek resolvers, key bindings, ...).
+const loggerOptions = new URLSearchParams( window.location.search ).has( 'debug' ) ? { level: 'debug' } as const : undefined
+
+// Renders inside the player (via `panel`), so it can listen through the hook and reach the instance from context.
+function HookListeners () {
+	const player = useVideoPlayerInstance()
+	useVideoPlayerEvent( 'chapter:change', ( e ) => console.log( '[hook] chapter:change', e.detail.index, e.detail.chapter?.title ) )
+	useVideoPlayerEvent( 'pause', () => console.log( '[hook] pause at', player.state.currentTime.toFixed( 2 ) ) )
+	return null
+}
+
+interface EventLogEntry {
+	id: number
+	type: string
+	at: string
+	detail: string
+}
+
+const EVENT_LOG_LIMIT = 50
+// Fire several times a second, so they stay hidden unless asked for.
+const NOISY_EVENTS = new Set( ['timeupdate', 'progress'] )
+
+// One line of JSON with numbers rounded; tolerates circular or unserializable payloads.
+function formatDetail ( detail: unknown ): string {
+	if ( detail === undefined ) return ''
+
+	const seen = new WeakSet<object>()
+	try {
+		const text = JSON.stringify( detail, ( _key, value: unknown ) => {
+			if ( typeof value === 'number' ) return Math.round( value * 100 ) / 100
+			if ( typeof value === 'object' && value !== null ) {
+				if ( seen.has( value ) ) return '[circular]'
+				seen.add( value )
+			}
+			return value
+		} )
+		return text.length > 160 ? `${text.slice( 0, 160 )}…` : text
+	} catch {
+		return '[unserializable]'
+	}
+}
 
 function App () {
+	const playerRef = useRef<VideoPlayerInstance>( null )
+	const showNoisyRef = useRef<HTMLInputElement>( null )
+	const nextLogId = useRef( 0 )
+	const [eventLog, setEventLog] = useState<EventLogEntry[]>( [] )
+
+	// Registered on mount, before the media has loaded.
+	useEffect( () => playerRef.current?.on( 'seeked', ( e ) => console.log( '[ref] seeked', e.detail.time.toFixed( 2 ) ) ), [] )
+
+	useEffect( () => playerRef.current?.on( '*', ( e ) => {
+		if ( NOISY_EVENTS.has( e.type ) && !showNoisyRef.current?.checked ) return
+
+		const entry: EventLogEntry = {
+			id: nextLogId.current++,
+			type: e.type,
+			at: ( e.player.video?.currentTime ?? 0 ).toFixed( 2 ),
+			detail: formatDetail( e.detail ),
+		}
+		setEventLog( ( log ) => [entry, ...log].slice( 0, EVENT_LOG_LIMIT ) )
+	} ), [] )
+
 	return (
 		<div style={{ fontFamily: 'sans-serif' }}>
 
@@ -88,9 +150,50 @@ function App () {
 			</VideoPlayer> */}
 
 			{/* TYPE: ABS */}
-			<VideoPlayer loop layout={layout} timelineData={timelineData} src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'>
+			<VideoPlayer
+				ref={playerRef}
+				logger={loggerOptions}
+				loop
+				layout={layout}
+				timelineData={timelineData}
+				src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'
+				panel={<HookListeners />}
+				onPlay={() => console.log( '[prop] play' )}
+				onTimeUpdate={( e ) => console.log( '[prop] timeupdate', e.detail.time.toFixed( 2 ) )}
+			>
 				{/* <track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" /> */}
 			</VideoPlayer>
+
+			<section style={{ marginTop: 16 }}>
+				<h3 style={{ margin: '0 0 8px' }}>
+					Event log
+					<small style={{ fontWeight: 'normal', marginLeft: 8 }}>(last {EVENT_LOG_LIMIT}, newest first, via ref.on('*'))</small>
+				</h3>
+				<label style={{ display: 'inline-block', marginBottom: 8, fontSize: 14 }}>
+					<input ref={showNoisyRef} type="checkbox" /> show timeupdate &amp; progress
+				</label>
+				<button
+					type="button"
+					style={{ marginLeft: 12 }}
+					onClick={() => setEventLog( [] )}
+				>
+					Clear
+				</button>
+				<ol
+					data-testid="event-log"
+					style={{ maxHeight: 320, overflowY: 'auto', margin: 0, padding: 8, listStyle: 'none', fontFamily: 'monospace', fontSize: 13, background: '#f4f4f5', borderRadius: 6 }}
+				>
+					{eventLog.length === 0 && <li style={{ color: '#71717a' }}>No events yet.</li>}
+					{eventLog.map( ( entry ) => (
+						<li key={entry.id} style={{ padding: '2px 0', borderBottom: '1px solid #e4e4e7', overflowWrap: 'anywhere' }}>
+							<span style={{ color: '#71717a' }}>{entry.at}s</span>
+							{' '}
+							<strong>{entry.type}</strong>
+							{entry.detail && <span style={{ color: '#3f3f46' }}> {entry.detail}</span>}
+						</li>
+					) )}
+				</ol>
+			</section>
 
 		</div>
 	)

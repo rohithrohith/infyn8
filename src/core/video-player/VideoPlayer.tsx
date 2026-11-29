@@ -1,9 +1,11 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react"
 import Hls from "hls.js"
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
 
-import { useVideoPlayerStore as useStore, VideoPlayerProvider } from '../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore as useStore, useVideoPlayerStoreInstance, VideoPlayerProvider } from '../../contexts/VideoPlayerContext'
+import { bindMediaEvents } from '../../video-player/bindings/mediaEvents'
+import { bindEventHandlerProps, isEventHandlerProp } from '../../video-player/bindings/eventProps'
 import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
 import { getPlayerConfig } from '../playerConfig'
 
@@ -31,27 +33,21 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         narrowBreakpoint,
         layout,
         logger,
+        ref,
         ...extraProps
     } = props
 
     const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
+
+    // Event handler props (onTimeUpdate, onChapterChange, custom ones) go through the emitter, never onto <video>.
+    const videoProps = Object.fromEntries( Object.entries( extraProps ).filter( ( [name] ) => !isEventHandlerProp( name ) ) )
 
     const classes = useMemo( () => mergeVideoPlayerCssClasses( userClasses, getPlayerConfig().classes ), [userClasses] )
 
     const {
         setVideoContainerRef: setContainerElement,
         setVideoPlayerRef: setVideoElement,
-        eventHandlers: {
-            handleProgress,
-            handleTimeUpdate,
-            handleLoadedMetadata,
-            handleWaiting,
-            handleOnCanPlay,
-            handleError,
-            handlePlay,
-            handlePause,
-            syncVideoTracks,
-        },
+        eventHandlers: { syncVideoTracks },
         initHls,
         destroyHls,
         loadChaptersFromArray,
@@ -71,7 +67,19 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         handleKeyDown,
     } = useStore( ( state ) => state.actions )
 
+    const store = useVideoPlayerStoreInstance()
+
+    useImperativeHandle( ref, () => store.instance, [store] )
+
+    // Read by the emitter subscription at fire time, so new inline handlers never re-subscribe.
+    const propsRef = useRef( props )
+    useLayoutEffect( () => {
+        propsRef.current = props
+    } )
+
+    useLayoutEffect( () => bindEventHandlerProps( store.emitter, () => propsRef.current ), [store] )
     const videoElement = useStore( state => state.videoElement )
+    const containerElement = useStore( state => state.videoContainerRef )
 
     const isHls = typeof src === 'string' && ( src.includes( '.m3u8' ) || src.includes( 'format=m3u8' ) )
 
@@ -97,6 +105,18 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             videoElement.src = src
         }
     }, [videoElement, src, isHls] )
+
+    useEffect( () => {
+        if ( !videoElement || !containerElement ) return
+
+        return bindMediaEvents( {
+            video: videoElement,
+            container: containerElement,
+            store,
+            emitter: store.emitter,
+            logger: store.logger,
+        } )
+    }, [videoElement, containerElement] )
 
     useEffect( () => {
         setClasses( classes )
@@ -191,17 +211,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                     ref={setVideoElement}
                     poster={poster}
                     className={classes?.video}
-                    onLoadedMetadata={handleLoadedMetadata}
-                    onTimeUpdate={handleTimeUpdate}
-                    onProgress={handleProgress}
-                    onError={handleError}
-                    onWaiting={handleWaiting}
-                    onCanPlay={handleOnCanPlay}
-                    onPlay={handlePlay}
-                    onPause={handlePause}
                     controls={false}
                     preload="metadata"
-                    {...extraProps}
+                    {...videoProps}
                 >
                     {hasTracksProp ? (
                         tracks.map( ( track ) => (

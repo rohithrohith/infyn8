@@ -7,8 +7,17 @@ export { DEFAULT_KEY_BINDINGS } from '../constants/keyBindings'
 export type { KeyBindingAction, KeyBindingsMap } from '../types/video-player/player.types'
 
 // Events
-export { useVideoPlayerEvents, useVideoPlayerEvent } from '../core/useVideoPlayerEvents'
-export { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
+export { useVideoPlayerEvent } from '../core/useVideoPlayerEvent'
+export { useVideoPlayerInstance } from '../contexts/VideoPlayerContext'
+export type {
+	VideoPlayerEventMap,
+	VideoPlayerEvent,
+	VideoPlayerEventHandler,
+	VideoPlayerEventHandlerProps,
+	VideoPlayerEventPropNames,
+	SeekSource,
+} from './events'
+export type { VideoPlayerInstance } from './instance'
 
 // Logging
 export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'

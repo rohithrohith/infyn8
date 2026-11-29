@@ -8,8 +8,13 @@ function subscribe ( callback: () => void ) {
     return () => mediaQueryList.removeEventListener( 'change', callback )
 }
 
+/** Non-reactive read of the same signal as {@link useIsTouchDevice}, for use outside React. */
+export function isTouchDevice (): boolean {
+    return typeof window !== 'undefined' && window.matchMedia( TOUCH_MEDIA_QUERY ).matches
+}
+
 function getSnapshot () {
-    return window.matchMedia( TOUCH_MEDIA_QUERY ).matches
+    return isTouchDevice()
 }
 
 function getServerSnapshot () {

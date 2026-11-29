@@ -1,11 +1,11 @@
-import type { ComponentType, KeyboardEvent, ReactNode, SyntheticEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { Icons, VideoPlayerClasses } from './defaults.types'
-import type { EventBus } from '../../core/eventBus'
-import type { VideoPlayerEventKey } from '../../constants/events'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { ControlPosition, RightControlId } from './components.types'
 import type { TapSide } from '../../utilities/video-player/helpers'
 import type { LoggerOptions } from '../../shared/logger'
+import type { SeekSource, VideoPlayerEventHandlerProps } from '../../video-player/events'
+import type { VideoPlayerInstance } from '../../video-player/instance'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
@@ -211,16 +211,15 @@ interface CustomVideoPlayerProps {
 	/** Overrides the global configureLogger() settings for this player instance only. */
 	logger?: LoggerOptions
 
-	// Callbacks
-	onEvent?: ( payload: any ) => void
-	onEventsChange?: ( events: TimelineEvent[] ) => void
-
-
 	editMode?: boolean
 	fullscreenElement?: HTMLElement | null
+
+	/** Receives the player's imperative API. Listeners added through it work right away, before the media loads. */
+	ref?: React.Ref<VideoPlayerInstance>
 }
 
-export type VideoPlayerProps = CustomVideoPlayerProps & Omit<React.ComponentPropsWithoutRef<'video'>, keyof CustomVideoPlayerProps>
+export type VideoPlayerProps = CustomVideoPlayerProps & VideoPlayerEventHandlerProps
+	& Omit<React.ComponentPropsWithoutRef<'video'>, keyof CustomVideoPlayerProps | keyof VideoPlayerEventHandlerProps>
 
 export interface VideoPlayerControlsProps {
 	classes: VideoPlayerClasses
@@ -319,23 +318,9 @@ export interface VideoPlayerStoreState {
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
-	userEventCallbacks: {
-		onEnded?: ( event: any ) => any,
-		onPlay?: ( event: any ) => any,
-		onPause?: ( event: any ) => any,
-		onTimeUpdate?: ( event: any ) => any,
-	}
-
-	// Timeline events Callbacks
-	onEventsChangeCallback: ( ( events: TimelineEvent[] ) => void ) | null
-	onEventCallback: ( ( payload: any, videoElement: HTMLVideoElement | null ) => void ) | null
-
 	// Defaults, user values mergables
 	classes: VideoPlayerClasses,
 	icons: Icons,
-
-	// Event bus (one per instance, not reset by actions.reset())
-	eventBus: EventBus<VideoPlayerEventKey>,
 
 	actions: {
 
@@ -344,19 +329,6 @@ export interface VideoPlayerStoreState {
 			// Global Event Handlers
 			handlePointerUp: ( event: any ) => Promise<void>,
 			handlePointerMove: ( event: any ) => Promise<void>,
-
-
-			// Video Player Event handers
-			handleOnCanPlay: ( event: SyntheticEvent<HTMLVideoElement> ) => Promise<void>
-			handleLoadedMetadata: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handleVolumeChange: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handleProgress: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handlePlaying: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handleWaiting: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handleError: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handlePause: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handlePlay: ( event: SyntheticEvent<HTMLVideoElement> ) => void
-			handleTimeUpdate: ( event: SyntheticEvent<HTMLVideoElement> ) => void
 
 			// Timeline
 			handleMouseDownOnTimeline: ( event: any ) => Promise<void>
@@ -396,7 +368,6 @@ export interface VideoPlayerStoreState {
 		registerPopperClose: () => void
 
 		// Config setters
-		setCallbacks: ( callbacks: { onEvent?: ( payload: any ) => void; onEventsChange?: ( events: TimelineEvent[] ) => void } ) => void
 		setOptions: ( options: VideoPlayerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
@@ -447,13 +418,13 @@ export interface VideoPlayerStoreState {
 		// Video player controls
 		setCaptionStyles: ( updates: Partial<CaptionStyles> ) => void
 		handlePiPToggle: ( event: any ) => Promise<void>
-		seekPlayback: ( event: any ) => Promise<void>
+		seekPlayback: ( event: any, source?: SeekSource ) => Promise<void>
 		setSeeking: ( isSeeking: boolean ) => void
 		setPlaybackRate: ( value: number ) => void
 		setVolume: ( value: number ) => void
 		endSeeking: ( event: any ) => void
 		toggleTimeDisplayType: () => void
-		seekTo: ( time: number ) => void
+		seekTo: ( time: number, source?: SeekSource ) => void
 		togglePlay: () => Promise<void>
 		calculateDuration: () => void
 		pause: () => Promise<void>
@@ -461,8 +432,8 @@ export interface VideoPlayerStoreState {
 		loadDefaults: () => void
 		// Returns the actual seconds moved (0 when gated by options, or clamped/snapped
 		// to the same position) so callers can show what really happened, not what was requested.
-		seekMinusTen: ( multiplier?: number ) => number
-		seekPlusTen: ( multiplier?: number ) => number
+		seekMinusTen: ( multiplier?: number, source?: SeekSource ) => number
+		seekPlusTen: ( multiplier?: number, source?: SeekSource ) => number
 		triggerSeekFlash: ( side: TapSide, amount: number ) => void
 		toggleMute: () => void
 

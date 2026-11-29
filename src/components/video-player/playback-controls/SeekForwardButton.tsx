@@ -27,7 +27,7 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
         return (
             <MenuButton
                 item={{ value: 'seekForward', label: `Forward ${seekStep}s`, icon: icons.seekForward }}
-                onClick={() => { actions.seekPlusTen(); onSelect?.() }}
+                onClick={() => { actions.seekPlusTen( 1, 'button' ); onSelect?.() }}
             />
         )
     }
@@ -36,7 +36,7 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
         <VideoPlayerButton
             variant="stretched"
             icon={icons.seekForward}
-            onClick={() => actions.seekPlusTen()}
+            onClick={() => actions.seekPlusTen( 1, 'button' )}
             tooltip={`Forward ${seekStep}s`}
             shortcuts={[[shortcut]]}
         />

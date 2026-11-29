@@ -1,9 +1,12 @@
 import { createContext, useContext, useRef, type ReactNode } from 'react'
-import { useStore as useZustandStore } from 'zustand'
+import { useStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
 import { KeyBindingAction, VideoPlayerStoreState } from '../types/video-player/player.types'
 import type { Logger } from '../shared/logger'
+import type { Emitter } from '../shared/events/emitter'
+import type { VideoPlayerEventMap } from '../video-player/events'
+import type { VideoPlayerInstance } from '../video-player/instance'
 import { getKeyBindingLabel } from '../utilities/keyBindings'
 
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
@@ -35,11 +38,7 @@ export function useVideoPlayerStoreInstance (): VideoPlayerStoreInstance {
 // 2. Hook for selecting state (Reactive)
 export function useVideoPlayerStore<T> ( selector: ( state: VideoPlayerStoreState ) => T ): T {
     const store = useVideoPlayerStoreInstance()
-    return useZustandStore( store, selector )
-}
-
-export function useVideoPlayerEventBus () {
-    return useVideoPlayerStore( state => state.eventBus )
+    return useStore( store, selector )
 }
 
 export function useVideoPlayerLogger (): Logger {
@@ -48,6 +47,22 @@ export function useVideoPlayerLogger (): Logger {
         throw new Error( 'useVideoPlayerLogger must be used within a VideoPlayerProvider' )
     }
     return store.logger
+}
+
+export function useVideoPlayerEmitter (): Emitter<VideoPlayerEventMap, VideoPlayerInstance> {
+    const store = useContext( VideoPlayerContext )
+    if ( !store ) {
+        throw new Error( 'useVideoPlayerEmitter must be used within a VideoPlayerProvider' )
+    }
+    return store.emitter
+}
+
+export function useVideoPlayerInstance (): VideoPlayerInstance {
+    const store = useContext( VideoPlayerContext )
+    if ( !store ) {
+        throw new Error( 'useVideoPlayerInstance must be used within a VideoPlayerProvider' )
+    }
+    return store.instance
 }
 
 export function useKeyBindingLabel ( action: KeyBindingAction ): string {
