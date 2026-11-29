@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react"
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react"
 import Hls from "hls.js"
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
@@ -90,6 +90,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useLayoutEffect( () => bindEventHandlerProps( store.emitter, () => propsRef.current ), [store] )
     const videoElement = useStore( state => state.videoElement )
     const containerElement = useStore( state => state.videoContainerRef )
+    const captionCssVars = useStore( state => state.captionCssVars )
+
+    // <track> ids must be unique on the page, so they come from useId rather than the consumer's track data.
+    const trackIdPrefix = useId()
 
     const isHls = typeof src === 'string' && ( src.includes( '.m3u8' ) || src.includes( 'format=m3u8' ) )
 
@@ -228,7 +232,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [videoElement, src, tracks] )
 
     return (
-        <div className={classes?.root} ref={setContainerElement} tabIndex={0}>
+        <div className={classes?.root} ref={setContainerElement} tabIndex={0} style={captionCssVars as CSSProperties}>
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 
@@ -241,9 +245,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                     {...videoProps}
                 >
                     {hasTracksProp ? (
-                        tracks.map( ( track ) => (
+                        tracks.map( ( track, index ) => (
                             <track
-                                id={String( track.id || track.src )}
+                                id={`${trackIdPrefix}track-${index}`}
                                 key={`${track.language}_${track.src}`}
                                 kind={track.kind || "subtitles"}
                                 src={track.src}

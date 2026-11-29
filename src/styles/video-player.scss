@@ -43,14 +43,12 @@
     display: block;
     aspect-ratio: 16 / 9;
 
-    --infyn8-captions-bg: #0008;
-    --infyn8-caption-color: #fff;
-    --infyn8-captions-size: 1rem;
-
+    // Caption variables are inherited from the player root (per player), not redeclared here.
     &::cue {
-      font-size: var(--infyn8-captions-size);
-      background: var(--infyn8-captions-bg);
-      color: var(--infyn8-caption-color);
+      font-family: var(--infyn8-caption-font-family, sans-serif);
+      font-size: var(--infyn8-caption-size, 1rem);
+      background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
+      color: var(--infyn8-caption-color, #fff);
     }
   }
 
@@ -415,6 +413,11 @@
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
+
+    &[data-highlighted] {
+      width: 8px;
+      height: 8px;
+    }
   }
 
   // Preview

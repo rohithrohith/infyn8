@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } from '../../test/media'
-import type { TimelineChapter } from '../../types/video-player/player.types'
+import type { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
 import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
@@ -52,6 +53,14 @@ const timeUpdate = ( video: HTMLVideoElement, time: number ) => {
 // Renders nothing; subscribes with the public hook from inside the player tree.
 function EventListener ( { type, onEvent }: { type: 'timeupdate' | 'play', onEvent: ( e: VideoPlayerEvent<'timeupdate' | 'play'> ) => void } ): ReactNode {
 	useVideoPlayerEvent( type, onEvent )
+	return null
+}
+
+type PlayerStore = ReturnType<typeof useVideoPlayerStoreInstance>
+
+// Renders nothing; hands the player's internal store to the test, for store actions no component calls yet.
+function StoreProbe ( { onStore }: { onStore: ( store: PlayerStore ) => void } ): ReactNode {
+	onStore( useVideoPlayerStoreInstance() )
 	return null
 }
 
@@ -327,6 +336,102 @@ describe( '<VideoPlayer>', () => {
 
 			expect( videoA.currentTime ).toBe( 30 )
 			expect( videoB.currentTime ).toBe( 0 )
+		} )
+
+		describe( 'instance isolation', () => {
+			const renderWithStores = () => {
+				const stores: Partial<Record<'a' | 'b', PlayerStore>> = {}
+				const editOptions = { canScrubTimelineEvents: true }
+				const players = renderTwo(
+					{ editOptions, panel: <StoreProbe onStore={( s ) => { stores.a = s }} /> },
+					{ editOptions, panel: <StoreProbe onStore={( s ) => { stores.b = s }} /> },
+				)
+				if ( !stores.a || !stores.b ) throw new Error( 'Stores were not captured' )
+				const rootOf = ( video: HTMLVideoElement ) => {
+					const root = video.closest<HTMLElement>( '.infyn8' )
+					if ( !root ) throw new Error( 'No player root' )
+					return root
+				}
+				return { ...players, storeA: stores.a, storeB: stores.b, rootA: rootOf( players.videoA ), rootB: rootOf( players.videoB ) }
+			}
+
+			it( 'caption styles apply to one player only, never to :root', () => {
+				const { storeA, rootA, rootB } = renderWithStores()
+
+				act( () => storeA.getState().actions.setCaptionStyles( { color: { label: 'Red', value: '#ff0000' } } ) )
+
+				expect( rootA.style.getPropertyValue( '--infyn8-caption-color' ) ).toBe( '#ff0000' )
+				expect( rootB.style.getPropertyValue( '--infyn8-caption-color' ) ).toBe( '' )
+				expect( document.documentElement.style.getPropertyValue( '--infyn8-caption-color' ) ).toBe( '' )
+			} )
+
+			it( "dragging a timeline event changes only that player's markers and state", () => {
+				const { storeA, storeB, rootA, rootB } = renderWithStores()
+				// Both players use the same event id, as two embeds of the same video would.
+				const events = [{ id: 'e1', title: 'Quiz', startTime: 10, endTime: 10 }] as TimelineEvent[]
+				act( () => {
+					storeA.getState().actions.updateEventList( events )
+					storeB.getState().actions.updateEventList( events )
+				} )
+				const markerOf = ( root: HTMLElement ) => {
+					const marker = root.querySelector<HTMLElement>( '[data-event-id="e1"]' )
+					if ( !marker ) throw new Error( 'No event marker' )
+					return marker
+				}
+				const timelineA = storeA.getState().timelineContainerRef
+				const timelineB = storeB.getState().timelineContainerRef
+				if ( !timelineA || !timelineB ) throw new Error( 'No timeline' )
+				vi.spyOn( timelineA, 'getBoundingClientRect' ).mockReturnValue( { left: 0, width: 200 } as DOMRect )
+				const focus = vi.spyOn( HTMLElement.prototype, 'focus' )
+
+				const { actions } = storeA.getState()
+				act( () => {
+					actions.setIsEditModeActive( true )
+					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } }, 'e1' )
+				} )
+				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } ) )
+
+				expect( timelineA.classList.contains( 'scrubbing' ) ).toBe( true )
+				expect( timelineB.classList.contains( 'scrubbing' ) ).toBe( false )
+
+				act( () => storeA.getState().actions.handleEventDragStop() )
+
+				expect( storeA.getState().editableEvents[0].startTime ).toBe( 50 )
+				expect( storeB.getState().editableEvents[0].startTime ).toBe( 10 )
+				expect( markerOf( rootA ).style.left ).toBe( '50%' )
+				expect( markerOf( rootB ).style.left ).toBe( '5%' )
+				expect( timelineA.classList.contains( 'scrubbing' ) ).toBe( false )
+				expect( focus.mock.contexts ).toEqual( [markerOf( rootA )] )
+			} )
+
+			it( 'highlights the clicked event marker in its own player only', () => {
+				const { storeA, storeB, rootA, rootB } = renderWithStores()
+				const events = [{ id: 'e1', title: 'Quiz', startTime: 10, endTime: 10 }] as TimelineEvent[]
+				act( () => {
+					storeA.getState().actions.updateEventList( events )
+					storeB.getState().actions.updateEventList( events )
+				} )
+
+				act( () => storeA.getState().actions.handleClickOnEventChip( events[0] ) )
+
+				expect( rootA.querySelector( '[data-event-id="e1"]' )?.hasAttribute( 'data-highlighted' ) ).toBe( true )
+				expect( rootB.querySelector( '[data-event-id="e1"]' )?.hasAttribute( 'data-highlighted' ) ).toBe( false )
+			} )
+
+			it( "gives each player's tracks unique ids, even for identical track data", () => {
+				const tracks = [{ id: 'en', src: 'en.vtt', language: 'en', label: 'English' }]
+				render(
+					<>
+						<VideoPlayer src="a.mp4" tracks={tracks} />
+						<VideoPlayer src="b.mp4" tracks={tracks} />
+					</>,
+				)
+				const ids = Array.from( document.querySelectorAll( 'track' ), ( track ) => track.id )
+
+				expect( ids ).toHaveLength( 2 )
+				expect( new Set( ids ).size ).toBe( 2 )
+				expect( ids ).not.toContain( 'en' )
+			} )
 		} )
 
 		describe( 'keyboard scope', () => {

@@ -261,6 +261,10 @@ export interface VideoPlayerStoreState {
 	areCaptionsAvailable?: boolean
 	draggingEventId: string | null
 	captionStyles: CaptionStyles
+	/** Caption CSS custom properties set through `setCaptionStyles`, rendered on this player's root. */
+	captionCssVars: Record<string, string>
+	/** Timeline event marker briefly highlighted after its chip is clicked. */
+	highlightedEventId: string | null
 	draggingTime: number | null
 	timelinePointerMetadata: TimelinePointerDetails,
 	maxTimeWatched: number

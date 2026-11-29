@@ -144,6 +144,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	// listener it previously attached, not a same-named-but-different closure.
 	let transcriptCueChangeCleanup: ( () => void ) | null = null
 	let chapterCueChangeCleanup: ( () => void ) | null = null
+	let eventHighlightTimeoutId: number | null = null
 
 	// Fires 'captions:change' only when the enabled state or the selected track actually changed.
 	const fireCaptionsChange = (
@@ -217,6 +218,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			percent: 0, // 0-1
 			positionX: 0
 		},
+		captionCssVars: {},
+		highlightedEventId: null,
 		captionStyles: {
 			fontFamily: { label: "Sans", value: "Sans Serif" },
 			fontSize: { label: "100%", value: "100%" },
@@ -577,8 +580,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			setCaptionStyles: ( updates ) => {
-				const { captionStyles } = get()
+				const { captionStyles, captionCssVars } = get()
 				const newValues = { ...captionStyles } as any
+				const cssVars = { ...captionCssVars }
 
 				for ( const key in updates ) {
 					if ( !Object.hasOwn( updates, key ) ) continue
@@ -587,11 +591,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					const propertySetter = captionSettingsToCssVarsMap[k]
 
-					document.documentElement.style.setProperty( propertySetter, String( updates[k]?.value ) )
+					cssVars[propertySetter] = String( updates[k]?.value )
 					newValues[k] = updates[k]
 				}
 
-				set( { captionStyles: newValues } )
+				// Rendered as inline custom properties on this player's root, so each player keeps its own caption style.
+				set( { captionStyles: newValues, captionCssVars: cssVars } )
 			},
 
 			// VideoPlayer controls
@@ -986,13 +991,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.updateEventList( editableEvents.filter( ( event ) => event.id !== id ) )
 			},
 			handleClickOnEventChip: ( event ) => {
-				const marker = document.getElementById( `timeline-event-marker-${event.id}` )
-				if ( marker ) {
-					marker.classList.add( 'highlighted-video-timeline-event-marker' )
-					window.setTimeout( () => {
-						marker.classList.remove( 'highlighted-video-timeline-event-marker' )
-					}, 2000 )
-				}
+				if ( eventHighlightTimeoutId ) window.clearTimeout( eventHighlightTimeoutId )
+				set( { highlightedEventId: String( event.id ) } )
+				eventHighlightTimeoutId = window.setTimeout( () => {
+					eventHighlightTimeoutId = null
+					set( { highlightedEventId: null } )
+				}, 2000 )
 			},
 
 
@@ -1352,7 +1356,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.setDraggingEventId( eventId + '' )
 			},
 			handleEventDrag: ( event ) => {
-				const { draggingEventId, timelineContainerRef, videoElement, duration, editableEvents, actions } = get()
+				const { draggingEventId, timelineContainerRef, controlsContainerRef, videoElement, duration, editableEvents, actions } = get()
 				if ( !draggingEventId || !timelineContainerRef || !videoElement ) return
 				const boundary = timelineContainerRef!.getBoundingClientRect()
 				const offsetX = Math.min( Math.max( 0, getClientX( event ) - boundary.left ), boundary.width )
@@ -1361,21 +1365,29 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.setDraggingTime( time )
 				videoElement!.currentTime = time
 				timelineContainerRef!.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${percent}` )
-				document.getElementById( 'controls-container' )?.classList.add( 'scrubbing' )
-				const updated = editableEvents.map( ( item ) => ( item.id === draggingEventId ? { ...item, time } : item ) )
+				timelineContainerRef.classList.add( 'scrubbing' )
+				controlsContainerRef?.classList.add( 'scrubbing' )
+				const updated = editableEvents.map( ( item ) => (
+					item.id === draggingEventId
+						? { ...item, startTime: time, endTime: time + ( ( item.endTime ?? item.startTime ) - item.startTime ) }
+						: item
+				) )
 				actions.updateEventList( updated )
 			},
 			handleEventDragStop: () => {
-				const { draggingEventId, actions } = get()
+				const { draggingEventId, timelineContainerRef, controlsContainerRef, videoContainerRef, actions } = get()
 				const draggedId = draggingEventId
 				actions.setDraggingEventId( null )
 				actions.setDraggingTime( null )
-				document.getElementById( 'controls-container' )?.classList.remove( 'scrubbing' )
-				if ( draggedId ) {
-					const element = document.getElementById( String( draggedId ) )
+				timelineContainerRef?.classList.remove( 'scrubbing' )
+				controlsContainerRef?.classList.remove( 'scrubbing' )
+				if ( draggedId && videoContainerRef ) {
+					// Only this player's elements; event ids are not unique across players.
+					const element = Array.from( videoContainerRef.querySelectorAll<HTMLElement>( '[data-event-id]' ) )
+						.find( ( el ) => el.dataset.eventId === draggedId )
 					if ( element ) {
 						element.focus( { preventScroll: true } )
-						element.scrollIntoView( { inline: 'center', behavior: 'smooth' } )
+						element.scrollIntoView?.( { inline: 'center', behavior: 'smooth' } )
 					}
 				}
 			},

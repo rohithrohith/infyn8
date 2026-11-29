@@ -14,6 +14,7 @@ const Timeline = () => {
         timelineChapters = EMPTY_ARRAY,
         duration,
         timelinePointerMetadata,
+        highlightedEventId,
         actions
     } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
@@ -21,6 +22,7 @@ const Timeline = () => {
         timelineEvents: state.timelineEvents,
         duration: state.duration,
         timelinePointerMetadata: state.timelinePointerMetadata,
+        highlightedEventId: state.highlightedEventId,
         actions: state.actions
     } ) ) )
 
@@ -69,9 +71,13 @@ const Timeline = () => {
 
                 {timelineEvents.map( evt => {
                     return (
-                        <div style={{ left: `${evt.startTime * 100 / videoDuration}%` }} className={classes.timeline.eventMarker} key={evt.id}>
-
-                        </div>
+                        <div
+                            style={{ left: `${evt.startTime * 100 / videoDuration}%` }}
+                            className={classes.timeline.eventMarker}
+                            key={evt.id}
+                            data-event-id={evt.id}
+                            data-highlighted={evt.id === highlightedEventId || undefined}
+                        />
                     )
                 } )}
 
