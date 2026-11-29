@@ -35,6 +35,7 @@ docs/docs/api
 .claude/
 blueprint/
 CLAUDE.md
+coverage
 
 # Sample media for the dev page and playground (kept local, not in git)
 public/test-files/

@@ -42,5 +42,16 @@ other features expected of a modern player.
 - Build the demo app: `npm run build:demo`
 - Lint: `npm run lint`
 - Generate API docs: `npm run docs`
+- Tests: `npm test` (once), `npm run test:watch`, `npm run test:coverage`
 
-Testing is opt-in and not yet configured for this project.
+## Testing
+
+- Vitest + @testing-library/react + jsdom. Test files live next to their source as `*.test.ts(x)`.
+- Every change that adds or changes behaviour must add or update tests in the same commit.
+- Framework-free modules (`src/shared/**`, `src/video-player/keyboard/**`, bindings, events):
+  unit tests are required.
+- React components: test behaviour through user actions (`userEvent`) and emitted events.
+  No snapshot tests, no testing CSS.
+- jsdom doesn't implement media playback: use the shared helper in `src/test/media.ts`
+  (`installMediaStubs`, `setMediaState`, `dispatchMediaEvent`).
+- Run `npm test` before committing.
