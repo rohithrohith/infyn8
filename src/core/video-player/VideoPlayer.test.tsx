@@ -575,6 +575,48 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'inline timelineData', () => {
+		const chapters = ( title = 'Intro' ): TimelineChapter[] => [
+			{ id: 'intro', title, startTime: 0, endTime: 30 },
+			{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+		]
+
+		it( 'an equal object on re-render does not reload chapters or add tracks', () => {
+			const { video, player, rerenderWith } = renderPlayer( { timelineData: { chapters: chapters() } } )
+			loadMedia( video )
+			const loaded = player().state.timelineChapters
+			const trackCount = video.textTracks.length
+
+			for ( let i = 0; i < 10; i++ ) rerenderWith( { timelineData: { chapters: chapters() } } )
+
+			expect( player().state.timelineChapters ).toBe( loaded )
+			expect( video.textTracks.length ).toBe( trackCount )
+		} )
+
+		it( 'a changed chapter title updates chapters in the same track', () => {
+			const { video, player, rerenderWith } = renderPlayer( { timelineData: { chapters: chapters() } } )
+			loadMedia( video )
+			const trackCount = video.textTracks.length
+
+			rerenderWith( { timelineData: { chapters: chapters( 'Opening' ) } } )
+
+			expect( player().state.timelineChapters?.[0].title ).toBe( 'Opening' )
+			expect( Array.from( chaptersTrack( video ).cues ?? [] ).map( ( cue ) => ( cue as VTTCue ).text ) ).toEqual( ['Opening', 'Main'] )
+			expect( video.textTracks.length ).toBe( trackCount )
+		} )
+
+		it( 'changing src still reloads chapters', () => {
+			const { video, player, rerenderWith } = renderPlayer( { timelineData: { chapters: chapters() } } )
+			loadMedia( video )
+			const loaded = player().state.timelineChapters
+
+			rerenderWith( { src: 'other.mp4', timelineData: { chapters: chapters() } } )
+
+			expect( player().state.timelineChapters ).not.toBe( loaded )
+			expect( player().state.timelineChapters?.[0].title ).toBe( 'Intro' )
+		} )
+	} )
+
 	describe( 'timeline preview', () => {
 		it( 'renders the native preview video without an empty src', () => {
 			const { container } = renderPlayer()

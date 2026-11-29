@@ -34,6 +34,16 @@ type PrefixedFullscreenDocument = Document & {
 	webkitExitFullscreen?: () => void
 	msExitFullscreen?: () => void
 }
+// Text tracks can't be removed once added, so each loader reuses one track per video and swaps its cues.
+const _resetLoaderTrack = ( video: HTMLVideoElement, kind: TextTrackKind, label: string ): TextTrack => {
+	const track = Array.from( video.textTracks ).find( ( t ) => t.kind === kind && t.label === label )
+		?? video.addTextTrack( kind, label, 'en' )
+	// `cues` is null while a track is disabled, so un-hide it before clearing.
+	track.mode = 'hidden'
+	Array.from( track.cues ?? [] ).forEach( ( cue ) => track.removeCue( cue ) )
+	return track
+}
+
 // `lock()` is not implemented everywhere (e.g. iOS Safari), so it is treated as optional.
 type LockableScreenOrientation = ScreenOrientation & {
 	lock?: ( orientation: 'landscape' ) => Promise<void>
@@ -482,16 +492,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				const currentDuration = videoDuration || duration || videoElement.duration
 
-				const existingTracks = Array.from( videoElement.textTracks )
-				existingTracks.forEach( track => {
-					if ( track.kind === 'chapters' && track.label === 'LoadedChapters' ) {
-						track.mode = 'disabled'
-					}
-				} )
-
-				const nativeTrack = videoElement.addTextTrack( 'chapters', 'LoadedChapters', 'en' )
-
-				nativeTrack.mode = 'hidden'
+				const nativeTrack = _resetLoaderTrack( videoElement, 'chapters', 'LoadedChapters' )
 
 				const formattedChapters: TimelineChapter[] = []
 
@@ -532,20 +533,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				// const currentDuration = videoDuration || duration || videoElement.duration
 
-				// 1. Disable and cleanup existing metadata tracks created by this loader
-				const existingTracks = Array.from( videoElement.textTracks )
-				existingTracks.forEach( ( track ) => {
-					if ( track.kind === 'metadata' && track.label === 'TimelineEventsTrack' ) {
-						track.mode = 'disabled'
-						if ( track.cues ) {
-							Array.from( track.cues ).forEach( ( cue ) => track.removeCue( cue ) )
-						}
-					}
-				} )
-
-				const nativeTrack = videoElement.addTextTrack( 'metadata', 'TimelineEventsTrack', 'en' )
-
-				nativeTrack.mode = 'hidden'
+				const nativeTrack = _resetLoaderTrack( videoElement, 'metadata', 'TimelineEventsTrack' )
 
 				const formattedEvents: TimelineEvent[] = []
 

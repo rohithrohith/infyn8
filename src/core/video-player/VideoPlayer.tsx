@@ -11,6 +11,8 @@ import { getPlayerConfig } from '../playerConfig'
 
 import Controls from '../../components/video-player/control-areas/Controls'
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../constants/defaults'
+import { isStructurallyEqual } from '../../shared/utils/equal'
+import { useStableValue } from './useStableValue'
 
 function VideoPlayerInner ( props: VideoPlayerProps ) {
 
@@ -21,8 +23,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         controls = true,
         children,
         panel,
-        tracks = EMPTY_ARRAY,
-        timelineData = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
+        tracks: tracksProp = EMPTY_ARRAY,
+        timelineData: timelineDataProp = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
         options,
         editOptions,
         defaults,
@@ -37,6 +39,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         ref,
         ...extraProps
     } = props
+
+    // Inline `timelineData={{ chapters }}` / `tracks={[...]}` are new objects every render; keep the last equal one.
+    const timelineData = useStableValue( timelineDataProp, isStructurallyEqual )
+    const tracks = useStableValue( tracksProp, isStructurallyEqual )
 
     const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
 

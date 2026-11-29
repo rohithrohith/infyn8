@@ -18,6 +18,26 @@ export default function App() {
 }
 ```
 
+## Chapters and timeline events
+
+Pass chapters and timeline events through `timelineData`:
+
+```tsx
+<VideoPlayer
+	src="/video.mp4"
+	timelineData={{
+		chapters: [
+			{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+			{ id: 'main', title: 'Main', startTime: 30, endTime: 120 },
+		],
+	}}
+/>
+```
+
+:::tip Inline objects are safe
+You don't need to memoize `timelineData` or `tracks`. The player compares them by content, so an inline object that is equal to the last one doesn't reload chapters or add text tracks. Changing a value, such as a chapter title, or changing `src` reloads them.
+:::
+
 ## Live example
 
 This player is rendered from the library's current source:
