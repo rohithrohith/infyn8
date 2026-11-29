@@ -4,13 +4,7 @@ title: Keyboard shortcuts
 
 # Keyboard shortcuts
 
-Click the player (or tab to it) and use these keys. Every binding can be changed, removed or added to; see [Configuration](#configuration).
-
-:::info In progress
-
-Keyboard shortcuts are being rebuilt. Every action below runs, but `scope` currently behaves as `'focus'` whatever you set.
-
-:::
+Click the player (or tab to it) and use these keys. Every binding can be changed, removed or added to; see [Configuration](#configuration). To handle keys while the pointer is over the player, or anywhere on the page, set its [scope](#scope).
 
 ## Default shortcuts
 
@@ -175,6 +169,28 @@ configurePlayer( { keyboard: false } )          // every player
 ```
 
 `true` or `enabled: true` in a later layer turns them back on, with the bindings from every layer still applied.
+
+### Scope
+
+`scope` sets where a player listens for keys:
+
+| Scope | Handles keys |
+| --- | --- |
+| `'focus'` (default) | While focus is inside the player: on the player itself, a control, the timeline or a `panel`. |
+| `'hover'` | As `'focus'`, and also while the pointer is over the player. |
+| `'global'` | Anywhere on the page. With several `'global'` players, only the one you last clicked or focused handles them. |
+
+Every player on the page shares one set of document listeners, and each key press goes to one player at most:
+
+1. The player focus is in, whatever its scope. Focus inside a player never passes its keys to another one, even when that player's shortcuts are disabled.
+2. Otherwise, a `'hover'` or `'global'` player under the pointer.
+3. Otherwise, the `'global'` player you last clicked or focused (before any interaction, the first one rendered).
+
+The [rules for ignored keys](#when-shortcuts-are-ignored) apply in every scope, so with `'global'`, typing in a text field elsewhere on the page doesn't run shortcuts.
+
+```tsx
+<VideoPlayer src="/lesson.mp4" keyboard={{ scope: 'global' }} />
+```
 
 ### Conflicts
 

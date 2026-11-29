@@ -6,6 +6,7 @@ import type { VideoPlayerProps } from "../../types/video-player/player.types"
 import { useVideoPlayerStore as useStore, useVideoPlayerStoreInstance, VideoPlayerProvider } from '../../contexts/VideoPlayerContext'
 import { bindMediaEvents } from '../../video-player/bindings/mediaEvents'
 import { bindEventHandlerProps, isEventHandlerProp } from '../../video-player/bindings/eventProps'
+import { bindKeyboardScope } from '../../video-player/keyboard/scope'
 import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
 import { getPlayerConfig } from '../playerConfig'
 
@@ -74,7 +75,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setCastEnabled,
         setPreviewConfig,
         setLayout,
-        handleKeyDown,
     } = useStore( ( state ) => state.actions )
 
     const store = useVideoPlayerStoreInstance()
@@ -127,6 +127,16 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             logger: store.logger,
         } )
     }, [videoElement, containerElement] )
+
+    useEffect( () => {
+        if ( !containerElement ) return
+
+        return bindKeyboardScope( {
+            container: containerElement,
+            getScope: () => store.getState().keyboard.scope,
+            handle: ( event ) => store.getState().actions.handleKeyDown( event ),
+        } )
+    }, [containerElement, store] )
 
     useEffect( () => {
         setClasses( classes )
@@ -218,7 +228,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [videoElement, src, tracks] )
 
     return (
-        <div className={classes?.root} ref={setContainerElement} tabIndex={0} onKeyDown={( event ) => handleKeyDown( event.nativeEvent )}>
+        <div className={classes?.root} ref={setContainerElement} tabIndex={0}>
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 

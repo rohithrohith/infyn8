@@ -6,7 +6,7 @@ import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } f
 import type { TimelineChapter } from '../../types/video-player/player.types'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
-import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
+import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
 
@@ -327,6 +327,69 @@ describe( '<VideoPlayer>', () => {
 
 			expect( videoA.currentTime ).toBe( 30 )
 			expect( videoB.currentTime ).toBe( 0 )
+		} )
+
+		describe( 'keyboard scope', () => {
+			const renderScoped = ( scopeA: KeyboardScope, scopeB: KeyboardScope ) => {
+				const refA: PlayerRef = createRef()
+				const refB: PlayerRef = createRef()
+				render(
+					<>
+						<button>Outside</button>
+						<VideoPlayer ref={refA} src="a.mp4" keyboard={{ scope: scopeA }} />
+						<VideoPlayer ref={refB} src="b.mp4" keyboard={{ scope: scopeB }} />
+					</>,
+				)
+				const videoA = videoOf( instanceOf( refA ) )
+				const videoB = videoOf( instanceOf( refB ) )
+				const rootOf = ( video: HTMLVideoElement ) => video.closest<HTMLElement>( '[tabindex="0"]' ) as HTMLElement
+				return { videoA, videoB, rootA: rootOf( videoA ), rootB: rootOf( videoB ), outside: screen.getByRole( 'button', { name: 'Outside' } ) }
+			}
+
+			it( "'focus': only the player focus is in handles keys", async () => {
+				const user = userEvent.setup()
+				const { videoA, videoB, rootA, outside } = renderScoped( 'focus', 'focus' )
+
+				act( () => rootA.focus() )
+				await user.keyboard( 'k' )
+				act( () => outside.focus() )
+				await user.keyboard( 'm' )
+
+				expect( videoA.paused ).toBe( false )
+				expect( videoB.paused ).toBe( true )
+				expect( videoA.muted || videoB.muted ).toBe( false )
+			} )
+
+			it( "'hover': the hovered player handles keys while focus is elsewhere", async () => {
+				const user = userEvent.setup()
+				const { videoA, videoB, rootB, outside } = renderScoped( 'hover', 'hover' )
+
+				act( () => outside.focus() )
+				await user.hover( rootB )
+				await user.keyboard( 'k' )
+
+				expect( videoB.paused ).toBe( false )
+				expect( videoA.paused ).toBe( true )
+			} )
+
+			it( "'global': only the most recently interacted player handles page-level keys", async () => {
+				const user = userEvent.setup()
+				const { videoA, videoB, rootA, rootB, outside } = renderScoped( 'global', 'global' )
+
+				await user.pointer( { keys: '[MouseLeft]', target: rootB } )
+				await user.unhover( rootB )
+				act( () => outside.focus() )
+				await user.keyboard( 'k' )
+				expect( videoB.paused ).toBe( false )
+				expect( videoA.paused ).toBe( true )
+
+				await user.pointer( { keys: '[MouseLeft]', target: rootA } )
+				await user.unhover( rootA )
+				act( () => outside.focus() )
+				await user.keyboard( 'k' )
+				expect( videoA.paused ).toBe( false )
+				expect( videoB.paused ).toBe( false )
+			} )
 		} )
 	} )
 
