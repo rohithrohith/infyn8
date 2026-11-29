@@ -1,0 +1,382 @@
+import { createRef, type ReactNode, type RefObject } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } from '../../test/media'
+import type { TimelineChapter } from '../../types/video-player/player.types'
+import { useVideoPlayerEvent, VideoPlayer, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
+
+type PlayerRef = RefObject<VideoPlayerInstance | null>
+
+const instanceOf = ( ref: PlayerRef ): VideoPlayerInstance => {
+	if ( !ref.current ) throw new Error( 'VideoPlayer ref is not attached' )
+	return ref.current
+}
+
+// The player's own element; the controls can render other <video>s (e.g. timeline previews).
+const videoOf = ( player: VideoPlayerInstance ): HTMLVideoElement => {
+	if ( !player.video ) throw new Error( 'VideoPlayer has no <video> yet' )
+	return player.video
+}
+
+const renderPlayer = ( props: Partial<VideoPlayerProps> = {} ) => {
+	const ref: PlayerRef = createRef()
+	const element = ( next: Partial<VideoPlayerProps> ) => <VideoPlayer ref={ref} src="video.mp4" {...next} />
+	const utils = render( element( props ) )
+	const video = videoOf( instanceOf( ref ) )
+
+	return {
+		...utils,
+		ref,
+		video,
+		player: () => instanceOf( ref ),
+		rerenderWith: ( next: Partial<VideoPlayerProps> ) => utils.rerender( element( next ) ),
+	}
+}
+
+const fire = ( video: HTMLVideoElement, type: string ) => act( () => dispatchMediaEvent( video, type ) )
+
+// What the browser does once the source's metadata is in.
+const loadMedia = ( video: HTMLVideoElement, duration = 100 ) => {
+	setMediaState( video, { duration, readyState: 1 } )
+	fire( video, 'loadedmetadata' )
+}
+
+const timeUpdate = ( video: HTMLVideoElement, time: number ) => {
+	setMediaState( video, { currentTime: time } )
+	fire( video, 'timeupdate' )
+}
+
+// Renders nothing; subscribes with the public hook from inside the player tree.
+function EventListener ( { type, onEvent }: { type: 'timeupdate' | 'play', onEvent: ( e: VideoPlayerEvent<'timeupdate' | 'play'> ) => void } ): ReactNode {
+	useVideoPlayerEvent( type, onEvent )
+	return null
+}
+
+const chaptersTrack = ( video: HTMLVideoElement ): TextTrack => {
+	const track = Array.from( video.textTracks ).find( ( t ) => t.kind === 'chapters' )
+	if ( !track ) throw new Error( 'No chapters track was added' )
+	return track
+}
+
+describe( '<VideoPlayer>', () => {
+	let restoreMedia: () => void
+
+	beforeEach( () => {
+		restoreMedia = installMediaStubs()
+		// The player's provider renders the Cast SDK <script>, which React warns about in a client-only render.
+		vi.spyOn( console, 'error' ).mockImplementation( () => {} )
+	} )
+
+	afterEach( () => {
+		// Unmount while the stubs are still installed: the player's cleanup reads `textTracks`.
+		cleanup()
+		restoreMedia()
+		vi.restoreAllMocks()
+	} )
+
+	describe( 'event handler props', () => {
+		it( 'onPlay receives a play event from this player', async () => {
+			const onPlay = vi.fn()
+			const { player } = renderPlayer( { onPlay } )
+
+			await act( () => player().play() )
+
+			expect( onPlay ).toHaveBeenCalledTimes( 1 )
+			const event: VideoPlayerEvent<'play'> = onPlay.mock.calls[0][0]
+			// `player` by identity: a deep comparison would walk the whole store, DOM nodes included.
+			expect( event.player ).toBe( player() )
+			expect( event ).toMatchObject( { type: 'play', detail: undefined, defaultPrevented: false } )
+			expect( event.nativeEvent ).toBeInstanceOf( Event )
+			expect( event.nativeEvent?.type ).toBe( 'play' )
+		} )
+
+		it( 'onTimeUpdate receives the current time and duration', () => {
+			const onTimeUpdate = vi.fn()
+			const { video } = renderPlayer( { onTimeUpdate } )
+			loadMedia( video, 120 )
+
+			timeUpdate( video, 12.5 )
+
+			expect( onTimeUpdate ).toHaveBeenCalledTimes( 1 )
+			expect( onTimeUpdate.mock.calls[0][0] ).toMatchObject( { type: 'timeupdate', detail: { time: 12.5, duration: 120 } } )
+		} )
+
+		it( 'onChapterChange receives the chapter playback entered', () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const onChapterChange = vi.fn()
+			const { video } = renderPlayer( { onChapterChange, timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			act( () => setActiveCues( track, ['2'] ) )
+
+			expect( onChapterChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [
+				{ index: 0, previousIndex: -1, chapter: expect.objectContaining( { title: 'Intro', startTime: 0, endTime: 30 } ) },
+				{ index: 1, previousIndex: 0, chapter: expect.objectContaining( { title: 'Main', startTime: 30, endTime: 100 } ) },
+			] )
+		} )
+
+		it( 'calls only the latest inline handler after a re-render', async () => {
+			const first = vi.fn()
+			const second = vi.fn()
+			const { player, rerenderWith } = renderPlayer( { onPlay: first } )
+
+			rerenderWith( { onPlay: second } )
+			rerenderWith( { onPlay: second } )
+			await act( () => player().play() )
+
+			expect( first ).not.toHaveBeenCalled()
+			expect( second ).toHaveBeenCalledTimes( 1 )
+		} )
+
+		it( 'starts calling a handler added after mount and stops when it is removed', async () => {
+			const onPlay = vi.fn()
+			const { player, rerenderWith } = renderPlayer()
+
+			rerenderWith( { onPlay } )
+			await act( () => player().play() )
+			rerenderWith( {} )
+			await act( () => player().pause() )
+			await act( () => player().play() )
+
+			expect( onPlay ).toHaveBeenCalledTimes( 1 )
+		} )
+
+		it( 'does not pass event handler props to the <video> element', async () => {
+			const onTimeUpdate = vi.fn()
+			const { video } = renderPlayer( { onTimeUpdate } )
+			loadMedia( video )
+
+			timeUpdate( video, 1 )
+
+			// A copy attached to <video> by React would make this 2.
+			expect( onTimeUpdate ).toHaveBeenCalledTimes( 1 )
+		} )
+	} )
+
+	describe( 'subscribing from code', () => {
+		it( 'useVideoPlayerEvent in a child component receives events', () => {
+			const onEvent = vi.fn()
+			const { video } = renderPlayer( { panel: <EventListener type="timeupdate" onEvent={onEvent} /> } )
+			loadMedia( video )
+
+			timeUpdate( video, 5 )
+
+			expect( onEvent ).toHaveBeenCalledTimes( 1 )
+			expect( onEvent.mock.calls[0][0].detail ).toEqual( { time: 5, duration: 100 } )
+		} )
+
+		it( 'useVideoPlayerEvent calls only the latest handler and stops on unmount', () => {
+			const first = vi.fn()
+			const second = vi.fn()
+			const { video, rerenderWith } = renderPlayer( { panel: <EventListener type="timeupdate" onEvent={first} /> } )
+			loadMedia( video )
+
+			rerenderWith( { panel: <EventListener type="timeupdate" onEvent={second} /> } )
+			timeUpdate( video, 1 )
+			rerenderWith( { panel: null } )
+			timeUpdate( video, 2 )
+
+			expect( first ).not.toHaveBeenCalled()
+			expect( second ).toHaveBeenCalledTimes( 1 )
+		} )
+
+		it( "ref.current.on('seeked') added before the media loads still fires", () => {
+			const onSeeked = vi.fn()
+			const { video, player } = renderPlayer()
+
+			player().on( 'seeked', onSeeked )
+			loadMedia( video )
+			act( () => player().seekTo( 40 ) )
+			fire( video, 'seeking' )
+			fire( video, 'seeked' )
+
+			expect( onSeeked ).toHaveBeenCalledTimes( 1 )
+			expect( onSeeked.mock.calls[0][0] ).toMatchObject( { type: 'seeked', detail: { time: 40 } } )
+			expect( onSeeked.mock.calls[0][0].player ).toBe( player() )
+		} )
+
+		it( 'a listener removed with its dispose function stops firing', () => {
+			const onTimeUpdate = vi.fn()
+			const { video, player } = renderPlayer()
+			loadMedia( video )
+
+			const dispose = player().on( 'timeupdate', onTimeUpdate )
+			timeUpdate( video, 1 )
+			dispose()
+			timeUpdate( video, 2 )
+
+			expect( onTimeUpdate ).toHaveBeenCalledTimes( 1 )
+		} )
+	} )
+
+	describe( 'onBeforeSeek', () => {
+		it( 'receives where the seek was requested and where it will land', () => {
+			const onBeforeSeek = vi.fn()
+			const { video, player } = renderPlayer( { onBeforeSeek } )
+			loadMedia( video )
+
+			act( () => player().seekTo( 150 ) )
+
+			expect( onBeforeSeek.mock.calls[0][0].detail ).toEqual( { from: 0, to: 100, requestedTo: 100, source: 'api' } )
+			expect( video.currentTime ).toBe( 100 )
+		} )
+
+		it( 'stops the seek by calling preventDefault', () => {
+			const { video, player } = renderPlayer( { onBeforeSeek: ( e ) => e.preventDefault() } )
+			loadMedia( video )
+			timeUpdate( video, 10 )
+
+			act( () => player().seekTo( 40 ) )
+
+			expect( video.currentTime ).toBe( 10 )
+			expect( player().state.currentTime ).toBe( 10 )
+		} )
+	} )
+
+	describe( 'two players on one page', () => {
+		const renderTwo = ( a: Partial<VideoPlayerProps> = {}, b: Partial<VideoPlayerProps> = {} ) => {
+			const refA: PlayerRef = createRef()
+			const refB: PlayerRef = createRef()
+			render(
+				<>
+					<VideoPlayer ref={refA} src="a.mp4" {...a} />
+					<VideoPlayer ref={refB} src="b.mp4" {...b} />
+				</>,
+			)
+			const videoA = videoOf( instanceOf( refA ) )
+			const videoB = videoOf( instanceOf( refB ) )
+			loadMedia( videoA, 100 )
+			loadMedia( videoB, 200 )
+			return { a: () => instanceOf( refA ), b: () => instanceOf( refB ), videoA, videoB }
+		}
+
+		it( 'call only their own handler props', async () => {
+			const onPlayA = vi.fn()
+			const onPlayB = vi.fn()
+			const { a, b } = renderTwo( { onPlay: onPlayA }, { onPlay: onPlayB } )
+
+			await act( () => a().play() )
+
+			expect( onPlayA ).toHaveBeenCalledTimes( 1 )
+			expect( onPlayA.mock.calls[0][0].player ).toBe( a() )
+			expect( onPlayB ).not.toHaveBeenCalled()
+			expect( a() ).not.toBe( b() )
+		} )
+
+		it( 'keep separate state', async () => {
+			const { a, b, videoA, videoB } = renderTwo()
+
+			await act( () => a().play() )
+			timeUpdate( videoB, 50 )
+
+			expect( a().state ).toMatchObject( { isPlaying: true, currentTime: 0, duration: 100 } )
+			expect( b().state ).toMatchObject( { isPlaying: false, currentTime: 50, duration: 200 } )
+			expect( a().video ).toBe( videoA )
+			expect( b().video ).toBe( videoB )
+		} )
+
+		it( 'keep separate listeners', () => {
+			const onTimeUpdateA = vi.fn()
+			const onHookB = vi.fn()
+			const { a, videoA, videoB } = renderTwo( {}, { panel: <EventListener type="timeupdate" onEvent={onHookB} /> } )
+			a().on( 'timeupdate', onTimeUpdateA )
+
+			timeUpdate( videoB, 5 )
+			timeUpdate( videoA, 6 )
+
+			expect( onTimeUpdateA.mock.calls.map( ( [e] ) => e.detail.time ) ).toEqual( [6] )
+			expect( onHookB.mock.calls.map( ( [e] ) => e.detail.time ) ).toEqual( [5] )
+		} )
+
+		it( 'seek and cancel independently', () => {
+			const { a, b, videoA, videoB } = renderTwo( {}, { onBeforeSeek: ( e ) => e.preventDefault() } )
+
+			act( () => a().seekTo( 30 ) )
+			act( () => b().seekTo( 30 ) )
+
+			expect( videoA.currentTime ).toBe( 30 )
+			expect( videoB.currentTime ).toBe( 0 )
+		} )
+	} )
+
+	describe( 'fullscreen', () => {
+		let fullscreenElement: Element | null
+
+		const changeFullscreen = ( element: Element | null, type = 'fullscreenchange' ) => {
+			fullscreenElement = element
+			act( () => {
+				document.dispatchEvent( new Event( type ) )
+			} )
+		}
+
+		beforeEach( () => {
+			fullscreenElement = null
+			Object.defineProperty( document, 'fullscreenElement', { configurable: true, get: () => fullscreenElement } )
+		} )
+
+		afterEach( () => {
+			Reflect.deleteProperty( document, 'fullscreenElement' )
+		} )
+
+		it( "updates state and fires 'fullscreen:change' when the player enters and leaves fullscreen", () => {
+			const onFullscreenChange = vi.fn()
+			const { player } = renderPlayer( { onFullscreenChange } )
+
+			changeFullscreen( player().container )
+			expect( player().state.isInFullscreenMode ).toBe( true )
+
+			changeFullscreen( null )
+			expect( player().state.isInFullscreenMode ).toBe( false )
+
+			expect( onFullscreenChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ active: true }, { active: false }] )
+			expect( onFullscreenChange.mock.calls[0][0].nativeEvent?.type ).toBe( 'fullscreenchange' )
+		} )
+
+		it( 'ignores another element going fullscreen', () => {
+			const onFullscreenChange = vi.fn()
+			const { player } = renderPlayer( { onFullscreenChange } )
+			const other = document.body.appendChild( document.createElement( 'div' ) )
+
+			changeFullscreen( other )
+
+			expect( onFullscreenChange ).not.toHaveBeenCalled()
+			expect( player().state.isInFullscreenMode ).toBe( false )
+			other.remove()
+		} )
+
+		it( 'fires once when the browser sends both the prefixed and unprefixed event', () => {
+			const onFullscreenChange = vi.fn()
+			const { player } = renderPlayer( { onFullscreenChange } )
+
+			changeFullscreen( player().container )
+			changeFullscreen( player().container, 'webkitfullscreenchange' )
+
+			expect( onFullscreenChange ).toHaveBeenCalledTimes( 1 )
+		} )
+
+		it( 'only affects the player that went fullscreen', () => {
+			const onChangeA = vi.fn()
+			const onChangeB = vi.fn()
+			const refA: PlayerRef = createRef()
+			const refB: PlayerRef = createRef()
+			render(
+				<>
+					<VideoPlayer ref={refA} src="a.mp4" onFullscreenChange={onChangeA} />
+					<VideoPlayer ref={refB} src="b.mp4" onFullscreenChange={onChangeB} />
+				</>,
+			)
+
+			changeFullscreen( instanceOf( refB ).container )
+
+			expect( onChangeA ).not.toHaveBeenCalled()
+			expect( onChangeB ).toHaveBeenCalledExactlyOnceWith( expect.objectContaining( { detail: { active: true } } ) )
+			expect( instanceOf( refA ).state.isInFullscreenMode ).toBe( false )
+			expect( instanceOf( refB ).state.isInFullscreenMode ).toBe( true )
+		} )
+	} )
+} )

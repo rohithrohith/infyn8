@@ -7,6 +7,10 @@
  * Call `installMediaStubs()` in `beforeEach` and the returned restore function
  * in `afterEach`. State changes made with `setMediaState` do not fire events;
  * use `dispatchMediaEvent` to emit the matching event when a test needs it.
+ *
+ * jsdom has no text track support either, so `textTracks`, `addTextTrack()` and
+ * a global `VTTCue` are stubbed too. Cues never become active on their own;
+ * use `setActiveCues` to activate some and fire `cuechange`.
  */
 
 export type MediaState = {
@@ -29,7 +33,113 @@ const stateOf = ( media: HTMLMediaElement ): MediaState => {
 	return state
 }
 
-const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState'] as const
+class StubCue extends EventTarget {
+	id = ''
+	pauseOnExit = false
+	track: TextTrack | null = null
+	startTime: number
+	endTime: number
+	text: string
+
+	constructor ( startTime: number, endTime: number, text: string ) {
+		super()
+		this.startTime = startTime
+		this.endTime = endTime
+		this.text = text
+	}
+}
+
+class StubCueList {
+	#cues: TextTrackCue[] = []
+
+	constructor ( cues: TextTrackCue[] = [] ) {
+		this.#cues = cues
+	}
+
+	get length (): number {
+		return this.#cues.length
+	}
+
+	getCueById ( id: string ): TextTrackCue | null {
+		return this.#cues.find( ( cue ) => cue.id === id ) ?? null
+	}
+
+	add ( cue: TextTrackCue ): void {
+		this.#cues.push( cue )
+	}
+
+	remove ( cue: TextTrackCue ): void {
+		this.#cues = this.#cues.filter( ( entry ) => entry !== cue )
+	}
+
+	[Symbol.iterator] (): Iterator<TextTrackCue> {
+		return this.#cues[Symbol.iterator]()
+	}
+}
+
+class StubTextTrack extends EventTarget {
+	id = ''
+	mode: TextTrackMode = 'disabled'
+	inBandMetadataTrackDispatchType = ''
+	oncuechange = null
+	cues = new StubCueList()
+	activeCues = new StubCueList()
+	kind: TextTrackKind
+	label: string
+	language: string
+
+	constructor ( kind: TextTrackKind, label = '', language = '' ) {
+		super()
+		this.kind = kind
+		this.label = label
+		this.language = language
+	}
+
+	addCue ( cue: TextTrackCue ): void {
+		this.cues.add( cue )
+	}
+
+	removeCue ( cue: TextTrackCue ): void {
+		this.cues.remove( cue )
+	}
+}
+
+class StubTextTrackList extends EventTarget {
+	#tracks: TextTrack[] = []
+	onaddtrack = null
+	onchange = null
+	onremovetrack = null
+
+	get length (): number {
+		return this.#tracks.length
+	}
+
+	getTrackById ( id: string ): TextTrack | null {
+		return this.#tracks.find( ( track ) => track.id === id ) ?? null
+	}
+
+	add ( track: TextTrack ): void {
+		this.#tracks.push( track )
+		this.dispatchEvent( new Event( 'addtrack' ) )
+	}
+
+	[Symbol.iterator] (): Iterator<TextTrack> {
+		return this.#tracks[Symbol.iterator]()
+	}
+}
+
+const textTrackLists = new WeakMap<HTMLMediaElement, StubTextTrackList>()
+
+const textTracksOf = ( media: HTMLMediaElement ): StubTextTrackList => {
+	let list = textTrackLists.get( media )
+	if ( !list ) {
+		list = new StubTextTrackList()
+		textTrackLists.set( media, list )
+	}
+	return list
+}
+
+const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'textTracks', 'addTextTrack'] as const
 
 const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 	configurable: true,
@@ -46,6 +156,7 @@ export const installMediaStubs = (): ( () => void ) => {
 	const originals = new Map<string, PropertyDescriptor | undefined>(
 		STUBBED_PROPERTIES.map( ( name ) => [name, Object.getOwnPropertyDescriptor( proto, name )] ),
 	)
+	const originalVTTCue = Object.getOwnPropertyDescriptor( globalThis, 'VTTCue' )
 
 	Object.defineProperties( proto, {
 		play: {
@@ -82,7 +193,23 @@ export const installMediaStubs = (): ( () => void ) => {
 		duration: stateAccessor( 'duration' ),
 		paused: stateAccessor( 'paused' ),
 		readyState: stateAccessor( 'readyState' ),
+		textTracks: {
+			configurable: true,
+			get( this: HTMLMediaElement ) {
+				return textTracksOf( this )
+			},
+		},
+		addTextTrack: {
+			configurable: true,
+			writable: true,
+			value( this: HTMLMediaElement, kind: TextTrackKind, label?: string, language?: string ): TextTrack {
+				const track = new StubTextTrack( kind, label, language ) as unknown as TextTrack
+				textTracksOf( this ).add( track )
+				return track
+			},
+		},
 	} )
+	Object.defineProperty( globalThis, 'VTTCue', { configurable: true, writable: true, value: StubCue } )
 
 	return () => {
 		for ( const [name, descriptor] of originals ) {
@@ -91,6 +218,11 @@ export const installMediaStubs = (): ( () => void ) => {
 			} else {
 				Reflect.deleteProperty( proto, name )
 			}
+		}
+		if ( originalVTTCue ) {
+			Object.defineProperty( globalThis, 'VTTCue', originalVTTCue )
+		} else {
+			Reflect.deleteProperty( globalThis, 'VTTCue' )
 		}
 	}
 }
@@ -101,4 +233,11 @@ export const setMediaState = ( media: HTMLMediaElement, patch: Partial<MediaStat
 
 export const dispatchMediaEvent = ( media: HTMLMediaElement, type: string ): void => {
 	media.dispatchEvent( new Event( type ) )
+}
+
+/** Makes the cues with `cueIds` the track's active cues and fires `cuechange`, as playback reaching them would. */
+export const setActiveCues = ( track: TextTrack, cueIds: string[] ): void => {
+	const active = Array.from( track.cues ?? [] ).filter( ( cue ) => cueIds.includes( cue.id ) )
+	Object.assign( track, { activeCues: new StubCueList( active ) } )
+	track.dispatchEvent( new Event( 'cuechange' ) )
 }

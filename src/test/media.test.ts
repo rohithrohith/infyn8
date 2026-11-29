@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { dispatchMediaEvent, installMediaStubs, setMediaState } from './media'
+import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } from './media'
 
 const jsdomPlay = Object.getOwnPropertyDescriptor( HTMLMediaElement.prototype, 'play' )
 
@@ -66,5 +66,62 @@ describe( 'media stubs', () => {
 		restore = () => {}
 
 		expect( Object.getOwnPropertyDescriptor( HTMLMediaElement.prototype, 'play' ) ).toEqual( jsdomPlay )
+	} )
+
+	describe( 'text tracks', () => {
+		const addCue = ( track: TextTrack, id: string, startTime: number, endTime: number ) => {
+			const cue = new VTTCue( startTime, endTime, id )
+			cue.id = id
+			track.addCue( cue )
+			return cue
+		}
+
+		it( 'addTextTrack adds a track to textTracks and fires addtrack', () => {
+			const onAddTrack = vi.fn()
+			video.textTracks.addEventListener( 'addtrack', onAddTrack )
+
+			const track = video.addTextTrack( 'chapters', 'Chapters', 'en' )
+
+			expect( Array.from( video.textTracks ) ).toEqual( [track] )
+			expect( track ).toMatchObject( { kind: 'chapters', label: 'Chapters', language: 'en', mode: 'disabled' } )
+			expect( onAddTrack ).toHaveBeenCalledTimes( 1 )
+		} )
+
+		it( 'keeps text tracks per element', () => {
+			video.addTextTrack( 'subtitles' )
+
+			expect( document.createElement( 'video' ).textTracks ).toHaveLength( 0 )
+		} )
+
+		it( 'stores cues created with VTTCue', () => {
+			const track = video.addTextTrack( 'chapters' )
+
+			const cue = addCue( track, 'intro', 0, 10 )
+
+			expect( track.cues ).toHaveLength( 1 )
+			expect( track.cues?.getCueById( 'intro' ) ).toBe( cue )
+			expect( cue ).toMatchObject( { startTime: 0, endTime: 10, text: 'intro' } )
+		} )
+
+		it( 'setActiveCues activates cues and fires cuechange', () => {
+			const track = video.addTextTrack( 'chapters' )
+			const cue = addCue( track, 'intro', 0, 10 )
+			addCue( track, 'main', 10, 20 )
+			const onCueChange = vi.fn( () => Array.from( track.activeCues ?? [] ) )
+			track.addEventListener( 'cuechange', onCueChange )
+
+			setActiveCues( track, ['intro'] )
+			setActiveCues( track, [] )
+
+			expect( onCueChange ).toHaveNthReturnedWith( 1, [cue] )
+			expect( onCueChange ).toHaveNthReturnedWith( 2, [] )
+		} )
+
+		it( 'restore removes the VTTCue stub', () => {
+			restore()
+			restore = () => {}
+
+			expect( 'VTTCue' in globalThis ).toBe( false )
+		} )
 	} )
 } )
