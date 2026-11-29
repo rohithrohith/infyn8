@@ -2,6 +2,8 @@
 title: Keyboard shortcuts
 ---
 
+import KeyboardShortcutsExample from '@site/src/components/KeyboardShortcutsExample'
+
 # Keyboard shortcuts
 
 Click the player (or tab to it) and use these keys. Every binding can be changed, removed or added to; see [Configuration](#configuration). To handle keys while the pointer is over the player, or anywhere on the page, set its [scope](#scope).
@@ -310,14 +312,47 @@ Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<Vid
 - Actions merge by name across layers; the later layer replaces the whole action. Set a name to `null` to remove an action from an earlier layer.
 - A name must not be a built-in action name such as `togglePlay`. Such an action is ignored and logged as an error; rebind built-ins with `bindings`.
 - A custom action keeps its key over a built-in one (see [Conflicts](#conflicts)).
-
 - Custom actions follow the same [rules for ignored keys](#when-shortcuts-are-ignored) and fire the same [`before:shortcut`](#cancel-or-intercept-a-shortcut), with `detail.action` set to the action name. Without `repeat: true` they run once per press, like toggles.
 - A handler that throws is caught and logged as an error under `video-player:keyboard`; it never breaks the player.
 - The [shortcuts overlay](#shortcuts-overlay) lists a custom action under its `group` with its `label`.
 - Get a custom action's key label and `aria-keyshortcuts` value for your own buttons with `useShortcutLabel` and `useAriaKeyShortcuts`, see [In your own controls](#in-your-own-controls).
 
-:::info In progress
+## Live example
 
-Custom actions run on key presses, have labels and are listed in the [shortcuts overlay](#shortcuts-overlay). A live example is coming in this release.
+This player adds <kbd>D</kbd> and <kbd>A</kbd> to the seek shortcuts, has a custom `bookmark` action on <kbd>B</kbd>, and logs every `before:shortcut`. Click it, then try <kbd>D</kbd>, <kbd>B</kbd> and <kbd>?</kbd>; the overlay lists the bookmark under **Notes**.
 
-:::
+```tsx
+import { useState } from 'react'
+import { VideoPlayer, type KeyboardOptions } from '@infyn8/react/video-player'
+
+const makeKeyboard = ( addBookmark: ( time: number ) => void ): KeyboardOptions => ( {
+  bindings: {
+    seekForward: ['ArrowRight', 'd'],
+    seekBackward: ['ArrowLeft', 'a'],
+  },
+  actions: {
+    bookmark: {
+      keys: 'b',
+      label: 'Add bookmark',
+      group: 'Notes',
+      handler: ( { player } ) => addBookmark( player.state.currentTime ),
+    },
+  },
+} )
+
+export default function Example () {
+  const [bookmarks, setBookmarks] = useState<number[]>( [] )
+  // Created once, so the options and their handler stay the same across renders.
+  const [keyboard] = useState( () => makeKeyboard( ( time ) => setBookmarks( ( list ) => [...list, time] ) ) )
+
+  return (
+    <VideoPlayer
+      src="/video.mp4"
+      keyboard={keyboard}
+      onBeforeShortcut={( e ) => console.log( `${e.detail.binding} → ${e.detail.action}` )}
+    />
+  )
+}
+```
+
+<KeyboardShortcutsExample />

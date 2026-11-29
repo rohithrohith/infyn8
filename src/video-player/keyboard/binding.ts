@@ -7,15 +7,18 @@ export type KeyboardPlatform = 'mac' | 'other'
  */
 export type KeyBinding = string
 
+/** A {@link KeyBinding} split into its key and modifiers. */
 export interface ParsedBinding {
 	/** Lowercased for letters; `' '` for Space; the `event.code` value when `matchBy` is `'code'`. */
 	key: string
 	/** `'code'` for `KeyX` / `DigitN` bindings (physical key, layout-independent), `'key'` otherwise. */
 	matchBy: 'key' | 'code'
+	/** Shift must be held. Ignored for single non-letter keys such as `'?'`, where Shift is part of typing them. */
 	shift: boolean
 	alt: boolean
 	ctrl: boolean
 	meta: boolean
+	/** `Mod`: Meta on macOS, Ctrl elsewhere. */
 	mod: boolean
 }
 

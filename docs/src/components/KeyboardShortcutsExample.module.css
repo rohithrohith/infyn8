@@ -1,0 +1,26 @@
+.panels {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.panel {
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--ifm-color-emphasis-300);
+	border-radius: var(--ifm-global-radius);
+}
+
+.title {
+	margin: 0 0 0.5rem;
+}
+
+.list {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+.empty {
+	margin: 0;
+	color: var(--ifm-color-emphasis-600);
+}

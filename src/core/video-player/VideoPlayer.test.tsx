@@ -685,6 +685,120 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'keyboard shortcuts', () => {
+		const renderFocused = ( props: Partial<VideoPlayerProps> = {} ) => {
+			const utils = renderPlayer( props )
+			loadMedia( utils.video )
+			const root = utils.container.firstElementChild as HTMLElement
+			act( () => root.focus() )
+			return { ...utils, root }
+		}
+
+		it( 'Space on the focused play button presses it once', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'button', { name: 'Play' } ).focus() )
+
+			await user.keyboard( ' ' )
+
+			expect( video.paused ).toBe( false )
+		} )
+
+		it( 'arrows on the volume slider change the volume, not the time', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'slider', { name: 'Volume' } ).focus() )
+
+			await user.keyboard( '{ArrowRight}{ArrowLeft}' )
+
+			expect( video.currentTime ).toBe( 0 )
+		} )
+
+		it( 'typing in an input inside the panel runs no shortcut', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused( { panel: <input aria-label="Note" /> } )
+
+			await user.type( screen.getByRole( 'textbox', { name: 'Note' } ), 'km5 ' )
+
+			expect( video ).toMatchObject( { paused: true, muted: false, currentTime: 0 } )
+		} )
+
+		it( 'leaves browser shortcuts such as Ctrl+F alone', () => {
+			const { root } = renderFocused()
+
+			const notPrevented = fireEvent.keyDown( root, { key: 'f', code: 'KeyF', ctrlKey: true } )
+
+			expect( notPrevented ).toBe( true )
+		} )
+
+		it( 'a held ArrowRight keeps seeking; a held M toggles mute once', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+
+			await user.keyboard( '{ArrowRight>3/}{m>3/}' )
+
+			expect( video.currentTime ).toBe( 30 )
+			expect( video.muted ).toBe( true )
+		} )
+
+		it( "a 'KeyM' binding follows the physical key on any layout", () => {
+			const { root, video } = renderFocused( { keyboard: { bindings: { toggleMute: 'KeyM' } } } )
+
+			// AZERTY: the physical M key types ','.
+			fireEvent.keyDown( root, { key: ',', code: 'KeyM' } )
+
+			expect( video.muted ).toBe( true )
+		} )
+
+		it( '0–9 seek to that tenth of the video', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+
+			await user.keyboard( '7' )
+			expect( video.currentTime ).toBe( 70 )
+			await user.keyboard( '0' )
+			expect( video.currentTime ).toBe( 0 )
+		} )
+
+		it( "'>' and '<' step through playbackRateOptions", async () => {
+			const user = userEvent.setup()
+			// Built-in options: 0.5, 0.75, 1, 1.5, 2.
+			const { video } = renderFocused()
+
+			await user.keyboard( '>' )
+			expect( video.playbackRate ).toBe( 1.5 )
+			await user.keyboard( '<<' )
+			expect( video.playbackRate ).toBe( 0.75 )
+		} )
+
+		it( "'.' and ',' step a frame only while paused", async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+
+			await user.keyboard( '..,' )
+			expect( video.currentTime ).toBeCloseTo( 1 / 30 )
+
+			await act( () => video.play() )
+			await user.keyboard( '.' )
+			expect( video.currentTime ).toBeCloseTo( 1 / 30 )
+		} )
+
+		it( 'Shift+arrows move between chapters, skipping locked ones', async () => {
+			const user = userEvent.setup()
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+				{ id: 'locked', title: 'Locked', startTime: 30, endTime: 60, playable: false },
+				{ id: 'outro', title: 'Outro', startTime: 60, endTime: 100 },
+			]
+			const { video } = renderFocused( { timelineData: { chapters } } )
+
+			await user.keyboard( '{Shift>}{ArrowRight}{/Shift}' )
+			expect( video.currentTime ).toBe( 60 )
+			await user.keyboard( '{Shift>}{ArrowLeft}{/Shift}' )
+			expect( video.currentTime ).toBe( 0 )
+		} )
+	} )
+
 	describe( 'shortcuts overlay', () => {
 		// Focuses the player root, where the keyboard listener is, as a user tabbing to it would.
 		const focusPlayer = ( container: HTMLElement ): HTMLElement => {

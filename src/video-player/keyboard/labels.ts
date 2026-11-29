@@ -46,7 +46,7 @@ const toParsed = ( binding: KeyBinding | ParsedBinding ): ParsedBinding => typeo
 
 /**
  * The text to show for `binding`: `'⇧→'` / `'⌘K'` on macOS, `'Shift+→'` / `'Ctrl+K'` elsewhere.
- * Throws like {@link parseBinding} for an invalid binding string.
+ * Throws for an invalid binding string, such as `'Ctrl+'` or `'Foo+k'`.
  */
 export function formatBinding ( binding: KeyBinding | ParsedBinding, platform: KeyboardPlatform ): string {
 	const parsed = toParsed( binding )
