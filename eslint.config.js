@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
-import reactPlugin from 'eslint-plugin-react'
+import stylistic from '@stylistic/eslint-plugin'
 
 export default defineConfig( [
   globalIgnores( ['dist'] ),
@@ -20,17 +20,17 @@ export default defineConfig( [
       globals: globals.browser,
     },
     plugins: {
-      react: reactPlugin
+      '@stylistic': stylistic
     },
     rules: {
-      'react/jsx-max-props-per-line': [
+      '@stylistic/jsx-max-props-per-line': [
         'error',
         {
           maximum: { single: 4, multi: 1 }
         }
       ],
 
-      'react/jsx-first-prop-new-line': ['error', 'multiline-multiprop'],
+      '@stylistic/jsx-first-prop-new-line': ['error', 'multiline-multiprop'],
 
       'no-multiple-empty-lines': ['error', { max: 3, maxEOF: 1 }]
     },
