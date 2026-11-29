@@ -38,7 +38,7 @@ const NAMED_KEY = /^[A-Z][A-Za-z0-9]+$/
 const isLetter = ( char: string ): boolean => char.toLowerCase() !== char.toUpperCase()
 
 // Shift is part of producing '?', '>' or '<', so it is not required (or rejected) for those keys.
-const ignoresShift = ( { key, matchBy }: ParsedBinding ): boolean => matchBy === 'key' && key.length === 1 && key !== ' ' && !isLetter( key )
+export const ignoresShift = ( { key, matchBy }: ParsedBinding ): boolean => matchBy === 'key' && key.length === 1 && key !== ' ' && !isLetter( key )
 
 function splitBinding ( binding: string ): { modifiers: string[], key: string } {
 	// A trailing '+' after a separator (or on its own) is the '+' key itself: '+', 'Shift++'.

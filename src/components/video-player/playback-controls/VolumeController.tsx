@@ -1,6 +1,6 @@
 import React from 'react'
 import { ICONS } from '../../../constants/icons'
-import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useAriaKeyShortcuts, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import SliderInput from '../../common/SliderInput'
 import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
@@ -13,6 +13,8 @@ export default function VolumeController () {
         classes: state.classes,
         actions: state.actions,
     } ) ) )
+
+    const muteShortcuts = useAriaKeyShortcuts( 'toggleMute' )
 
     const isSilent = isMuted || volume === 0
     const volumePercent = Math.round( volume * 100 )
@@ -33,7 +35,7 @@ export default function VolumeController () {
     return (
         <div className={mergedContainerClassName}>
 
-            <button onClick={handleToggleMute} className={mergedButtonClassName} aria-label={isSilent ? strings.unmute : strings.mute}>
+            <button onClick={handleToggleMute} className={mergedButtonClassName} aria-label={isSilent ? strings.unmute : strings.mute} aria-keyshortcuts={muteShortcuts}>
                 {isSilent ? ICONS.muted : volume < 0.75 ? ICONS.mediumVolume : ICONS.highVolume}
             </button>
 

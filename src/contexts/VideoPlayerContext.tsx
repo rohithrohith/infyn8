@@ -3,12 +3,11 @@ import { useStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
 import { VideoPlayerStoreState } from '../types/video-player/player.types'
-import type { KeyboardAction } from '../video-player/keyboard/defaults'
+import { getAriaKeyShortcuts, getShortcutLabel, type ShortcutAction } from '../video-player/keyboard/labels'
 import type { Logger } from '../shared/logger'
 import type { Emitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
 import type { VideoPlayerInstance } from '../video-player/instance'
-import { getKeyBindingLabel } from '../utilities/keyBindings'
 
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
 const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>( null )
@@ -65,7 +64,14 @@ export function useVideoPlayerInstance (): VideoPlayerInstance {
     return store.instance
 }
 
-export function useKeyBindingLabel ( action: KeyboardAction ): string {
-    const binding = useVideoPlayerStore( state => state.keyboard.bindings[action][0]?.binding )
-    return binding ? getKeyBindingLabel( binding ) : ''
+/** The label of `action`'s first key binding, e.g. `'Space'` or `'⌘K'`, or `null` when it is unbound. Works for custom actions too. */
+export function useShortcutLabel ( action: ShortcutAction ): string | null {
+    const { platform } = useVideoPlayerStoreInstance()
+    return useVideoPlayerStore( state => getShortcutLabel( state.keyboard, action, platform ) )
+}
+
+/** Every key binding of `action` as an `aria-keyshortcuts` value, or `undefined` when it is unbound. Works for custom actions too. */
+export function useAriaKeyShortcuts ( action: ShortcutAction ): string | undefined {
+    const { platform } = useVideoPlayerStoreInstance()
+    return useVideoPlayerStore( state => getAriaKeyShortcuts( state.keyboard, action, platform ) )
 }

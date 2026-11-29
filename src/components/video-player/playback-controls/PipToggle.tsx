@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
-import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 interface PipToggleProps {
@@ -16,7 +16,6 @@ const PiPToggle = ( { variant = 'icon-button', onSelect }: PipToggleProps ) => {
 
     const isPiPActive = useVideoPlayerStore( state => state.isPiPActive )
     const icons = useVideoPlayerStore( state => state.icons )
-    const shortcut = useKeyBindingLabel( 'togglePiP' )
     const handlePiPToggle = useVideoPlayerStore( state => state.actions.handlePiPToggle )
 
     useEffect( () => {
@@ -44,7 +43,7 @@ const PiPToggle = ( { variant = 'icon-button', onSelect }: PipToggleProps ) => {
             aria-label={strings.pictureInPicture}
             aria-pressed={isPiPActive}
             tooltip={isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture}
-            shortcuts={[[shortcut]]}
+            shortcutAction="togglePiP"
         />
     )
 }

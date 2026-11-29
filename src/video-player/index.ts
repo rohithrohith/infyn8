@@ -4,7 +4,9 @@ export type { ControlPosition, RightControlId } from '../types/video-player/comp
 
 // Keyboard shortcuts
 export { DEFAULT_KEYBOARD_BINDINGS, type KeyboardAction } from './keyboard/defaults'
-export type { KeyBinding, ParsedBinding } from './keyboard/binding'
+export type { KeyBinding, KeyboardPlatform, ParsedBinding } from './keyboard/binding'
+export { formatBinding, toAriaKeyShortcuts, type ShortcutAction } from './keyboard/labels'
+export { useShortcutLabel, useAriaKeyShortcuts } from '../contexts/VideoPlayerContext'
 export type {
 	KeyboardBindings,
 	KeyboardOptions,

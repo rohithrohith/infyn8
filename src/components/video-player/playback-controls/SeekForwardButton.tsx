@@ -1,7 +1,7 @@
 import React from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
-import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
@@ -20,7 +20,6 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
         actions: state.actions,
     } ) ) )
 
-    const shortcut = useKeyBindingLabel( 'seekForward' )
 
     if ( options?.seekPlus10 === false ) return null
 
@@ -40,7 +39,7 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
             onClick={() => actions.seekPlusTen( 1, 'button' )}
             aria-label={formatString( strings.seekForward, { seconds: seekStep } )}
             tooltip={formatString( strings.seekForwardShort, { seconds: seekStep } )}
-            shortcuts={[[shortcut]]}
+            shortcutAction="seekForward"
         />
     )
 }

@@ -6,7 +6,7 @@ import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } f
 import type { TimelineChapter } from '../../types/video-player/player.types'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
-import { useVideoPlayerEvent, VideoPlayer, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
+import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
 
@@ -572,6 +572,53 @@ describe( '<VideoPlayer>', () => {
 			const dialog = screen.getByRole( 'dialog', { name: 'Chapters' } )
 			await user.click( within( dialog ).getByRole( 'button', { name: 'Close chapters' } ) )
 			expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' )
+		} )
+	} )
+
+	describe( 'shortcut labels', () => {
+		it( 'lists every key of a control\'s action in aria-keyshortcuts', () => {
+			renderPlayer()
+
+			expect( screen.getByRole( 'button', { name: 'Play' } ) ).toHaveAttribute( 'aria-keyshortcuts', 'Space K' )
+			expect( screen.getByRole( 'button', { name: 'Mute' } ) ).toHaveAttribute( 'aria-keyshortcuts', 'M' )
+			expect( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) ).toHaveAttribute( 'aria-keyshortcuts', 'F' )
+		} )
+
+		it( 'shows the first key in the tooltip, following the keyboard prop', async () => {
+			const user = userEvent.setup()
+			renderPlayer( { keyboard: { bindings: { togglePlay: ['Shift+k', ' '] } } } )
+
+			await user.hover( screen.getByRole( 'button', { name: 'Play' } ) )
+
+			expect( await screen.findByRole( 'tooltip' ) ).toHaveTextContent( 'Shift+K' )
+			expect( screen.getByRole( 'button', { name: 'Play' } ) ).toHaveAttribute( 'aria-keyshortcuts', 'Shift+K Space' )
+		} )
+
+		it( 'drops the hint and aria-keyshortcuts for an unbound action or disabled shortcuts', async () => {
+			const user = userEvent.setup()
+			const { container, rerenderWith } = renderPlayer( { keyboard: { bindings: { togglePlay: null } } } )
+			const play = screen.getByRole( 'button', { name: 'Play' } )
+
+			await user.hover( play )
+
+			expect( await screen.findByRole( 'tooltip' ) ).toHaveTextContent( /^Play$/ )
+			expect( play ).not.toHaveAttribute( 'aria-keyshortcuts' )
+
+			rerenderWith( { keyboard: false } )
+			expect( container.querySelector( '[aria-keyshortcuts]' ) ).toBeNull()
+		} )
+
+		it( 'labels custom actions through the public hooks', () => {
+			function BookmarkButton (): ReactNode {
+				return <button aria-keyshortcuts={useAriaKeyShortcuts( 'bookmark' )}>Bookmark {useShortcutLabel( 'bookmark' )}</button>
+			}
+			renderPlayer( {
+				panel: <BookmarkButton />,
+				keyboard: { actions: { bookmark: { keys: ['Mod+b', 'b'], handler: () => {} } } },
+			} )
+
+			const bookmark = screen.getByRole( 'button', { name: 'Bookmark Ctrl+B' } )
+			expect( bookmark ).toHaveAttribute( 'aria-keyshortcuts', 'Control+B B' )
 		} )
 	} )
 

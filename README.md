@@ -164,3 +164,6 @@ See the [Logging guide](https://rohithrohith.github.io/buffed-renderer/docs/logg
 ```sh
 run run dev
 ```
+
+## Credits
+Parts of this project are written with the help of [Claude Code](https://claude.com/claude-code). I'm happy to credit it here; commits just don't carry `Co-Authored-By` trailers.

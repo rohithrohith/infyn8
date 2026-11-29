@@ -1,4 +1,5 @@
 import { TooltipProps } from '../../components/common/Tootip'
+import type { ShortcutAction } from '../../video-player/keyboard/labels'
 
 export interface VideoPlayerButtonProps extends React.ComponentPropsWithoutRef<'button'> {
     onClick?: ( ( event: React.PointerEvent<HTMLButtonElement> ) => void ) | undefined,
@@ -7,7 +8,8 @@ export interface VideoPlayerButtonProps extends React.ComponentPropsWithoutRef<'
     label?: React.ReactNode,
     contentType?: 'icon' | 'text',
     tooltip?: React.ReactNode
-    shortcuts?: string[][]
+    /** The shortcut action this button runs: its first key is shown in the tooltip and every key goes in `aria-keyshortcuts`. */
+    shortcutAction?: ShortcutAction
     tooltipPlacement?: "top" | "bottom" | "left" | "right"
     tooltipDelay?: number
 }

@@ -62,6 +62,7 @@ export default function CaptionsToggler ( { variant = 'switch-toggle', onNavigat
                     aria-expanded={isPopper ? dialogOpen : undefined}
                     aria-pressed={isPopper ? undefined : areCaptionsEnabled}
                     tooltip={strings.captions}
+                    shortcutAction={isPopper ? undefined : 'toggleCaptions'}
                     icon={areCaptionsEnabled ? icons.captions : icons.captionsOff}
                     onClick={() => isPopper ? setDialogOpen( p => !p ) : toggleCaptions()}
                     variant="stretched"

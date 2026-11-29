@@ -191,6 +191,51 @@ Each conflict logs one warning under `video-player:keyboard`, for example:
 Key binding conflict: "k" is bound to both "togglePlay" and "toggleMute"; "toggleMute" keeps it.
 ```
 
+## Shortcut labels & accessibility
+
+Control buttons show the first key of their action in the tooltip, and list every key in [`aria-keyshortcuts`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-keyshortcuts) so screen readers announce them. Both follow your bindings: rebind `togglePlay` and the play button's hint changes with it. An unbound action, or `keyboard={false}`, removes the hint and the attribute.
+
+| Control | Action |
+| --- | --- |
+| Play / Pause | `togglePlay` |
+| Seek forward / back | `seekForward` / `seekBackward` |
+| Mute (`aria-keyshortcuts` only, it has no tooltip) | `toggleMute` |
+| Fullscreen | `toggleFullscreen` |
+| Picture-in-picture | `togglePiP` |
+| Captions (on/off button, not the popup) | `toggleCaptions` |
+
+Labels depend on the platform:
+
+| Binding | macOS | Windows / Linux | `aria-keyshortcuts` |
+| --- | --- | --- | --- |
+| `' '` | Space | Space | `Space` |
+| `'k'`, `'KeyK'` | K | K | `K` |
+| `'Shift+ArrowRight'` | ⇧→ | Shift+→ | `Shift+ArrowRight` |
+| `'Mod+k'` | ⌘K | Ctrl+K | `Meta+K` / `Control+K` |
+| `'Ctrl+Alt+x'` | ⌃⌥X | Ctrl+Alt+X | `Control+Alt+X` |
+| `'Shift+?'` | ? | ? | `?` |
+
+Shift is left out where it is part of typing the key, as with `'?'`.
+
+### In your own controls
+
+`useShortcutLabel( action )` returns the label of an action's first key, or `null` when it is unbound. `useAriaKeyShortcuts( action )` returns the `aria-keyshortcuts` value for all its keys, or `undefined`. Both take a built-in action or a [custom action](#custom-shortcuts) name, and must be used inside the player (for example in a `panel`):
+
+```tsx
+import { useAriaKeyShortcuts, useShortcutLabel } from '@infyn8/react/video-player'
+
+function BookmarkButton () {
+  const label = useShortcutLabel( 'bookmark' )
+  return (
+    <button aria-keyshortcuts={useAriaKeyShortcuts( 'bookmark' )} onClick={addBookmark}>
+      Bookmark {label && <kbd>{label}</kbd>}
+    </button>
+  )
+}
+```
+
+Outside React, `formatBinding( binding, platform )` and `toAriaKeyShortcuts( binding, platform )` convert a single binding; `platform` is `'mac'` or `'other'`.
+
 ## Custom shortcuts
 
 Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<VideoPlayer>`:
@@ -225,9 +270,10 @@ Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<Vid
 
 - Custom actions follow the same [rules for ignored keys](#when-shortcuts-are-ignored) and fire the same [`before:shortcut`](#cancel-or-intercept-a-shortcut), with `detail.action` set to the action name. Without `repeat: true` they run once per press, like toggles.
 - A handler that throws is caught and logged as an error under `video-player:keyboard`; it never breaks the player.
+- Get a custom action's key label and `aria-keyshortcuts` value for your own buttons with `useShortcutLabel` and `useAriaKeyShortcuts`, see [In your own controls](#in-your-own-controls).
 
 :::info In progress
 
-Custom actions run on key presses. Showing them in the shortcuts overlay, and a live example, are coming in this release.
+Custom actions run on key presses and have labels. Showing them in the shortcuts overlay, and a live example, are coming in this release.
 
 :::

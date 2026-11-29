@@ -1442,5 +1442,5 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 	const instance = createVideoPlayerInstance( store, emitter )
 
-	return Object.assign( store, { logger, emitter, instance } )
+	return Object.assign( store, { logger, emitter, instance, platform: keyboardPlatform } )
 }
