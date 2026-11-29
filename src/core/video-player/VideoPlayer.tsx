@@ -30,6 +30,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         controlPositions,
         narrowBreakpoint,
         layout,
+        logger,
         ...extraProps
     } = props
 
@@ -61,6 +62,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setEditOptions,
         setDefaults,
         setKeyBindings,
+        setLoggerOptions,
         setSeekStep,
         setControlPositions,
         setNarrowBreakpoint,
@@ -115,6 +117,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useEffect( () => {
         if ( keyBindings ) setKeyBindings( keyBindings )
     }, [keyBindings] )
+
+    useEffect( () => {
+        setLoggerOptions( logger )
+    }, [logger] )
 
     useEffect( () => {
         if ( seekStep ) setSeekStep( seekStep )

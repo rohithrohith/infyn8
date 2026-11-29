@@ -10,6 +10,9 @@ export type { KeyBindingAction, KeyBindingsMap } from '../types/video-player/pla
 export { useVideoPlayerEvents, useVideoPlayerEvent } from '../core/useVideoPlayerEvents'
 export { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
 
+// Logging
+export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'
+
 // Chapters list (standalone, prop-driven)
 export { default as ChaptersList, type ChaptersListProps } from '../components/video-player/chapters/ChaptersList'
 

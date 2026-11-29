@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
+import { useVideoPlayerLogger } from '../../../contexts/VideoPlayerContext'
 import MenuButton from '../../common/MenuButton'
 import { ICONS } from '../../../constants/icons'
 
@@ -22,6 +23,8 @@ interface CastToggleProps {
 const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) => {
 
     const [isCastReady, setIsCastReady] = useState( false )
+    const playerLogger = useVideoPlayerLogger()
+    const logger = useMemo( () => playerLogger.child( 'cast' ), [playerLogger] )
 
     // Helper function to safely initialize options
     const initializeCastOptions = (): boolean => {
@@ -40,7 +43,7 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
 
             return true
         } catch ( error ) {
-            console.error( "Failed to set Cast context options:", error )
+            logger.warn( "Failed to set Cast context options", error )
             return false
         }
     }
@@ -63,7 +66,7 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
 
     const handleCastClick = () => {
         if ( !isCastReady || !window.cast?.framework ) {
-            console.warn( "Cast context is not ready yet." )
+            logger.warn( "Cast context is not ready yet." )
             return
         }
 
@@ -71,7 +74,7 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
             const castContext = window.cast.framework.CastContext.getInstance()
             castContext.requestSession() // This will no longer throw the error
         } catch ( error ) {
-            console.error( "Cast session failed to start:", error )
+            logger.warn( "Cast session failed to start", error )
         }
     }
 

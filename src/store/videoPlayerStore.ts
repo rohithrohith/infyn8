@@ -7,6 +7,7 @@ import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPl
 import { getPlayerConfig } from '../core/playerConfig'
 import { createEventBus } from '../core/eventBus'
 import { resolveKeyBindings } from '../utilities/keyBindings'
+import { createLogger, type LoggerOptions } from '../shared/logger'
 import { KeyboardEvent, SyntheticEvent } from 'react'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now
@@ -77,15 +78,23 @@ function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlaye
 }
 
 export const createVideoPlayerStore = () => {
+	// Not store state - the latest `logger` prop, read live by the instance logger on every call.
+	let loggerOptions: LoggerOptions | undefined
+	const logger = createLogger( () => loggerOptions ?? {}, 'video-player' )
+	const hlsLogger = logger.child( 'hls' )
+	const keyboardLogger = logger.child( 'keyboard' )
+	const fullscreenLogger = logger.child( 'fullscreen' )
+	const pipLogger = logger.child( 'pip' )
+
 	const playerConfig = getPlayerConfig()
 	const eventBus = createEventBus<VideoPlayerEventKey>()
-	const initialKeyBindings = resolveKeyBindings( playerConfig.keyBindings )
+	const initialKeyBindings = resolveKeyBindings( [playerConfig.keyBindings], keyboardLogger )
 
 	// Not store state - a plain closure ref so syncTranscriptTrack can remove the exact
 	// listener it previously attached, not a same-named-but-different closure.
 	let transcriptCueChangeCleanup: ( () => void ) | null = null
 
-	return create<VideoPlayerStoreState>( ( set, get ) => ( {
+	const store = create<VideoPlayerStoreState>( ( set, get ) => ( {
 
 		// Interval vars
 		_timelineEvents: [],
@@ -244,18 +253,22 @@ export const createVideoPlayerStore = () => {
 					} )
 
 					hls.on( Hls.Events.ERROR, ( _, data ) => {
-						if ( data.fatal ) {
-							switch ( data.type ) {
-								case Hls.ErrorTypes.NETWORK_ERROR:
-									hls.startLoad()
-									break
-								case Hls.ErrorTypes.MEDIA_ERROR:
-									hls.recoverMediaError()
-									break
-								default:
-									get().actions.destroyHls()
-									break
-							}
+						if ( !data.fatal ) {
+							hlsLogger.warn( `Recoverable HLS error: ${data.details}`, data )
+							return
+						}
+
+						hlsLogger.error( `Fatal HLS error (${data.type}): ${data.details}`, data )
+						switch ( data.type ) {
+							case Hls.ErrorTypes.NETWORK_ERROR:
+								hls.startLoad()
+								break
+							case Hls.ErrorTypes.MEDIA_ERROR:
+								hls.recoverMediaError()
+								break
+							default:
+								get().actions.destroyHls()
+								break
 						}
 					} )
 
@@ -316,8 +329,11 @@ export const createVideoPlayerStore = () => {
 			setOptions: ( options ) => set( state => ( { options: { ...state.options, ...options } } ) ),
 			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
 			setKeyBindings: ( overrides ) => {
-				const resolved = resolveKeyBindings( playerConfig.keyBindings, overrides )
+				const resolved = resolveKeyBindings( [playerConfig.keyBindings, overrides], keyboardLogger )
 				set( { keyBindings: resolved.keyBindings, actionsByKey: resolved.actionsByKey } )
+			},
+			setLoggerOptions: ( options ) => {
+				loggerOptions = options
 			},
 			setSeekStep: ( value ) => set( { seekStep: value } ),
 			setControlPositions: ( positions ) => set( state => ( { controlPositions: { ...state.controlPositions, ...positions } } ) ),
@@ -593,7 +609,7 @@ export const createVideoPlayerStore = () => {
 						set( { isPlaying: false } )
 					}
 				} catch ( err ) {
-					// ignore playback errors
+					logger.debug( 'togglePlay was interrupted or rejected', err )
 				}
 			},
 			play: async () => {
@@ -602,7 +618,7 @@ export const createVideoPlayerStore = () => {
 				try {
 					await videoElement.play()
 				} catch ( err ) {
-					console.log( err )
+					logger.debug( 'play() was interrupted or rejected', err )
 				}
 			},
 			pause: async () => {
@@ -611,7 +627,7 @@ export const createVideoPlayerStore = () => {
 				try {
 					await videoElement.pause()
 				} catch ( err ) {
-					console.log( err )
+					logger.debug( 'pause() failed', err )
 				}
 			},
 			setPlaybackRate: ( value: number ) => {
@@ -657,7 +673,7 @@ export const createVideoPlayerStore = () => {
 							storedVideoPausedState = true
 						}
 					} catch ( err ) {
-						console.log( err )
+						logger.debug( 'Pausing for scrub failed', err )
 					}
 
 					if ( isTryingToSkipAhead && isForwardRestricted ) {
@@ -697,7 +713,7 @@ export const createVideoPlayerStore = () => {
 			endSeeking: async () => {
 				const { actions, controlsContainerRef, wasPaused, isSeeking, timelineContainerRef, videoElement, eventBus } = get()
 				if ( isSeeking ) {
-					console.log( "Ending Scrubbing" )
+					logger.debug( 'Ending scrubbing' )
 
 					controlsContainerRef?.classList.toggle( 'scrubbing', false )
 					timelineContainerRef?.classList.toggle( 'scrubbing', false )
@@ -759,7 +775,7 @@ export const createVideoPlayerStore = () => {
 					try {
 						await window.screen.orientation.lock( 'portrait-primary' )
 					} catch ( err ) {
-						// ignore
+						fullscreenLogger.warn( 'Screen orientation lock failed', err )
 					}
 					set( { isInFullscreenMode: true } )
 					container.classList.add( 'fullscreen' )
@@ -914,7 +930,7 @@ export const createVideoPlayerStore = () => {
 						await videoElement.requestPictureInPicture()
 					}
 				} catch ( error ) {
-					console.error( "Error toggling Picture-in-Picture mode:", error )
+					pipLogger.warn( 'Toggling Picture-in-Picture failed', error )
 				}
 			},
 
@@ -967,6 +983,7 @@ export const createVideoPlayerStore = () => {
 				handleError: ( event ) => {
 					const { actions } = get()
 					const videoElement = event.target as HTMLVideoElement | null
+					logger.error( 'Media error', videoElement?.error )
 					actions.setError( videoElement?.error ?? true )
 					actions.setLoadingStatus( false )
 				},
@@ -1026,7 +1043,7 @@ export const createVideoPlayerStore = () => {
 							}
 						}
 					} catch ( err ) {
-						// Silently ignore uninitialized TimeRanges
+						logger.debug( 'Reading buffered TimeRanges failed', err )
 					}
 				},
 				handleTimeUpdate: () => {
@@ -1498,4 +1515,6 @@ export const createVideoPlayerStore = () => {
 				} ),
 		}
 	} ) )
+
+	return Object.assign( store, { logger } )
 }

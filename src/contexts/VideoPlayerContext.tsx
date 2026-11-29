@@ -3,6 +3,7 @@ import { useStore as useZustandStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
 import { KeyBindingAction, VideoPlayerStoreState } from '../types/video-player/player.types'
+import type { Logger } from '../shared/logger'
 import { getKeyBindingLabel } from '../utilities/keyBindings'
 
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
@@ -39,6 +40,14 @@ export function useVideoPlayerStore<T> ( selector: ( state: VideoPlayerStoreStat
 
 export function useVideoPlayerEventBus () {
     return useVideoPlayerStore( state => state.eventBus )
+}
+
+export function useVideoPlayerLogger (): Logger {
+    const store = useContext( VideoPlayerContext )
+    if ( !store ) {
+        throw new Error( 'useVideoPlayerLogger must be used within a VideoPlayerProvider' )
+    }
+    return store.logger
 }
 
 export function useKeyBindingLabel ( action: KeyBindingAction ): string {

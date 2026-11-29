@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerLogger, useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import VideoPlayerButton from '../VideoPlayerButton'
 import Popper from '../../common/Popper'
@@ -18,6 +18,7 @@ export default function SettingsMenu () {
     const [activeMenuId, setActiveMenuId] = useState<string | null>( null )
     const [showMainMenu, setShowMainMenu] = useState( true )
     const [dialogOpen, setDialogOpen] = useState( false )
+    const logger = useVideoPlayerLogger()
 
     const settingsButtonRef = useRef<HTMLButtonElement | null>( null )
 
@@ -95,7 +96,7 @@ export default function SettingsMenu () {
             setShowMainMenu( false )
             setActiveMenuId( menu.id )
         } else if ( menu.type === "toggle" ) {
-            console.log( `Toggled: ${menu.id}` )
+            logger.debug( `Toggled: ${menu.id}` )
         }
     }
 

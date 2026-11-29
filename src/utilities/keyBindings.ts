@@ -1,5 +1,6 @@
 import type { KeyBindingAction, KeyBindingsMap } from '../types/video-player/player.types'
 import { DEFAULT_KEY_BINDINGS } from '../constants/keyBindings'
+import type { Logger } from '../shared/logger'
 
 export interface ResolvedKeyBindings {
 	keyBindings: KeyBindingsMap
@@ -8,8 +9,8 @@ export interface ResolvedKeyBindings {
 
 // Layers are applied in order (e.g. global config, then per-instance override).
 // A later layer reassigning a key already claimed by a *different* action wins
-// that key and warns in dev - "most recently defined binding wins".
-export function resolveKeyBindings ( ...layers: Array<Partial<KeyBindingsMap> | undefined> ): ResolvedKeyBindings {
+// that key and warns via `logger` - "most recently defined binding wins".
+export function resolveKeyBindings ( layers: Array<Partial<KeyBindingsMap> | undefined>, logger?: Logger ): ResolvedKeyBindings {
 	const keyBindings: KeyBindingsMap = { ...DEFAULT_KEY_BINDINGS }
 	const actionsByKey: Partial<Record<string, KeyBindingAction>> = {}
 
@@ -31,10 +32,8 @@ export function resolveKeyBindings ( ...layers: Array<Partial<KeyBindingsMap> | 
 			keyBindings[action] = key
 
 			const existingAction = actionsByKey[key]
-			if ( process.env.NODE_ENV !== 'production' && existingAction && existingAction !== action ) {
-				console.warn(
-					`[infyn8] Key binding conflict: "${key}" was bound to "${existingAction}", now reassigned to "${action}".`
-				)
+			if ( existingAction && existingAction !== action ) {
+				logger?.warn( `Key binding conflict: "${key}" was bound to "${existingAction}", now reassigned to "${action}".` )
 			}
 			actionsByKey[key] = action
 		}

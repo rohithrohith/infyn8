@@ -5,6 +5,7 @@ import type { VideoPlayerEventKey } from '../../constants/events'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { ControlPosition, RightControlId } from './components.types'
 import type { TapSide } from '../../utilities/video-player/helpers'
+import type { LoggerOptions } from '../../shared/logger'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
@@ -207,6 +208,8 @@ interface CustomVideoPlayerProps {
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
 	narrowBreakpoint?: number
 	layout?: VideoPlayerComponentsLayout,
+	/** Overrides the global configureLogger() settings for this player instance only. */
+	logger?: LoggerOptions
 
 	// Callbacks
 	onEvent?: ( payload: any ) => void
@@ -397,6 +400,7 @@ export interface VideoPlayerStoreState {
 		setOptions: ( options: VideoPlayerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
 		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
+		setLoggerOptions: ( options: LoggerOptions | undefined ) => void
 		setSeekStep: ( value: number ) => void
 		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void
 		setNarrowBreakpoint: ( px: number ) => void

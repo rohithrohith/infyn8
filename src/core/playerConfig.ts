@@ -109,7 +109,7 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
 		playbackRateOptions: configuredPlayerConfig.playbackRateOptions ?? BUILT_IN_PLAYBACK_RATE_OPTIONS,
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
-		keyBindings: resolveKeyBindings( configuredPlayerConfig.keyBindings ).keyBindings,
+		keyBindings: resolveKeyBindings( [configuredPlayerConfig.keyBindings] ).keyBindings,
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
 		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
 		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,
