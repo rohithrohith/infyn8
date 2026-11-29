@@ -2,7 +2,8 @@ import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
-import { KeyBindingAction, VideoPlayerStoreState } from '../types/video-player/player.types'
+import { VideoPlayerStoreState } from '../types/video-player/player.types'
+import type { KeyboardAction } from '../video-player/keyboard/defaults'
 import type { Logger } from '../shared/logger'
 import type { Emitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
@@ -64,7 +65,7 @@ export function useVideoPlayerInstance (): VideoPlayerInstance {
     return store.instance
 }
 
-export function useKeyBindingLabel ( action: KeyBindingAction ): string {
-    const key = useVideoPlayerStore( state => state.keyBindings[action] )
-    return getKeyBindingLabel( key )
+export function useKeyBindingLabel ( action: KeyboardAction ): string {
+    const binding = useVideoPlayerStore( state => state.keyboard.bindings[action][0]?.binding )
+    return binding ? getKeyBindingLabel( binding ) : ''
 }

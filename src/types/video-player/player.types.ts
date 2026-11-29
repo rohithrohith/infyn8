@@ -6,6 +6,7 @@ import type { TapSide } from '../../utilities/video-player/helpers'
 import type { LoggerOptions } from '../../shared/logger'
 import type { SeekSource, VideoPlayerEventHandlerProps } from '../../video-player/events'
 import type { VideoPlayerInstance } from '../../video-player/instance'
+import type { KeyboardLayer, KeyboardOptions, ResolvedKeyboard } from '../../video-player/keyboard/types'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
@@ -114,18 +115,6 @@ export interface VideoPlayerOptions {
 	backward?: ControllerOptionValue
 }
 
-export type KeyBindingAction =
-	| 'togglePlay'
-	| 'seekForward'
-	| 'seekBackward'
-	| 'volumeUp'
-	| 'volumeDown'
-	| 'toggleMute'
-	| 'toggleFullscreen'
-	| 'togglePiP'
-
-export type KeyBindingsMap = Record<KeyBindingAction, string>
-
 export interface VideoPlayerEditOptions {
 	canScrubTimelineEvents?: boolean
 	canDeleteTimelineEvents?: boolean
@@ -202,7 +191,8 @@ interface CustomVideoPlayerProps {
 	defaults?: VideoPlayerDefaults
 	options?: VideoPlayerOptions
 	editOptions?: VideoPlayerEditOptions
-	keyBindings?: Partial<KeyBindingsMap>
+	/** Keyboard shortcuts; layered over configurePlayer(). `false` disables them. */
+	keyboard?: boolean | KeyboardOptions
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
@@ -310,8 +300,7 @@ export interface VideoPlayerStoreState {
 	defaults: VideoPlayerDefaults,
 	options: VideoPlayerOptions,
 	editOptions: VideoPlayerEditOptions
-	keyBindings: KeyBindingsMap
-	actionsByKey: Partial<Record<string, KeyBindingAction>>
+	keyboard: ResolvedKeyboard
 	seekStep: number
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
@@ -373,7 +362,8 @@ export interface VideoPlayerStoreState {
 		// Config setters
 		setOptions: ( options: VideoPlayerOptions ) => void
 		setEditOptions: ( options: VideoPlayerEditOptions ) => void
-		setKeyBindings: ( overrides: Partial<KeyBindingsMap> ) => void
+		/** Re-resolves shortcuts with `keyboard` layered over configurePlayer(). */
+		setKeyboard: ( keyboard: KeyboardLayer ) => void
 		setLoggerOptions: ( options: LoggerOptions | undefined ) => void
 		setSeekStep: ( value: number ) => void
 		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void

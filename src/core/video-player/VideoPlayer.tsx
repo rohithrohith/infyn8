@@ -28,7 +28,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         options,
         editOptions,
         defaults,
-        keyBindings,
+        keyboard: keyboardProp,
         seekStep,
         preview,
         controlPositions,
@@ -43,6 +43,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     // Inline `timelineData={{ chapters }}` / `tracks={[...]}` are new objects every render; keep the last equal one.
     const timelineData = useStableValue( timelineDataProp, isStructurallyEqual )
     const tracks = useStableValue( tracksProp, isStructurallyEqual )
+    const keyboard = useStableValue( keyboardProp, isStructurallyEqual )
 
     const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
 
@@ -64,7 +65,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setOptions,
         setEditOptions,
         setDefaults,
-        setKeyBindings,
+        setKeyboard,
         setLoggerOptions,
         setSeekStep,
         setControlPositions,
@@ -143,12 +144,13 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [defaults] )
 
     useEffect( () => {
-        if ( keyBindings ) setKeyBindings( keyBindings )
-    }, [keyBindings] )
-
-    useEffect( () => {
         setLoggerOptions( logger )
     }, [logger] )
+
+    // After the logger effect, so binding errors and conflicts use this player's logger options.
+    useEffect( () => {
+        setKeyboard( keyboard )
+    }, [keyboard] )
 
     useEffect( () => {
         if ( seekStep ) setSeekStep( seekStep )

@@ -2,9 +2,19 @@
 export { VideoPlayer, type VideoPlayerProps } from '../core/video-player/VideoPlayer'
 export type { ControlPosition, RightControlId } from '../types/video-player/components.types'
 
-// Key bindings
-export { DEFAULT_KEY_BINDINGS } from '../constants/keyBindings'
-export type { KeyBindingAction, KeyBindingsMap } from '../types/video-player/player.types'
+// Keyboard shortcuts
+export { DEFAULT_KEYBOARD_BINDINGS, type KeyboardAction } from './keyboard/defaults'
+export type { KeyBinding, ParsedBinding } from './keyboard/binding'
+export type {
+	KeyboardBindings,
+	KeyboardOptions,
+	KeyboardScope,
+	CustomKeyboardAction,
+	CustomKeyboardActionContext,
+	ResolvedKeyboard,
+	ResolvedBinding,
+	ResolvedCustomKeyboardAction,
+} from './keyboard/types'
 
 // Events
 export { useVideoPlayerEvent } from '../core/useVideoPlayerEvent'

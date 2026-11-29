@@ -5,7 +5,9 @@ import { EMPTY_ARRAY, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { isTouchDevice } from '../core/useIsTouchDevice'
-import { resolveKeyBindings } from '../utilities/keyBindings'
+import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
+import { KEYBOARD_ACTIONS } from '../video-player/keyboard/defaults'
+import { detectPlatform, matchesBinding } from '../video-player/keyboard/binding'
 import { createLogger, type LoggerOptions } from '../shared/logger'
 import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
@@ -135,7 +137,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	const resolveSeek = ( request: SeekRequest ): SeekResolution => resolveSeekTarget( seekResolvers, request, store.getState(), seekLogger )
 
 	const playerConfig = getPlayerConfig()
-	const initialKeyBindings = resolveKeyBindings( [playerConfig.keyBindings], keyboardLogger )
+	const initialKeyboard = resolveKeyboardOptions( [playerConfig.keyboard], logger )
 
 	// Not store state - a plain closure ref so syncTranscriptTrack can remove the exact
 	// listener it previously attached, not a same-named-but-different closure.
@@ -242,8 +244,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		defaults: playerConfig.defaults,
 		options: playerConfig.options,
 		editOptions: playerConfig.editOptions,
-		keyBindings: initialKeyBindings.keyBindings,
-		actionsByKey: initialKeyBindings.actionsByKey,
+		keyboard: initialKeyboard,
 		seekStep: playerConfig.seekStep,
 		controlPositions: playerConfig.controlPositions,
 		narrowBreakpoint: playerConfig.narrowBreakpoint,
@@ -385,10 +386,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			setDefaults: ( defaults ) => set( state => ( { defaults: { ...state.defaults, ...defaults } } ) ),
 			setOptions: ( options ) => set( state => ( { options: { ...state.options, ...options } } ) ),
 			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
-			setKeyBindings: ( overrides ) => {
-				const resolved = resolveKeyBindings( [playerConfig.keyBindings, overrides], keyboardLogger )
-				set( { keyBindings: resolved.keyBindings, actionsByKey: resolved.actionsByKey } )
-			},
+			setKeyboard: ( keyboard ) => set( { keyboard: resolveKeyboardOptions( [playerConfig.keyboard, keyboard], logger ) } ),
 			setLoggerOptions: ( options ) => {
 				loggerOptions = options
 			},
@@ -895,10 +893,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				)
 			},
 			handleKeyDown: ( event: KeyboardEvent ) => {
-				const { actionsByKey, videoElement, actions } = get()
-				const action = actionsByKey[event.code]
+				const { keyboard, videoElement, actions } = get()
+				if ( !keyboard.enabled ) return
+				const platform = detectPlatform()
+				const action = KEYBOARD_ACTIONS.find( name => keyboard.bindings[name].some( ( { parsed } ) => matchesBinding( event, parsed, platform ) ) )
 				if ( !action ) return
-				keyboardLogger.debug( `${event.code} → ${action}` )
+				keyboardLogger.debug( `${event.key} â†’ ${action}` )
 
 				switch ( action ) {
 					case 'togglePlay':
@@ -1425,8 +1425,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					defaults: playerConfig.defaults,
 					options: playerConfig.options,
 					editOptions: playerConfig.editOptions,
-					keyBindings: initialKeyBindings.keyBindings,
-					actionsByKey: initialKeyBindings.actionsByKey,
+					keyboard: initialKeyboard,
 					seekStep: playerConfig.seekStep,
 					controlPositions: playerConfig.controlPositions,
 					narrowBreakpoint: playerConfig.narrowBreakpoint,

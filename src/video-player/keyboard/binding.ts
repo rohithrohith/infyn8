@@ -75,6 +75,13 @@ export function parseBinding ( binding: KeyBinding ): ParsedBinding {
 	return parsed
 }
 
+/** A canonical form of `parsed`: two bindings with the same signature match the same key presses. `Mod` stays distinct from Ctrl and Meta. */
+export function bindingSignature ( parsed: ParsedBinding ): string {
+	const shift = parsed.shift && !ignoresShift( parsed )
+	const modifiers = [parsed.ctrl && 'ctrl', parsed.alt && 'alt', parsed.meta && 'meta', parsed.mod && 'mod', shift && 'shift'].filter( Boolean )
+	return [...modifiers, `${parsed.matchBy}:${parsed.key}`].join( '+' )
+}
+
 /** Whether `event` triggers `parsed` on `platform`. Ctrl, Alt and Meta must match exactly; Shift too, except for single non-letter keys. */
 export function matchesBinding ( event: KeyEventLike, parsed: ParsedBinding, platform: KeyboardPlatform ): boolean {
 	const ctrl = parsed.ctrl || ( parsed.mod && platform === 'other' )

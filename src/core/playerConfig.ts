@@ -1,9 +1,10 @@
 import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
-import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults, KeyBindingsMap } from '../types/video-player/player.types'
+import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
 import type { ControlPosition, RightControlId } from '../types/video-player/components.types'
+import type { KeyboardOptions } from '../video-player/keyboard/types'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
-import { resolveKeyBindings } from '../utilities/keyBindings'
+import { mergeKeyboardLayers } from '../video-player/keyboard/resolve'
 
 export interface ResolvedPlayerConfig {
 	classes: VideoPlayerClasses
@@ -12,7 +13,8 @@ export interface ResolvedPlayerConfig {
 	defaults: VideoPlayerDefaults
 	playbackRateOptions: number[]
 	seekStep: number
-	keyBindings: KeyBindingsMap
+	/** The configured keyboard layer, unresolved: each player resolves it with its own logger. */
+	keyboard: KeyboardOptions
 	behaviorFlags: Record<string, boolean>
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
@@ -27,7 +29,8 @@ export interface PlayerConfig {
 	playbackRateOptions?: number[]
 	// Reserved for build-plan feature 4 (+x/-x seek buttons) - not consumed yet.
 	seekStep?: number
-	keyBindings?: Partial<KeyBindingsMap>
+	/** Keyboard shortcuts for every player. Repeated calls merge per action. `false` disables them. */
+	keyboard?: boolean | KeyboardOptions
 	behaviorFlags?: Record<string, boolean>
 	/** Right-group controls marked 'top' move to the top-right row while the player is narrow. */
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
@@ -98,7 +101,7 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		options: { ...configuredPlayerConfig.options, ...config.options },
 		editOptions: { ...configuredPlayerConfig.editOptions, ...config.editOptions },
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
-		keyBindings: { ...configuredPlayerConfig.keyBindings, ...config.keyBindings },
+		keyboard: mergeKeyboardLayers( configuredPlayerConfig.keyboard, config.keyboard ),
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
 		controlPositions: { ...configuredPlayerConfig.controlPositions, ...config.controlPositions },
 	}
@@ -112,7 +115,7 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
 		playbackRateOptions: configuredPlayerConfig.playbackRateOptions ?? BUILT_IN_PLAYBACK_RATE_OPTIONS,
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
-		keyBindings: resolveKeyBindings( [configuredPlayerConfig.keyBindings] ).keyBindings,
+		keyboard: mergeKeyboardLayers( undefined, configuredPlayerConfig.keyboard ),
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
 		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
 		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,

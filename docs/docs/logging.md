@@ -38,7 +38,7 @@ configureLogger( {
 Log entries carry a `scope`, printed as `[infyn8:<scope>]`. Scopes in use:
 - `video-player` - general playback, seeking and media errors
 - `video-player:hls` - HLS stream errors
-- `video-player:keyboard` - key binding conflicts; at `debug`, each key press and the action it ran
+- `video-player:keyboard` - invalid bindings (error) and key conflicts (warn), each logged once per player; at `debug`, each key press and the action it ran
 - `video-player:seek` - at `debug`, each seek rule's decision (from, requested and resolved time)
 - `video-player:events` - errors thrown by event listeners
 - `video-player:fullscreen` - fullscreen and orientation lock
