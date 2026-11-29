@@ -57,3 +57,11 @@ A binding is a key, optionally preceded by modifiers, joined with `+`:
 - <kbd>Shift</kbd> must match exactly too, except for single non-letter characters such as `'?'`, `'>'` and `'<'`, where Shift is part of typing them.
 
 An invalid binding, such as `'Ctrl+'` (no key) or `'Foo+k'` (unknown modifier), throws an error that names the problem.
+
+## Custom shortcuts
+
+:::info Coming in this release
+
+You will be able to add your own shortcut actions alongside the built-in ones, with `keyboard.actions` in `configurePlayer()` or on `<VideoPlayer>`. Each action gets its own keys, a handler that receives the player, and an optional label and group for the shortcuts overlay. Full details and a live example will follow.
+
+:::
