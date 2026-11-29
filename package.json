@@ -7,11 +7,38 @@
 	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js",
-			"require": "./dist/index.cjs"
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./video-player": {
+			"import": {
+				"types": "./dist/video-player/index.d.ts",
+				"default": "./dist/video-player/index.js"
+			},
+			"require": {
+				"types": "./dist/video-player/index.d.cts",
+				"default": "./dist/video-player/index.cjs"
+			}
+		},
+		"./video-player/styles.css": "./dist/video-player/styles.css",
+		"./package.json": "./package.json"
+	},
+	"typesVersions": {
+		"*": {
+			"video-player": [
+				"./dist/video-player/index.d.ts"
+			]
 		}
 	},
+	"sideEffects": [
+		"**/*.css"
+	],
 	"files": [
 		"dist"
 	],
@@ -20,18 +47,25 @@
 	},
 	"scripts": {
 		"dev": "vite --host",
-		"build": "tsup",
+		"build": "tsup && sass --no-source-map src/styles/video-player.scss dist/video-player/styles.css",
 		"build:demo": "vite build",
 		"docs": "typedoc",
 		"lint": "eslint .",
 		"typecheck": "tsc -p tsconfig.app.json --noEmit"
 	},
 	"dependencies": {
-		"hls.js": "^1.6.16",
-		"lucide-react": "^1.17.0",
-		"react": "^19.2.6",
-		"react-dom": "^19.2.6",
+		"lucide-react": "^1.17.0"
+	},
+	"peerDependencies": {
+		"hls.js": "^1.6.0",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
 		"zustand": "^4.4.0"
+	},
+	"peerDependenciesMeta": {
+		"hls.js": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -44,11 +78,15 @@
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"eslint-plugin-react-refresh": "^0.5.2",
 		"globals": "^17.6.0",
+		"hls.js": "^1.6.16",
+		"react": "^19.2.6",
+		"react-dom": "^19.2.6",
 		"sass": "^1.101.0",
 		"tsup": "^8.5.1",
 		"typedoc": "^0.28.19",
 		"typescript": "~6.0.2",
 		"typescript-eslint": "^8.59.2",
-		"vite": "^8.0.12"
+		"vite": "^8.0.12",
+		"zustand": "^4.4.0"
 	}
 }

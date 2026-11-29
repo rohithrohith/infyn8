@@ -1,0 +1,434 @@
+:root {
+  // Global Slider Colors & Theme
+  --infyn8-virtual-slider-track-value-bg: #fff;
+  --infyn8-virtual-slider-track-bg: grey;
+  --infyn8-slider-track-color: #e2e8f0;
+  --infyn8-slider-fill-color: #3b82f6;
+  --infyn8-slider-thumb-color: #ffffff;
+  --infyn8-slider-thumb-border: #3b82f6;
+
+  // Global Slider Dimensions
+  --infyn8-track-height: 3px;
+  --infyn8-thumb-size: 10px;
+
+  // Existing Popper vars
+  --infyn8-popper-bg: rgba(0, 0, 0, 0.7);
+  --infyn8-popper-color: rgba(255, 255, 255, 1);
+
+  --infyn8-button-hover: rgba(200, 200, 200, 0.2);
+  --infyn8-button-color: #fff;
+  --infyn8-button-bg: none;
+
+  --infyn8-divider: #fff7;
+
+  --infyn8-sub-text: rgb(200, 200, 200);
+
+  // Minimum touch-primary tap target (applied under (hover: none) and
+  // (pointer: coarse) - see that media query below and in video-player.scss).
+  // Defined unconditionally so a consumer can override it without also
+  // repeating the media query.
+  --infyn8-touch-target-size: 44px;
+}
+
+@mixin native-slider-thumb-styles {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--infyn8-thumb-size);
+  height: var(--infyn8-thumb-size);
+  border-radius: 50%;
+  background: var(--infyn8-slider-thumb-color);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.1s ease, background-color 0.1s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+@mixin native-slider-track-styles {
+  width: 100%;
+  height: var(--infyn8-track-height);
+  background: none;
+  border-radius: calc(var(--infyn8-track-height) / 2);
+  border: none;
+  margin-top: 2px;
+}
+
+.transform-rotate-180 {
+  transform: rotate(180deg);
+}
+
+.infyn8__slider-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .infyn8__virtual-slider-input-track {
+    min-height: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--infyn8-virtual-slider-track-bg);
+    position: absolute;
+    width: calc(100% - 10px);
+    left: 5px;
+    top: 2px;
+    z-index: 1;
+    overflow: clip;
+
+    &::after {
+      content: "";
+      background: var(--infyn8-virtual-slider-track-value-bg);
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: var(--infyn8-slider-level, 50%);
+    }
+  }
+
+  .infyn8__slider-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    z-index: 10;
+
+    &:focus {
+      outline: none;
+      border-radius: 2px;
+      outline-offset: 2px;
+    }
+
+    &::-webkit-slider-runnable-track {
+      @include native-slider-track-styles;
+    }
+
+    &::-webkit-slider-thumb {
+      @include native-slider-thumb-styles;
+      margin-top: calc((var(--infyn8-track-height) / 2) - (var(--infyn8-thumb-size) / 2));
+    }
+
+    &:focus-visible::-webkit-slider-thumb:not(:hover) {
+      outline: 2px solid rgba(0, 0, 0, 0.8);
+    }
+
+    &::-moz-range-track {
+      @include native-slider-track-styles;
+    }
+
+    &::-moz-range-thumb {
+      @include native-slider-thumb-styles;
+    }
+
+    &::-moz-range-progress {
+      background: var(--infyn8-slider-fill-color);
+      height: var(--infyn8-track-height);
+      border-radius: calc(var(--infyn8-track-height) / 2);
+    }
+  }
+}
+
+// MenuList
+
+.infyn8__menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+}
+
+.infyn8__menu-header {
+  padding: 2px 0;
+  border-bottom: 1px solid var(--infyn8-divider);
+  position: sticky;
+  top: 0;
+}
+
+.infyn8__menu-button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  .infyn8__menu-button-check-icon {
+    width: 25px;
+    display: flex;
+    align-items: center;
+  }
+
+  div {
+    flex-grow: 1;
+  }
+
+  .infyn8__menu-button-label {
+    font-size: 0.8rem;
+    display: block;
+    font-weight: 400;
+  }
+  .infyn8__menu-button-subtext {
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--infyn8-sub-text);
+  }
+  .infyn8__menu-button-value {
+    color: var(--infyn8-sub-text);
+    font-size: 0.75rem;
+  }
+}
+
+.infyn8__menu-button {
+  padding: 10px;
+  width: 100%;
+  border-radius: 5px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--infyn8-button-color);
+  cursor: pointer;
+  height: 40px;
+
+  div {
+    flex-grow: 1;
+  }
+
+  .infyn8__menu-button-selected-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .infyn8__menu-button--selected {
+    background: var(--infyn8-button-hover);
+  }
+
+  &:hover {
+    background: var(--infyn8-button-hover);
+  }
+}
+
+// Popper
+.infyn8__popper {
+  background: var(--infyn8-popper-bg);
+  border-radius: 10px;
+  background: var(--infyn8-popper-bg);
+  color: var(--infyn8-popper-color);
+  width: 50vw;
+  max-width: fit-content;
+  min-width: 200px;
+  max-height: 40%;
+  // height: auto;
+  overflow: auto;
+
+  .infyn8__popper-wrapper {
+    overflow: auto;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+    flex-grow: 1;
+    pointer-events: auto;
+  }
+
+  .infyn8__popper-back-button {
+    border: none;
+    background: none;
+    font-size: 0.875rem;
+    cursor: pointer;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+
+    &:hover {
+      background: none;
+    }
+
+    div {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 500;
+
+      svg {
+        width: 15px;
+      }
+    }
+  }
+}
+
+// Tooltip
+.infyn8__tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+.infyn8__tooltip {
+  // pointer-events: none;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background-color: #171717;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+
+  &-content {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &-shortcuts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-left: 1px solid #404040;
+    padding-left: 8px;
+  }
+
+  &-separator {
+    font-size: 10px;
+    color: #a3a3a3;
+  }
+
+  &-key-combo {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  &-key {
+    display: inline-flex;
+    min-width: 18px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background-color: #262626;
+    padding: 2px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #d4d4d4;
+    box-shadow: inset 0 0 0 1px #404040;
+  }
+}
+
+/* Buttons */
+
+.infyn8__control-btns-group {
+  overflow: auto;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  background: rgba($color: #000000, $alpha: 0.4);
+  border-radius: 20px;
+  padding: 2px;
+  height: 34px;
+}
+
+.infyn8__button {
+  border: none;
+  background: none;
+  font-size: 0.875rem;
+  cursor: pointer;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  padding: 5px;
+}
+
+.infyn8__button.infyn8__button--text {
+  font-size: 0.875rem;
+  height: 100%;
+  // height: auto;
+}
+
+.infyn8__button--stretched {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.infyn8__button:hover {
+  background: rgba(200, 200, 200, 0.2);
+}
+
+.infyn8__icon {
+  height: 20px;
+  width: 20px;
+  stroke-width: 3px;
+}
+
+.infyn8__icon.filled {
+  fill: currentColor;
+}
+
+// Touch-primary devices: no hover state exists to reveal a hit area, so grow
+// tap targets toward the ~44px minimum instead of relying on mouse precision.
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --infyn8-thumb-size: 20px;
+    --infyn8-track-height: 4px;
+  }
+
+  .infyn8__button {
+    min-width: var(--infyn8-touch-target-size);
+    min-height: var(--infyn8-touch-target-size);
+  }
+
+  .infyn8__menu-button {
+    height: var(--infyn8-touch-target-size);
+  }
+
+  .infyn8__popper-back-button {
+    min-height: var(--infyn8-touch-target-size);
+  }
+}
+
+// Loaders
+.infyn8__buffering {
+  width: 48px;
+  height: 48px;
+  aspect-ratio: 1;
+  display: inline-block;
+  border-radius: 50%;
+  border: 5px solid #4f5051;
+  border-top-color: #dfe2e6;
+  animation: infyn8-spin 1s linear infinite;
+  // position: absolute;
+  // left: 50%;
+  // top: 50%;
+  // transform: translate(-50%, -50%);
+}
+
+// Media
+@media (max-width: 600px) {
+  .infyn8__button--icon .infyn8__icon {
+    font-size: 0.75rem;
+    width: 15px;
+    height: 15px;
+  }
+  .infyn8__button {
+    font-size: 0.75rem;
+  }
+}
+
+// Key frames
+@keyframes infyn8-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

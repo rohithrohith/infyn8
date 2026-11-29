@@ -9,7 +9,6 @@ import { getPlayerConfig } from '../playerConfig'
 
 import Controls from '../../components/video-player/control-areas/Controls'
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../constants/defaults'
-import "../../styles/video-player.scss"
 
 function VideoPlayerInner ( props: VideoPlayerProps ) {
 

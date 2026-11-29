@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 
 import './styles/global.scss'
+import './styles/video-player.scss'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
