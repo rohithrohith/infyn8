@@ -120,6 +120,31 @@ describe( '<VideoPlayer>', () => {
 			] )
 		} )
 
+		it( 'onChapterChange reports the chapter playback entered when chapters leave gaps', () => {
+			// The player fills the gaps (0-10, 60-100) with generic chapters: [filler, A, B, filler].
+			const chapters: TimelineChapter[] = [
+				{ id: 'a', title: 'A', startTime: 10, endTime: 30 },
+				{ id: 'b', title: 'B', startTime: 30, endTime: 60 },
+			]
+			const onChapterChange = vi.fn()
+			const { video, player } = renderPlayer( { onChapterChange, timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			act( () => setActiveCues( track, ['2'] ) )
+			act( () => setActiveCues( track, [] ) )
+
+			const timelineChapters = player().state.timelineChapters ?? []
+			expect( onChapterChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [
+				{ index: 1, previousIndex: -1, chapter: expect.objectContaining( { title: 'A', startTime: 10, endTime: 30 } ) },
+				{ index: 2, previousIndex: 1, chapter: expect.objectContaining( { title: 'B', startTime: 30, endTime: 60 } ) },
+				{ index: -1, previousIndex: 2, chapter: null },
+			] )
+			expect( timelineChapters[2] ).toEqual( onChapterChange.mock.calls[1][0].detail.chapter )
+			expect( player().state.currentChapterIndex ).toBe( -1 )
+		} )
+
 		it( 'calls only the latest inline handler after a re-render', async () => {
 			const first = vi.fn()
 			const second = vi.fn()

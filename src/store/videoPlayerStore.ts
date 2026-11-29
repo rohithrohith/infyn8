@@ -1205,17 +1205,20 @@ export const createVideoPlayerStore = () => {
 
 
 								if ( activeCues ) {
-									let currentChapter = -1
-									Array.from( cues || [] ).forEach( ( chapter, chIdx ) => {
-										const cueActive = activeCues.getCueById( chapter.id )
-
-										if ( cueActive ) {
-											currentChapter = chIdx
-										}
-									} )
-
 									// Read at event time; a destructure from when syncVideoTracks ran would be stale.
 									const { announcedChapterIndex, timelineChapters = [] } = get()
+
+									// An index into `timelineChapters`, not the cue list: that list also holds filler chapters for the
+									// gaps between cues, so the two only line up when the chapters leave no gaps. Matched by start time.
+									let currentChapter = -1
+									Array.from( cues || [] ).forEach( ( cue ) => {
+										if ( !activeCues.getCueById( cue.id ) ) return
+
+										const start = Math.max( 0, cue.startTime )
+										const index = timelineChapters.findIndex( ( ch ) => start >= ch.startTime && start < ch.endTime )
+										if ( index !== -1 ) currentChapter = index
+									} )
+
 									set( { currentChapterIndex: currentChapter } )
 									if ( currentChapter !== announcedChapterIndex ) {
 										set( { announcedChapterIndex: currentChapter } )
