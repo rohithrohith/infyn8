@@ -171,7 +171,9 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'volumechange', ( event ) => {
-		setState( { volume: video.muted ? 0 : video.volume, isMuted: video.muted } )
+		// `volume` stays the real level while muted; `lastVolume` is what unmuting at 0 brings back.
+		const { volume, muted } = video
+		setState( volume > 0 ? { volume, isMuted: muted, lastVolume: volume } : { volume, isMuted: muted } )
 
 		emitter.fire( 'volumechange', { volume: video.volume, muted: video.muted }, event )
 	} )

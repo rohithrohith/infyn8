@@ -14,7 +14,7 @@ export interface TimelinePreviewProps {
 
 const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
     variant = 'native',
-    src = '',
+    src,
     interval = 2,
     columns = 20,
     rows = 17,
@@ -56,7 +56,8 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                 ['--infyn8-thumb-height' as any]: `${thumbHeight}px`,
             }}
         >
-            <div className="infyn8__timeline-preview-card">
+            {/* No thumbnail without a source: an empty src makes browsers re-request the page. */}
+            {src && <div className="infyn8__timeline-preview-card">
                 {variant === 'spritesheet' ? (
                     <div
                         className="infyn8__timeline-preview-sprite"
@@ -68,8 +69,7 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                     />
                 ) : (
                     <video
-                        // An empty src makes browsers re-request the page.
-                        src={src || undefined}
+                        src={src}
                         muted
                         playsInline
                         ref={( ref ) => {
@@ -78,7 +78,7 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                         className="infyn8__timeline-preview-video"
                     />
                 )}
-            </div>
+            </div>}
             <div className="infyn8__timeline-preview-time">
                 {formatDuration( time )}
             </div>

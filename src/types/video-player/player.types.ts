@@ -6,8 +6,9 @@ import type { TapSide } from '../../utilities/video-player/helpers'
 import type { LoggerOptions } from '../../shared/logger'
 import type { SeekSource, VideoPlayerEventHandlerProps } from '../../video-player/events'
 import type { VideoPlayerInstance } from '../../video-player/instance'
-import type { KeyboardLayer, KeyboardOptions, ResolvedKeyboard } from '../../video-player/keyboard/types'
+import type { KeyboardOptions, ResolvedKeyboard } from '../../video-player/keyboard/types'
 import type Hls from 'hls.js'
+import type { ResolvedPlayerConfig } from '../../core/playerConfig'
 // loadingStatus is a boolean now (true = loading)
 
 export type ControllerOptionValue = boolean | 'disabled'
@@ -215,6 +216,11 @@ interface CustomVideoPlayerProps {
 export type VideoPlayerProps = CustomVideoPlayerProps & VideoPlayerEventHandlerProps
 	& Omit<React.ComponentPropsWithoutRef<'video'>, keyof CustomVideoPlayerProps | keyof VideoPlayerEventHandlerProps>
 
+/** The props VideoPlayer layers over configurePlayer() through `syncProps`. */
+export type VideoPlayerSyncedProps = Pick<VideoPlayerProps,
+	'classes' | 'options' | 'editOptions' | 'defaults' | 'keyboard' | 'seekStep' | 'preview' | 'controlPositions'
+	| 'narrowBreakpoint' | 'controlsHideDelay' | 'cast' | 'layout' | 'logger' | 'timelineData'>
+
 export interface VideoPlayerControlsProps {
 	classes: VideoPlayerClasses
 }
@@ -289,7 +295,10 @@ export interface VideoPlayerStoreState {
 	// Data (video state)
 	timeDisplayType: 'normal' | 'inverted'
 	playbackRate: number
+	/** The real level (0-1), also while muted. */
 	volume: number
+	/** The last audible volume; unmuting at 0 restores it (0.5 if there was none). */
+	lastVolume: number
 
 	// Timeline Custom Data (Custom UX improvements Data)
 	currentChapterIndex: number
@@ -373,22 +382,10 @@ export interface VideoPlayerStoreState {
 		/** Cancels pending auto-hide and seek-flash timers; called on unmount. */
 		clearTimers: () => void
 
-		// Config setters
-		setOptions: ( options: VideoPlayerOptions ) => void
-		setEditOptions: ( options: VideoPlayerEditOptions ) => void
-		/** Re-resolves shortcuts with `keyboard` layered over configurePlayer(). */
-		setKeyboard: ( keyboard: KeyboardLayer ) => void
-		setLoggerOptions: ( options: LoggerOptions | undefined ) => void
-		setSeekStep: ( value: number ) => void
-		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void
-		setNarrowBreakpoint: ( px: number ) => void
-		setControlsHideDelay: ( ms: number ) => void
-		setCastEnabled: ( enabled: boolean ) => void
-		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
-		setLayout: ( layout: VideoPlayerComponentsLayout ) => void
-		setDefaults: ( defaults: VideoPlayerDefaults ) => void
+		// Config
+		/** Applies `props` over `config` (and the built-ins); called by VideoPlayer whenever either changes. */
+		syncProps: ( config: ResolvedPlayerConfig, props: VideoPlayerSyncedProps ) => void
 		setTimelineEvents: ( events: TimelineEvent[] ) => void
-		setClasses: ( classes: VideoPlayerClasses ) => void
 
 		// State setters
 		setAttachmentDataLoading: ( value: boolean ) => void
@@ -414,7 +411,6 @@ export interface VideoPlayerStoreState {
 
 
 		// Timeline Custom Data (Custom UX improvements Data)
-		setTimelineData: ( chapters: TimelineChapter[], events: TimelineEvent[] ) => void
 		setTimelineChapters: ( chapters: TimelineChapter[] ) => void
 		loadChaptersFromArray: ( chapters: TimelineChapter[] ) => void
 		loadTimelineEvents: ( events: TimelineEvent[] ) => void

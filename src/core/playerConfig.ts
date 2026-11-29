@@ -82,6 +82,9 @@ const BUILT_IN_NARROW_BREAKPOINT = 600
 const BUILT_IN_CONTROLS_HIDE_DELAY = 5000
 
 let configuredPlayerConfig: PlayerConfig = {}
+// Cached so every reader (and useSyncExternalStore) sees the same object until the next configurePlayer().
+let resolvedPlayerConfig: ResolvedPlayerConfig | null = null
+const configListeners = new Set<() => void>()
 
 function mergePartialClasses (
 	a: Partial<VideoPlayerClasses> = {},
@@ -110,9 +113,24 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
 		controlPositions: { ...configuredPlayerConfig.controlPositions, ...config.controlPositions },
 	}
+	resolvedPlayerConfig = null
+	configListeners.forEach( ( listener ) => listener() )
+}
+
+/** Calls `listener` after every configurePlayer(); mounted players use it to apply config changes live. */
+export function subscribePlayerConfig ( listener: () => void ): () => void {
+	configListeners.add( listener )
+	return () => {
+		configListeners.delete( listener )
+	}
 }
 
 export function getPlayerConfig (): ResolvedPlayerConfig {
+	resolvedPlayerConfig ??= resolvePlayerConfig()
+	return resolvedPlayerConfig
+}
+
+function resolvePlayerConfig (): ResolvedPlayerConfig {
 	return {
 		classes: mergeVideoPlayerCssClasses( configuredPlayerConfig.classes, DEFAULT_VIDEO_PLAYER_CLASSES ),
 		options: { ...BUILT_IN_OPTIONS, ...configuredPlayerConfig.options },

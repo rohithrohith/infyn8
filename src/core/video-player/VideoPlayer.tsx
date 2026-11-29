@@ -1,4 +1,4 @@
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react"
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react"
 import { useShallow } from 'zustand/react/shallow'
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
@@ -8,7 +8,7 @@ import { bindMediaEvents } from '../../video-player/bindings/mediaEvents'
 import { bindEventHandlerProps, isEventHandlerProp } from '../../video-player/bindings/eventProps'
 import { bindKeyboardScope } from '../../video-player/keyboard/scope'
 import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
-import { getPlayerConfig } from '../playerConfig'
+import { getPlayerConfig, subscribePlayerConfig } from '../playerConfig'
 import { useIsNarrowPlayer } from '../useIsNarrowPlayer'
 import { useIsTouchDevice } from '../useIsTouchDevice'
 
@@ -23,39 +23,48 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const {
         src,
         poster,
-        classes: userClasses,
+        classes: classesProp,
         controls = true,
         children,
         panel,
         tracks: tracksProp = EMPTY_ARRAY,
         timelineData: timelineDataProp = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
-        options,
-        editOptions,
-        defaults,
+        options: optionsProp,
+        editOptions: editOptionsProp,
+        defaults: defaultsProp,
         keyboard: keyboardProp,
         seekStep,
-        preview,
-        controlPositions,
+        preview: previewProp,
+        controlPositions: controlPositionsProp,
         narrowBreakpoint,
         controlsHideDelay,
         cast,
-        layout,
-        logger,
+        layout: layoutProp,
+        logger: loggerProp,
         ref,
         ...extraProps
     } = props
 
-    // Inline `timelineData={{ chapters }}` / `tracks={[...]}` are new objects every render; keep the last equal one.
+    // Inline object props (`timelineData={{ chapters }}`, `options={{ ... }}`) are new every render; keep the last equal one.
     const timelineData = useStableValue( timelineDataProp, isStructurallyEqual )
     const tracks = useStableValue( tracksProp, isStructurallyEqual )
     const keyboard = useStableValue( keyboardProp, isStructurallyEqual )
+    const classesValue = useStableValue( classesProp, isStructurallyEqual )
+    const options = useStableValue( optionsProp, isStructurallyEqual )
+    const editOptions = useStableValue( editOptionsProp, isStructurallyEqual )
+    const defaults = useStableValue( defaultsProp, isStructurallyEqual )
+    const preview = useStableValue( previewProp, isStructurallyEqual )
+    const controlPositions = useStableValue( controlPositionsProp, isStructurallyEqual )
+    const layout = useStableValue( layoutProp, isStructurallyEqual )
+    const logger = useStableValue( loggerProp, isStructurallyEqual )
 
-    const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
+    // configurePlayer() after mount re-renders with the new config; props still win in syncProps.
+    const config = useSyncExternalStore( subscribePlayerConfig, getPlayerConfig, getPlayerConfig )
+    // The root's classes are needed on the first render, before syncProps has run.
+    const classes = useMemo( () => mergeVideoPlayerCssClasses( classesValue, config.classes ), [classesValue, config] )
 
     // Event handler props (onTimeUpdate, onChapterChange, custom ones) go through the emitter, never onto <video>.
     const videoProps = Object.fromEntries( Object.entries( extraProps ).filter( ( [name] ) => !isEventHandlerProp( name ) ) )
-
-    const classes = useMemo( () => mergeVideoPlayerCssClasses( userClasses, getPlayerConfig().classes ), [userClasses] )
 
     const {
         setVideoContainerRef: setContainerElement,
@@ -65,21 +74,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         destroyHls,
         loadChaptersFromArray,
         loadTimelineEvents,
-        setTimelineData,
-        setClasses,
-        setOptions,
-        setEditOptions,
-        setDefaults,
-        setKeyboard,
-        setLoggerOptions,
-        setSeekStep,
-        setControlPositions,
-        setNarrowBreakpoint,
-        setControlsHideDelay,
-        setCastEnabled,
+        syncProps,
         clearTimers,
-        setPreviewConfig,
-        setLayout,
     } = useStore( ( state ) => state.actions )
 
     const store = useVideoPlayerStoreInstance()
@@ -148,64 +144,16 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         } )
     }, [containerElement, store] )
 
+    // The one prop -> store sync. Every value is re-derived, so removing a prop falls back to configurePlayer().
     useEffect( () => {
-        setClasses( classes )
-    }, [classes] )
-
-    useEffect( () => {
-        if ( options ) setOptions( options )
-    }, [options] )
-
-    useEffect( () => {
-        if ( editOptions ) setEditOptions( editOptions )
-    }, [editOptions] )
-
-    useEffect( () => {
-        if ( defaults ) setDefaults( defaults )
-    }, [defaults] )
-
-    useEffect( () => {
-        setLoggerOptions( logger )
-    }, [logger] )
-
-    // After the logger effect, so binding errors and conflicts use this player's logger options.
-    useEffect( () => {
-        setKeyboard( keyboard )
-    }, [keyboard] )
-
-    useEffect( () => {
-        if ( seekStep ) setSeekStep( seekStep )
-    }, [seekStep] )
-
-    useEffect( () => {
-        if ( controlPositions ) setControlPositions( controlPositions )
-    }, [controlPositions] )
-
-    useEffect( () => {
-        if ( narrowBreakpoint !== undefined ) setNarrowBreakpoint( narrowBreakpoint )
-    }, [narrowBreakpoint] )
-
-    useEffect( () => {
-        if ( controlsHideDelay !== undefined ) setControlsHideDelay( controlsHideDelay )
-    }, [controlsHideDelay] )
+        syncProps( config, {
+            classes: classesValue, options, editOptions, defaults, keyboard, seekStep, preview, controlPositions,
+            narrowBreakpoint, controlsHideDelay, cast, layout, logger, timelineData,
+        } )
+    }, [syncProps, config, classesValue, options, editOptions, defaults, keyboard, seekStep, preview, controlPositions,
+        narrowBreakpoint, controlsHideDelay, cast, layout, logger, timelineData] )
 
     useEffect( () => clearTimers, [clearTimers] )
-
-    useEffect( () => {
-        if ( cast !== undefined ) setCastEnabled( cast )
-    }, [cast] )
-
-    useEffect( () => {
-        if ( preview ) setPreviewConfig( preview )
-    }, [preview] )
-
-    useEffect( () => {
-        if ( layout ) setLayout( layout )
-    }, [layout] )
-
-    useEffect( () => {
-        setTimelineData( chapters, events )
-    }, [src] )
 
     useEffect( () => {
         const { events = EMPTY_ARRAY, chapters = EMPTY_ARRAY } = timelineData
@@ -280,7 +228,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                                 id={`${trackIdPrefix}track-${index}`}
                                 key={`${track.language}_${track.src}`}
                                 kind={track.kind || "subtitles"}
-                                src={track.src}
+                                // An empty src makes browsers re-request the page.
+                                src={track.src || undefined}
                                 srcLang={track.language}
                                 label={track.label}
                                 default={track.default}

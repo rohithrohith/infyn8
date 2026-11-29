@@ -15,6 +15,7 @@ const Timeline = () => {
         duration,
         timelinePointerMetadata,
         highlightedEventId,
+        previewConfig,
         actions
     } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
@@ -23,6 +24,7 @@ const Timeline = () => {
         duration: state.duration,
         timelinePointerMetadata: state.timelinePointerMetadata,
         highlightedEventId: state.highlightedEventId,
+        previewConfig: state.previewConfig,
         actions: state.actions
     } ) ) )
 
@@ -67,7 +69,7 @@ const Timeline = () => {
                 className={classes.timeline.wrapper}
             >
 
-                <TimelinePreviewContainer />
+                <TimelinePreviewContainer {...previewConfig} />
 
                 {timelineEvents.map( evt => {
                     return (

@@ -17,7 +17,8 @@ export default function VolumeController () {
     const muteShortcuts = useAriaKeyShortcuts( 'toggleMute' )
 
     const isSilent = isMuted || volume === 0
-    const volumePercent = Math.round( volume * 100 )
+    // `volume` keeps the real level while muted; the slider shows what is heard.
+    const volumePercent = isMuted ? 0 : Math.round( volume * 100 )
 
     const { setVolume, toggleMute } = actions
 

@@ -1,9 +1,11 @@
 import { createStore } from 'zustand/vanilla'
-import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
-import { getPlayerConfig } from '../core/playerConfig'
+import { getPlayerConfig, type ResolvedPlayerConfig } from '../core/playerConfig'
+import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
+import { isStructurallyEqual } from '../shared/utils/equal'
 import { isTouchDevice } from '../core/useIsTouchDevice'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
 import { detectPlatform } from '../video-player/keyboard/binding'
@@ -148,8 +150,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 	const keyboardPlatform = detectPlatform()
 
+	// Initial state only; afterwards VideoPlayer applies the live config through syncProps.
 	const playerConfig = getPlayerConfig()
-	const initialKeyboard = resolveKeyboardOptions( [playerConfig.keyboard], logger )
+	// Not store state - the last syncProps input, so the keyboard is re-resolved only when it changes and reset can re-apply it.
+	let syncedInput: { config: ResolvedPlayerConfig, props: VideoPlayerSyncedProps } | null = null
 
 	// Not store state - a plain closure ref so syncTranscriptTrack can remove the exact
 	// listener it previously attached, not a same-named-but-different closure.
@@ -246,6 +250,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		timeDisplayType: "normal",
 		playbackRate: 1,
 		volume: 1,
+		lastVolume: 1,
 
 		// Timeline Custom Data (Custom UX improvements Data)
 		currentChapterIndex: 0,
@@ -262,7 +267,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		defaults: playerConfig.defaults,
 		options: playerConfig.options,
 		editOptions: playerConfig.editOptions,
-		keyboard: initialKeyboard,
+		keyboard: resolveKeyboardOptions( [playerConfig.keyboard], logger ),
 		seekStep: playerConfig.seekStep,
 		controlPositions: playerConfig.controlPositions,
 		narrowBreakpoint: playerConfig.narrowBreakpoint,
@@ -344,22 +349,38 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				set( { controlsVisibilityTimeoutId: null, seekFlashTimeoutId: null } )
 			},
 
-			// Configs setters
-			setClasses: ( classes ) => set( { classes } ),
-			setDefaults: ( defaults ) => set( state => ( { defaults: { ...state.defaults, ...defaults } } ) ),
-			setOptions: ( options ) => set( state => ( { options: { ...state.options, ...options } } ) ),
-			setEditOptions: ( options ) => set( state => ( { editOptions: { ...state.editOptions, ...options } } ) ),
-			setKeyboard: ( keyboard ) => set( { keyboard: resolveKeyboardOptions( [playerConfig.keyboard, keyboard], logger ) } ),
-			setLoggerOptions: ( options ) => {
-				loggerOptions = options
+			// Built-ins <- configurePlayer() <- props. Every value is recomputed, so a removed prop falls back to the config.
+			syncProps: ( config, props ) => {
+				const previous = syncedInput
+				syncedInput = { config, props }
+
+				// Before the keyboard is resolved, so binding errors and conflicts use this player's logger options.
+				loggerOptions = props.logger
+				const keyboardChanged = !previous || previous.config.keyboard !== config.keyboard || previous.props.keyboard !== props.keyboard
+
+				const { chapters, events } = props.timelineData ?? {}
+				const next: Partial<VideoPlayerStoreState> = {
+					classes: mergeVideoPlayerCssClasses( props.classes, config.classes ),
+					options: { ...config.options, ...props.options },
+					editOptions: { ...config.editOptions, ...props.editOptions },
+					defaults: { ...config.defaults, ...props.defaults },
+					seekStep: props.seekStep ?? config.seekStep,
+					controlPositions: { ...config.controlPositions, ...props.controlPositions },
+					narrowBreakpoint: props.narrowBreakpoint ?? config.narrowBreakpoint,
+					controlsHideDelay: props.controlsHideDelay ?? config.controlsHideDelay,
+					castEnabled: props.cast ?? config.cast,
+					previewConfig: props.preview ?? null,
+					layout: props.layout ?? {},
+					playbackRateOptions: config.playbackRateOptions,
+					_timelineChapters: Array.isArray( chapters ) ? chapters : EMPTY_ARRAY,
+					_timelineEvents: Array.isArray( events ) ? events : EMPTY_ARRAY,
+				}
+				if ( keyboardChanged ) next.keyboard = resolveKeyboardOptions( [config.keyboard, props.keyboard], logger )
+
+				// Equal values keep their old reference, so their subscribers don't re-render.
+				const state = get()
+				set( Object.fromEntries( Object.entries( next ).filter( ( [key, value] ) => !isStructurallyEqual( state[key as keyof VideoPlayerStoreState], value ) ) ) )
 			},
-			setSeekStep: ( value ) => set( { seekStep: value } ),
-			setControlPositions: ( positions ) => set( state => ( { controlPositions: { ...state.controlPositions, ...positions } } ) ),
-			setNarrowBreakpoint: ( px ) => set( { narrowBreakpoint: px } ),
-			setControlsHideDelay: ( ms ) => set( { controlsHideDelay: ms } ),
-			setCastEnabled: ( enabled ) => set( { castEnabled: enabled } ),
-			setPreviewConfig: ( config ) => set( { previewConfig: config } ),
-			setLayout: ( layout ) => set( { layout } ),
 
 			// State Setters
 			setLoadingStatus: ( value ) => set( { loadingStatus: value } ),
@@ -409,8 +430,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			loadDefaults: () => {
 				const { videoElement, defaults } = get()
 				if ( !videoElement ) return
-				videoElement.volume = defaults?.volume ?? 1
-				videoElement.muted = defaults?.volume === 0
+				const volume = defaults?.volume ?? 1
+				videoElement.volume = volume
+				videoElement.muted = volume === 0
+				set( { lastVolume: volume } )
 				if ( defaults?.start ) {
 					videoElement.currentTime = defaults?.start || 0
 				} else if ( typeof defaults?.start_percent === 'number' ) {
@@ -438,13 +461,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						const normalizedChapters = _normalizeTimelineChapters( chapters, get().videoDuration )
 						set( { timelineChapters: normalizedChapters } )
 					}
-			},
-
-			setTimelineData: ( chapters: TimelineChapter[] = EMPTY_ARRAY, events: TimelineEvent[] = EMPTY_ARRAY ) => {
-				set( {
-					_timelineChapters: Array.isArray( chapters ) ? chapters : EMPTY_ARRAY,
-					_timelineEvents: Array.isArray( events ) ? events : EMPTY_ARRAY,
-				} )
 			},
 
 			loadChaptersFromArray: ( customChapters ) => {
@@ -564,12 +580,18 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				if ( !videoElement ) return
 				set( { duration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0, videoDuration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0 } )
 			},
+			// Muting leaves the volume alone; a volume of 0 counts as muted.
 			toggleMute: () => {
-				const { videoElement } = get()
+				const { videoElement, lastVolume } = get()
 				if ( !videoElement ) return
-				videoElement.muted = !videoElement.muted
-				const volume = videoElement.muted ? 0 : videoElement.volume
-				set( { volume, isMuted: videoElement.muted } )
+				if ( videoElement.muted || videoElement.volume === 0 ) {
+					// Unmuting at 0 would stay silent, so it brings back the last audible volume.
+					if ( videoElement.volume === 0 ) videoElement.volume = lastVolume > 0 ? lastVolume : 0.5
+					videoElement.muted = false
+				} else {
+					videoElement.muted = true
+				}
+				set( { volume: videoElement.volume, isMuted: videoElement.muted } )
 			},
 			stepVolume: ( delta ) => {
 				const { videoElement, volume, actions } = get()
@@ -582,7 +604,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					videoElement.volume = value
 					videoElement.muted = value === 0
 				}
-				set( { volume: value, isMuted: value === 0 } )
+				set( value > 0 ? { volume: value, isMuted: false, lastVolume: value } : { volume: value, isMuted: true } )
 			},
 			togglePlay: async () => {
 				const { videoElement, actions } = get()
@@ -1328,7 +1350,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			// Reset
+			// Clears playback state, then re-applies the live config with the last props.
 			reset: () => {
+				const props = syncedInput?.props ?? {}
+				syncedInput = null
 				get().actions.clearTimers()
 				set( {
 					timelineContainerRef: null,
@@ -1363,18 +1388,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					duration: 0,
 					videoDuration: 0,
 					volume: 1,
-					defaults: playerConfig.defaults,
-					options: playerConfig.options,
-					editOptions: playerConfig.editOptions,
-					keyboard: initialKeyboard,
-					seekStep: playerConfig.seekStep,
-					controlPositions: playerConfig.controlPositions,
-					narrowBreakpoint: playerConfig.narrowBreakpoint,
-					controlsHideDelay: playerConfig.controlsHideDelay,
-					layout: {},
+					lastVolume: 1,
 					timelineEvents: [],
 					editModePossible: false,
 				} )
+				get().actions.syncProps( getPlayerConfig(), props )
 			},
 		}
 	} ) )

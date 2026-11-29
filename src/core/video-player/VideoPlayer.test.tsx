@@ -855,6 +855,19 @@ describe( '<VideoPlayer>', () => {
 			expect( screen.getByRole( 'button', { name: 'Mute' } ) ).toBeInTheDocument()
 		} )
 
+		it( 'the volume slider shows 0 while muted and the previous volume after unmuting', async () => {
+			const user = userEvent.setup()
+			renderPlayer()
+			const slider = screen.getByRole( 'slider', { name: 'Volume' } )
+			fireEvent.change( slider, { target: { value: '40' } } )
+
+			await user.click( screen.getByRole( 'button', { name: 'Mute' } ) )
+			expect( slider ).toHaveAttribute( 'aria-valuetext', '0%' )
+
+			await user.click( screen.getByRole( 'button', { name: 'Unmute' } ) )
+			expect( slider ).toHaveAttribute( 'aria-valuetext', '40%' )
+		} )
+
 		it( 'the volume slider announces the volume as a percentage', () => {
 			renderPlayer()
 			const slider = screen.getByRole( 'slider', { name: 'Volume' } )
@@ -1238,11 +1251,77 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
-	describe( 'timeline preview', () => {
-		it( 'renders the native preview video without an empty src', () => {
-			const { container } = renderPlayer()
+	describe( 'empty src attributes', () => {
+		it( 'renders no preview video until the preview prop gives it a source', () => {
+			const { container, rerenderWith } = renderPlayer()
+			expect( container.querySelector( '.infyn8__timeline-preview-video' ) ).toBeNull()
 
-			expect( container.querySelector( '.infyn8__timeline-preview-video' ) ).not.toHaveAttribute( 'src' )
+			rerenderWith( { preview: { src: 'preview.mp4' } } )
+
+			expect( container.querySelector( '.infyn8__timeline-preview-video' ) ).toHaveAttribute( 'src', 'preview.mp4' )
+		} )
+
+		it( 'renders a track with an empty src without a src attribute or React warning', () => {
+			const consoleError = vi.spyOn( console, 'error' )
+			const { container } = renderPlayer( { tracks: [{ src: '', language: 'en', label: 'English' }] } )
+
+			expect( container.querySelector( 'track' ) ).not.toHaveAttribute( 'src' )
+			expect( consoleError.mock.calls.flat().join( ' ' ) ).not.toMatch( /empty string/i )
+		} )
+	} )
+
+	// ArrowRight seeks by `seekStep`, so the distance it moves shows which value the player is using.
+	const seekForwardBy = async ( video: HTMLVideoElement ) => {
+		const from = video.currentTime
+		const root = video.closest<HTMLElement>( '[tabindex]' )
+		if ( !root ) throw new Error( 'No player root' )
+		act( () => root.focus() )
+		await userEvent.keyboard( '{ArrowRight}' )
+		return video.currentTime - from
+	}
+
+	describe( 'prop syncing', () => {
+		it( 'an equal inline options object on every render keeps the same store value', () => {
+			const { player, rerenderWith } = renderPlayer( { options: { volume: false } } )
+			const options = player().state.options
+
+			rerenderWith( { options: { volume: false } } )
+
+			expect( player().state.options ).toBe( options )
+		} )
+
+		it( 'removing a prop falls back to the default', async () => {
+			const { video, rerenderWith } = renderPlayer( { seekStep: 30 } )
+			loadMedia( video )
+			expect( await seekForwardBy( video ) ).toBe( 30 )
+
+			rerenderWith( {} )
+
+			expect( await seekForwardBy( video ) ).toBe( 10 )
+		} )
+	} )
+
+	describe( 'configurePlayer() after mount', () => {
+		afterEach( () => {
+			configurePlayer( { seekStep: undefined } )
+		} )
+
+		it( 'applies to a mounted player', async () => {
+			const { video } = renderPlayer()
+			loadMedia( video )
+
+			act( () => configurePlayer( { seekStep: 30 } ) )
+
+			expect( await seekForwardBy( video ) ).toBe( 30 )
+		} )
+
+		it( 'does not override the instance props', async () => {
+			const { video } = renderPlayer( { seekStep: 5 } )
+			loadMedia( video )
+
+			act( () => configurePlayer( { seekStep: 30 } ) )
+
+			expect( await seekForwardBy( video ) ).toBe( 5 )
 		} )
 	} )
 

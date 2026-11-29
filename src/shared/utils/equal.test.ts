@@ -17,4 +17,14 @@ describe( 'isStructurallyEqual', () => {
 		expect( isStructurallyEqual( { f: () => 1 }, { f: () => 1 } ) ).toBe( false )
 		expect( isStructurallyEqual( new Date( 0 ), new Date( 0 ) ) ).toBe( false )
 	} )
+
+	it( 'compares React elements by identity instead of walking their owner fibers', () => {
+		const owner: Record<string, unknown> = {}
+		owner.return = owner
+		const element = () => ( { $$typeof: Symbol.for( 'react.transitional.element' ), type: 'div', props: {}, _owner: owner } )
+		const same = element()
+
+		expect( isStructurallyEqual( { component: same }, { component: same } ) ).toBe( true )
+		expect( isStructurallyEqual( { component: element() }, { component: element() } ) ).toBe( false )
+	} )
 } )
