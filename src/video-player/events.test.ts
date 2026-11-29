@@ -34,6 +34,7 @@ const EXPECTED_PROP_NAMES: VideoPlayerEventPropNames = {
 	'before:ratechange': 'onBeforeRateChange',
 	'before:fullscreen': 'onBeforeFullscreen',
 	'before:pip': 'onBeforePip',
+	'before:shortcut': 'onBeforeShortcut',
 }
 
 describe( 'eventNameToPropName', () => {

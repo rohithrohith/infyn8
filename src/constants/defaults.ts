@@ -9,6 +9,12 @@ export const EMPTY_ARROW_FN = () => { }
 // Keep in sync with the 600ms animation duration at src/styles/video-player.scss:106 (infyn8-seek-flash-fade)
 export const SEEK_FLASH_DISPLAY_MS = 600
 
+// Frame-step size in seconds; the media element doesn't expose the frame rate, so 30fps is assumed.
+export const FRAME_DURATION = 1 / 30
+
+// Seconds into a chapter after which "previous chapter" restarts it instead of going to the one before.
+export const CHAPTER_RESTART_THRESHOLD = 3
+
 
 export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
     root: "infyn8",

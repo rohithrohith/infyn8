@@ -217,7 +217,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [videoElement, src, tracks] )
 
     return (
-        <div className={classes?.root} ref={setContainerElement} tabIndex={0} onKeyDown={handleKeyDown}>
+        <div className={classes?.root} ref={setContainerElement} tabIndex={0} onKeyDown={( event ) => handleKeyDown( event.nativeEvent )}>
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 

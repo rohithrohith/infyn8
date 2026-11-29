@@ -45,6 +45,7 @@ const EXPECTED = {
 	'before:ratechange': 'onBeforeRateChange',
 	'before:fullscreen': 'onBeforeFullscreen',
 	'before:pip': 'onBeforePip',
+	'before:shortcut': 'onBeforeShortcut',
 } as const
 
 type Expected = { -readonly [K in keyof typeof EXPECTED]: typeof EXPECTED[K] }

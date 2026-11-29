@@ -1,5 +1,6 @@
 import type { EventHandler, EventPropName, PlayerEvent } from '../shared/events/types'
 import type { VideoPlayerInstance } from './instance'
+import type { KeyboardAction } from './keyboard/defaults'
 import type {
 	NormalizedTrackState,
 	QualityLevel,
@@ -66,6 +67,8 @@ export interface VideoPlayerEventMap {
 	'before:ratechange': { from: number, to: number }
 	'before:fullscreen': { enter: boolean }
 	'before:pip': { enter: boolean }
+	/** `action` is a built-in action or the name of a custom one; `binding` is the matched binding as written. */
+	'before:shortcut': { action: KeyboardAction | ( string & {} ), binding: string }
 }
 
 /** An event fired by the video player. */
@@ -151,4 +154,5 @@ export const VIDEO_PLAYER_EVENT_NAMES = [
 	'before:ratechange',
 	'before:fullscreen',
 	'before:pip',
+	'before:shortcut',
 ] as const satisfies readonly ( keyof VideoPlayerEventMap )[]

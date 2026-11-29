@@ -4,29 +4,82 @@ title: Keyboard shortcuts
 
 # Keyboard shortcuts
 
+Click the player (or tab to it) and use these keys. Every binding can be changed, removed or added to; see [Configuration](#configuration).
+
 :::info In progress
 
-Keyboard shortcuts are being rebuilt. The bindings and [configuration](#configuration) below are final, but not every action runs yet, and `scope` currently behaves as `'focus'` whatever you set.
+Keyboard shortcuts are being rebuilt. Every action below runs, but `scope` currently behaves as `'focus'` whatever you set, and the shortcuts overlay (<kbd>?</kbd>) is not there yet.
 
 :::
 
-## Default bindings
+## Default shortcuts
 
-| Action | Default keys |
-| --- | --- |
-| `togglePlay` | Space, `k` |
-| `seekForward` / `seekBackward` | `ArrowRight`, `l` / `ArrowLeft`, `j` |
-| `volumeUp` / `volumeDown` | `ArrowUp` / `ArrowDown` |
-| `toggleMute` | `m` |
-| `toggleFullscreen` | `f` |
-| `togglePiP` | `p` |
-| `toggleCaptions` | `c` |
-| `seekToPercent` | `0`–`9` |
-| `seekToStart` / `seekToEnd` | `Home` / `End` |
-| `speedUp` / `speedDown` | `>` / `<` |
-| `frameForward` / `frameBackward` | `.` / `,` (only while paused) |
-| `nextChapter` / `prevChapter` | `Shift+ArrowRight` / `Shift+ArrowLeft` |
-| `showShortcuts` | `?` |
+| Action | Keys | What it does |
+| --- | --- | --- |
+| `togglePlay` | <kbd>Space</kbd>, <kbd>K</kbd> | Play or pause. |
+| `seekForward` | <kbd>→</kbd>, <kbd>L</kbd> | Seek forward by `seekStep` (10 s by default). |
+| `seekBackward` | <kbd>←</kbd>, <kbd>J</kbd> | Seek back by `seekStep`. |
+| `volumeUp` | <kbd>↑</kbd> | Volume +10%, up to 100%. |
+| `volumeDown` | <kbd>↓</kbd> | Volume −10%; at 0% the player is muted. |
+| `toggleMute` | <kbd>M</kbd> | Mute or unmute. |
+| `toggleFullscreen` | <kbd>F</kbd> | Enter or exit fullscreen. |
+| `togglePiP` | <kbd>P</kbd> | Enter or exit picture-in-picture. |
+| `toggleCaptions` | <kbd>C</kbd> | Turn captions on or off. |
+| `seekToPercent` | <kbd>0</kbd>–<kbd>9</kbd> | Seek to that tenth of the video: <kbd>3</kbd> → 30%. |
+| `seekToStart` | <kbd>Home</kbd> | Seek to the start. |
+| `seekToEnd` | <kbd>End</kbd> | Seek to the end. |
+| `speedUp` | <kbd>&gt;</kbd> | Next faster rate in `playbackRateOptions`. |
+| `speedDown` | <kbd>&lt;</kbd> | Next slower rate in `playbackRateOptions`. |
+| `frameForward` | <kbd>.</kbd> | One frame (1/30 s) forward. Only while paused. |
+| `frameBackward` | <kbd>,</kbd> | One frame (1/30 s) back. Only while paused. |
+| `nextChapter` | <kbd>Shift</kbd>+<kbd>→</kbd> | Start of the next chapter. |
+| `prevChapter` | <kbd>Shift</kbd>+<kbd>←</kbd> | Start of the current chapter; within its first 3 s, start of the previous one. |
+| `showShortcuts` | <kbd>?</kbd> | Show the shortcuts overlay. |
+
+- Keyboard seeks follow the same rules as every other seek: they fire `before:seek` with `source: 'keyboard'`, and a seek into a `playable: false` chapter is redirected. The chapter shortcuts skip `playable: false` chapters.
+- Seeks show the seek flash with the seconds actually moved.
+- A `seekToPercent` key that names a digit (`'7'`, `'Digit7'`) seeks to that tenth. Any other key you bind to it uses its position in the list: the first is 0%, the second 10%, and so on.
+
+## When shortcuts are ignored
+
+A key press runs no shortcut when:
+
+- Another handler already called `preventDefault()` on it, or it is part of IME composition (`isComposing`).
+- Focus is in a text field: an `<input>` (other than `type="range"`), `<textarea>`, `<select>` or `contenteditable` element.
+- Focus is on a slider (`<input type="range">` or `[role=slider]`) and the key is an arrow, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>PageUp</kbd> or <kbd>PageDown</kbd>. Sliders such as the volume slider keep those keys.
+- Focus is inside a menu, listbox or dialog (`[role=menu]`, `[role=listbox]`, `[role=dialog]`, except the shortcuts overlay) and the key is an arrow, <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>Escape</kbd>.
+- Focus is on a button (`<button>` or `[role=button]`) and the key is <kbd>Space</kbd> or <kbd>Enter</kbd>, so the button is pressed instead.
+- <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>⌘</kbd>/<kbd>Meta</kbd> is held and no binding uses it, so browser shortcuts such as <kbd>Ctrl</kbd>+<kbd>F</kbd> keep working.
+- The key is held down and the action is a toggle (`togglePlay`, `toggleMute`, `toggleFullscreen`, `togglePiP`, `toggleCaptions`, `showShortcuts`): toggles run once per press. Other actions, such as seeking and volume, repeat while the key is held.
+
+The focused element is read from `event.composedPath()[0]`, so a text field inside a shadow root counts too.
+
+A key press that runs a shortcut always gets `preventDefault()`, so <kbd>Space</kbd> doesn't scroll the page. So do the repeats of a held toggle key, even though they don't run it again.
+
+## Cancel or intercept a shortcut
+
+Before it runs, each shortcut fires the cancelable `before:shortcut` event with the action and the binding that matched. Call `preventDefault()` to skip it, and run something else instead if you like:
+
+```tsx
+<VideoPlayer
+  src="/video.mp4"
+  onBeforeShortcut={( e ) => {
+    // e.detail is e.g. { action: 'toggleFullscreen', binding: 'f' }
+    if ( e.detail.action === 'toggleFullscreen' && isEmbedded ) {
+      e.preventDefault()
+      openInNewTab()
+    }
+  }}
+/>
+```
+
+- `e.detail.action` is the built-in action, or the name of a [custom action](#custom-shortcuts).
+- `e.detail.binding` is the binding that matched, as you wrote it, e.g. `'k'` or `'Shift+ArrowRight'`.
+- `e.nativeEvent` is the `KeyboardEvent`.
+
+The key event's default is prevented even when you cancel the shortcut. You can also listen with `player.on( 'before:shortcut', … )` on the [player instance](./player-instance.md).
+
+To turn a shortcut off for good, [unbind it](#unbinding) instead.
 
 ## Binding format
 
@@ -170,8 +223,11 @@ Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<Vid
 - A name must not be a built-in action name such as `togglePlay`. Such an action is ignored and logged as an error; rebind built-ins with `bindings`.
 - A custom action keeps its key over a built-in one (see [Conflicts](#conflicts)).
 
+- Custom actions follow the same [rules for ignored keys](#when-shortcuts-are-ignored) and fire the same [`before:shortcut`](#cancel-or-intercept-a-shortcut), with `detail.action` set to the action name. Without `repeat: true` they run once per press, like toggles.
+- A handler that throws is caught and logged as an error under `video-player:keyboard`; it never breaks the player.
+
 :::info In progress
 
-Custom actions are configured and resolved, but key presses don't run them yet. Handling, the shortcuts overlay and a live example are coming in this release.
+Custom actions run on key presses. Showing them in the shortcuts overlay, and a live example, are coming in this release.
 
 :::

@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Icons, VideoPlayerClasses } from './defaults.types'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { ControlPosition, RightControlId } from './components.types'
@@ -418,7 +418,24 @@ export interface VideoPlayerStoreState {
 		setVolume: ( value: number ) => void
 		endSeeking: ( event: any ) => void
 		toggleTimeDisplayType: () => void
-		seekTo: ( time: number, source?: SeekSource ) => void
+		// Seeks to `time`, clamped to the duration and redirected by the seek resolvers. Like the seek actions
+		// below, returns the signed seconds actually moved (0 when cancelled by 'before:seek').
+		seekTo: ( time: number, source?: SeekSource ) => number
+		/** `percent` is 0-100. */
+		seekToPercent: ( percent: number, source?: SeekSource ) => number
+		seekToStart: ( source?: SeekSource ) => number
+		seekToEnd: ( source?: SeekSource ) => number
+		/** Steps one frame (1/30 s) forward or back; does nothing while playing. */
+		frameStep: ( direction: 1 | -1, source?: SeekSource ) => number
+		/** Seeks to the start of the next playable chapter in `timelineChapters`. */
+		nextChapter: ( source?: SeekSource ) => number
+		/** Seeks to the start of the current chapter, or of the previous one within its first 3 s. Skips unplayable chapters. */
+		prevChapter: ( source?: SeekSource ) => number
+		/** Moves to the next higher / lower value in `playbackRateOptions`. */
+		speedUp: () => void
+		speedDown: () => void
+		/** Changes the volume by `delta`, rounded to 2 decimals and clamped to 0-1. */
+		stepVolume: ( delta: number ) => void
 		togglePlay: () => Promise<void>
 		calculateDuration: () => void
 		pause: () => Promise<void>

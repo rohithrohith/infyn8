@@ -1,19 +1,18 @@
 import { createStore } from 'zustand/vanilla'
 import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
-import { EMPTY_ARRAY, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
+import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { isTouchDevice } from '../core/useIsTouchDevice'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
-import { KEYBOARD_ACTIONS } from '../video-player/keyboard/defaults'
-import { detectPlatform, matchesBinding } from '../video-player/keyboard/binding'
+import { detectPlatform } from '../video-player/keyboard/binding'
+import { handleKeyboardEvent } from '../video-player/keyboard/dispatcher'
 import { createLogger, type LoggerOptions } from '../shared/logger'
 import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
 import { createVideoPlayerInstance, type VideoPlayerInstance } from '../video-player/instance'
 import { DEFAULT_SEEK_RESOLVERS, forwardSeekRestriction, resolveSeekTarget, type SeekRequest, type SeekResolution } from '../video-player/seekResolvers'
-import type { KeyboardEvent } from 'react'
 import Hls from 'hls.js'
 // loadingStatus is a boolean now
 
@@ -135,6 +134,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	// Not store state - this instance's seeking policies, applied in order by every seek action before 'before:seek' fires.
 	const seekResolvers = [...DEFAULT_SEEK_RESOLVERS]
 	const resolveSeek = ( request: SeekRequest ): SeekResolution => resolveSeekTarget( seekResolvers, request, store.getState(), seekLogger )
+
+	const keyboardPlatform = detectPlatform()
 
 	const playerConfig = getPlayerConfig()
 	const initialKeyboard = resolveKeyboardOptions( [playerConfig.keyboard], logger )
@@ -605,6 +606,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const volume = videoElement.muted ? 0 : videoElement.volume
 				set( { volume, isMuted: videoElement.muted } )
 			},
+			stepVolume: ( delta ) => {
+				const { videoElement, volume, actions } = get()
+				const current = videoElement?.volume ?? volume
+				actions.setVolume( Math.min( 1, Math.max( 0, Math.round( ( current + delta ) * 100 ) / 100 ) ) )
+			},
 			setVolume: ( value ) => {
 				const { videoElement } = get()
 				if ( videoElement ) {
@@ -638,6 +644,16 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				} catch ( err ) {
 					logger.debug( 'pause() failed', err )
 				}
+			},
+			speedUp: () => {
+				const { playbackRate, playbackRateOptions = [], actions } = get()
+				const next = [...playbackRateOptions].sort( ( a, b ) => a - b ).find( ( rate ) => rate > playbackRate )
+				if ( next !== undefined ) actions.setPlaybackRate( next )
+			},
+			speedDown: () => {
+				const { playbackRate, playbackRateOptions = [], actions } = get()
+				const previous = [...playbackRateOptions].sort( ( a, b ) => b - a ).find( ( rate ) => rate < playbackRate )
+				if ( previous !== undefined ) actions.setPlaybackRate( previous )
 			},
 			setPlaybackRate: ( value: number ) => {
 				const { videoElement } = get()
@@ -809,9 +825,37 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const safeTime = Math.max( 0, Math.min( duration || 0, time ) )
 				const from = videoElement?.currentTime ?? currentTime
 				const { to: guardedTime } = resolveSeek( { from, to: safeTime, source } )
-				if ( emitter.fire( 'before:seek', { from, to: guardedTime, requestedTo: safeTime, source } ).defaultPrevented ) return
+				if ( emitter.fire( 'before:seek', { from, to: guardedTime, requestedTo: safeTime, source } ).defaultPrevented ) return 0
 				if ( videoElement ) videoElement.currentTime = guardedTime
 				set( { currentTime: guardedTime } )
+				return guardedTime - from
+			},
+			seekToPercent: ( percent, source = 'api' ) => {
+				const { actions, duration } = get()
+				return actions.seekTo( ( duration || 0 ) * Math.min( 100, Math.max( 0, percent ) ) / 100, source )
+			},
+			seekToStart: ( source = 'api' ) => get().actions.seekTo( 0, source ),
+			seekToEnd: ( source = 'api' ) => {
+				const { actions, duration } = get()
+				return actions.seekTo( duration || 0, source )
+			},
+			frameStep: ( direction, source = 'api' ) => {
+				const { videoElement, actions } = get()
+				if ( !videoElement?.paused ) return 0
+				return actions.seekTo( videoElement.currentTime + direction * FRAME_DURATION, source )
+			},
+			nextChapter: ( source = 'api' ) => {
+				const { videoElement, currentTime, timelineChapters = [], actions } = get()
+				const time = videoElement?.currentTime ?? currentTime
+				const next = timelineChapters.find( ( chapter ) => chapter.playable !== false && chapter.startTime > time )
+				return next ? actions.seekTo( next.startTime, source ) : 0
+			},
+			prevChapter: ( source = 'api' ) => {
+				const { videoElement, currentTime, timelineChapters = [], actions } = get()
+				const time = videoElement?.currentTime ?? currentTime
+				// Within the first seconds of a chapter, go to the one before it; later, restart the current one.
+				const previous = timelineChapters.filter( ( chapter ) => chapter.playable !== false && chapter.startTime < time - CHAPTER_RESTART_THRESHOLD ).at( -1 )
+				return previous ? actions.seekTo( previous.startTime, source ) : 0
 			},
 			handleFullScreenChange: () => {
 				const { videoContainerRef } = get()
@@ -892,57 +936,17 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					{ enabled: nextState, track: selectedTrackDetails },
 				)
 			},
-			handleKeyDown: ( event: KeyboardEvent ) => {
-				const { keyboard, videoElement, actions } = get()
-				if ( !keyboard.enabled ) return
-				const platform = detectPlatform()
-				const action = KEYBOARD_ACTIONS.find( name => keyboard.bindings[name].some( ( { parsed } ) => matchesBinding( event, parsed, platform ) ) )
-				if ( !action ) return
-				keyboardLogger.debug( `${event.key} â†’ ${action}` )
-
-				switch ( action ) {
-					case 'togglePlay':
-						event.preventDefault()
-						actions.togglePlay()
-						break
-					case 'seekForward': {
-						const appliedDelta = actions.seekPlusTen( 1, 'keyboard' )
-						if ( appliedDelta > 0 ) actions.triggerSeekFlash( 'right', Math.round( appliedDelta ) )
-						break
-					}
-					case 'seekBackward': {
-						const appliedDelta = actions.seekMinusTen( 1, 'keyboard' )
-						if ( appliedDelta > 0 ) actions.triggerSeekFlash( 'left', Math.round( appliedDelta ) )
-						break
-					}
-					case 'volumeUp': {
-						event.preventDefault()
-						if ( videoElement && videoElement.volume + 0.1 <= 1 ) {
-							actions.setVolume( videoElement.volume + 0.1 )
-						}
-						break
-					}
-					case 'volumeDown': {
-						if ( !videoElement ) break
-						event.preventDefault()
-						const nextVolume = Number( ( videoElement.volume - 0.1 ).toFixed( 1 ) )
-						if ( nextVolume >= 0 ) {
-							actions.setVolume( nextVolume )
-						}
-						break
-					}
-					case 'toggleMute':
-						actions.toggleMute()
-						break
-					case 'toggleFullscreen':
-						actions.toggleFullScreen()
-						break
-					case 'togglePiP':
-						actions.handlePiPToggle( event )
-						break
-					default:
-						break
-				}
+			handleKeyDown: ( event ) => {
+				const { keyboard, actions } = get()
+				handleKeyboardEvent( event, {
+					keyboard,
+					platform: keyboardPlatform,
+					actions,
+					player: instance,
+					logger: keyboardLogger,
+					// Replaced by the shortcuts overlay (K7).
+					onShowShortcuts: () => keyboardLogger.debug( 'The shortcuts overlay is not available yet.' ),
+				} )
 			},
 			handlePiPToggle: async () => {
 				const { videoElement } = get()
