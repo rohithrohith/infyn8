@@ -55,6 +55,13 @@ describe( 'forwardSeekRestriction', () => {
 	] as const )( 'does nothing with %s', ( _, options ) => {
 		expect( forwardSeekRestriction.resolve( request( 50, 'timeline' ), state( { options, maxTimeWatched: 30 } ) ) ).toBeUndefined()
 	} )
+
+	it( 'only accepts a boolean seekingforward', () => {
+		// @ts-expect-error `seekingforward` has no 'disabled' state.
+		const options: VideoPlayerOptions = { seekingforward: 'disabled' }
+
+		expect( options.seekingforward ).toBe( 'disabled' )
+	} )
 } )
 
 describe( 'unplayableChapterSkip', () => {

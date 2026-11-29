@@ -107,7 +107,7 @@ export interface CaptionStyles {
 export interface VideoPlayerOptions {
 	volume?: ControllerOptionValue
 	seeking?: ControllerOptionValue
-	seekingforward?: ControllerOptionValue
+	seekingforward?: boolean
 	seekPlus10?: ControllerOptionValue
 	seekMinus10?: ControllerOptionValue
 	forward?: ControllerOptionValue
