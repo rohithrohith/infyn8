@@ -146,7 +146,9 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
         return () => document.removeEventListener( 'click', handleClickOutside, true )
     }, [isOpen, onClose, anchorRef, preventPropagation] )
 
-    if ( !isOpen ) return null
+    // No `document` on the server; nothing to portal into there.
+    const target = container ?? ( typeof document === 'undefined' ? null : document.body )
+    if ( !isOpen || !target ) return null
 
 
     return createPortal(
@@ -167,6 +169,6 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
                 {children}
             </div>
         </div>,
-        container ?? document.body
+        target
     )
 }

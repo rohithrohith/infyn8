@@ -6,6 +6,7 @@ const sidebars: SidebarsConfig = {
 		'installation',
 		'quick-start',
 		'configuration',
+		'ssr',
 		{
 			type: 'category',
 			label: 'Video player',

@@ -170,7 +170,7 @@ export const Tooltip: React.FC<TooltipProps> = ( {
                 {children}
             </div>
 
-            {isVisible && Boolean( content ) &&
+            {isVisible && Boolean( content ) && typeof document !== 'undefined' &&
                 createPortal(
                     <div
                         ref={tooltipRef}

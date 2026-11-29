@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 
-import { useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useKeyboardPlatform } from '../../../core/useKeyboardPlatform'
 import { SHORTCUTS_OVERLAY_ATTRIBUTE } from '../../../video-player/keyboard/guard'
 import { getShortcutsOverlayGroups } from '../../../video-player/keyboard/overlay'
 import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
@@ -15,7 +16,7 @@ export default function ShortcutsOverlay () {
     const classes = useVideoPlayerStore( ( state ) => state.classes.shortcutsOverlay )
     const icons = useVideoPlayerStore( ( state ) => state.icons )
     const { setShortcutsOverlayOpen } = useVideoPlayerStore( ( state ) => state.actions )
-    const { platform } = useVideoPlayerStoreInstance()
+    const platform = useKeyboardPlatform()
 
     const titleId = useId()
     const dialogRef = useRef<HTMLDivElement>( null )

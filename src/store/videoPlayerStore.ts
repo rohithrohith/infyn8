@@ -148,8 +148,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	const seekResolvers = [...DEFAULT_SEEK_RESOLVERS]
 	const resolveSeek = ( request: SeekRequest ): SeekResolution => resolveSeekTarget( seekResolvers, request, store.getState(), seekLogger )
 
-	const keyboardPlatform = detectPlatform()
-
 	// Initial state only; afterwards VideoPlayer applies the live config through syncProps.
 	const playerConfig = getPlayerConfig()
 	// Not store state - the last syncProps input, so the keyboard is re-resolved only when it changes and reset can re-apply it.
@@ -912,7 +910,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const { keyboard, actions } = get()
 				handleKeyboardEvent( event, {
 					keyboard,
-					platform: keyboardPlatform,
+					platform: detectPlatform(),
 					actions,
 					player: instance,
 					logger: keyboardLogger,
@@ -1399,5 +1397,5 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 	const instance = createVideoPlayerInstance( store, emitter )
 
-	return Object.assign( store, { logger, emitter, instance, platform: keyboardPlatform } )
+	return Object.assign( store, { logger, emitter, instance } )
 }

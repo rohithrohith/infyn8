@@ -8,6 +8,7 @@ import type { Logger } from '../shared/logger'
 import type { Emitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
 import type { VideoPlayerInstance } from '../video-player/instance'
+import { useKeyboardPlatform } from '../core/useKeyboardPlatform'
 
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
 const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>( null )
@@ -66,12 +67,12 @@ export function useVideoPlayerInstance (): VideoPlayerInstance {
 
 /** The label of `action`'s first key binding, e.g. `'Space'` or `'⌘K'`, or `null` when it is unbound. Works for custom actions too. */
 export function useShortcutLabel ( action: ShortcutAction ): string | null {
-    const { platform } = useVideoPlayerStoreInstance()
+    const platform = useKeyboardPlatform()
     return useVideoPlayerStore( state => getShortcutLabel( state.keyboard, action, platform ) )
 }
 
 /** Every key binding of `action` as an `aria-keyshortcuts` value, or `undefined` when it is unbound. Works for custom actions too. */
 export function useAriaKeyShortcuts ( action: ShortcutAction ): string | undefined {
-    const { platform } = useVideoPlayerStoreInstance()
+    const platform = useKeyboardPlatform()
     return useVideoPlayerStore( state => getAriaKeyShortcuts( state.keyboard, action, platform ) )
 }

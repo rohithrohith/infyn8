@@ -6,7 +6,8 @@ import { afterEach } from 'vitest'
 afterEach( () => cleanup() )
 
 // jsdom lacks these; components call them on mount. Media stubs live in `./media`.
-if ( !window.matchMedia ) {
+// Server-rendering tests run in the node environment, where there is no `window` to patch.
+if ( typeof window !== 'undefined' && !window.matchMedia ) {
 	window.matchMedia = ( query: string ): MediaQueryList => Object.assign( new EventTarget(), {
 		matches: false,
 		media: query,
@@ -16,7 +17,7 @@ if ( !window.matchMedia ) {
 	} )
 }
 
-if ( !globalThis.ResizeObserver ) {
+if ( typeof window !== 'undefined' && !globalThis.ResizeObserver ) {
 	globalThis.ResizeObserver = class {
 		observe () {}
 		unobserve () {}
