@@ -103,16 +103,25 @@ function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPla
 	}
 }
 
-// Shared by the same three handlers - arms the 5s timer that hides the
-// controls again, unless a popper (settings/chapters menu, etc.) is open.
+// Shared by the same three handlers - arms the `controlsHideDelay` timer that
+// hides the controls again. While a popper (settings/chapters menu, etc.) is
+// open, the viewer is seeking, or playback is paused, it waits another delay
+// instead. A delay of 0 never hides them.
 function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
+	const { controlsHideDelay } = get()
+	if ( controlsHideDelay <= 0 ) return
+
 	const timeoutId = window.setTimeout( () => {
-		const { controlsContainerRef: currentRef } = get()
-		if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-			currentRef?.classList.remove( 'controls-visible' )
-		}
 		set( { controlsVisibilityTimeoutId: null } )
-	}, 5000 )
+
+		const { openPopperCount, isSeeking, draggingTime, isPaused } = get()
+		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || isPaused ) {
+			armControlsAutoHideTimer( get, set )
+			return
+		}
+
+		set( { controlsVisible: false } )
+	}, controlsHideDelay )
 
 	set( { controlsVisibilityTimeoutId: timeoutId } )
 }
@@ -196,6 +205,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 		// Data (internal)
 		mousePositionOnTimeline: { globalX: 0, timelinePercent: 0 },
+		controlsVisible: false,
 		controlsVisibilityTimeoutId: null,
 		seekFlash: null,
 		seekFlashTimeoutId: null,
@@ -253,6 +263,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		seekStep: playerConfig.seekStep,
 		controlPositions: playerConfig.controlPositions,
 		narrowBreakpoint: playerConfig.narrowBreakpoint,
+		controlsHideDelay: playerConfig.controlsHideDelay,
 		castEnabled: initial.cast ?? playerConfig.cast,
 		previewConfig: null,
 		layout: {},
@@ -371,19 +382,16 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 			// Popper visibility tracking - shared across every popper (Settings, chapters,
 			// both overflow "more" menus) so the auto-hide-controls timer only sees
-			// 'opened-popper' removed once the *last* open popper closes, not whenever
-			// any one of them does.
-			registerPopperOpen: () => {
-				const { controlsContainerRef, openPopperCount } = get()
-				const next = openPopperCount + 1
-				set( { openPopperCount: next } )
-				if ( next === 1 ) controlsContainerRef?.classList.add( 'opened-popper' )
-			},
-			registerPopperClose: () => {
-				const { controlsContainerRef, openPopperCount } = get()
-				const next = Math.max( 0, openPopperCount - 1 )
-				set( { openPopperCount: next } )
-				if ( next === 0 ) controlsContainerRef?.classList.remove( 'opened-popper' )
+			// no popper open once the *last* open popper closes, not whenever any
+			// one of them does.
+			registerPopperOpen: () => set( state => ( { openPopperCount: state.openPopperCount + 1 } ) ),
+			registerPopperClose: () => set( state => ( { openPopperCount: Math.max( 0, state.openPopperCount - 1 ) } ) ),
+
+			clearTimers: () => {
+				const { controlsVisibilityTimeoutId, seekFlashTimeoutId } = get()
+				if ( controlsVisibilityTimeoutId ) window.clearTimeout( controlsVisibilityTimeoutId )
+				if ( seekFlashTimeoutId ) window.clearTimeout( seekFlashTimeoutId )
+				set( { controlsVisibilityTimeoutId: null, seekFlashTimeoutId: null } )
 			},
 
 			// Configs setters
@@ -398,6 +406,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			setSeekStep: ( value ) => set( { seekStep: value } ),
 			setControlPositions: ( positions ) => set( state => ( { controlPositions: { ...state.controlPositions, ...positions } } ) ),
 			setNarrowBreakpoint: ( px ) => set( { narrowBreakpoint: px } ),
+			setControlsHideDelay: ( ms ) => set( { controlsHideDelay: ms } ),
 			setCastEnabled: ( enabled ) => set( { castEnabled: enabled } ),
 			setPreviewConfig: ( config ) => set( { previewConfig: config } ),
 			setLayout: ( layout ) => set( { layout } ),
@@ -1056,15 +1065,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					clearControlsAutoHideTimer( get, set )
 
-					const { controlsContainerRef } = get()
-
-					if (
-						controlsContainerRef &&
-						!controlsContainerRef.classList.contains( 'controls-visible' ) &&
-						!controlsContainerRef.classList.contains( 'opened-popper' )
-					) {
-						controlsContainerRef.classList.add( 'controls-visible' )
-					}
+					if ( !get().controlsVisible ) set( { controlsVisible: true } )
 
 					if ( event.type !== 'mouseenter' ) {
 						armControlsAutoHideTimer( get, set )
@@ -1081,18 +1082,14 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				// directly, instead of the hover-driven reveal above. See the
 				// touch guard at the top of handlePointerEnter.
 				handleInteractionAreaTap: () => {
-					const { controlsContainerRef } = get()
-
-					if ( !controlsContainerRef ) return
-
 					clearControlsAutoHideTimer( get, set )
 
-					if ( controlsContainerRef.classList.contains( 'controls-visible' ) ) {
-						controlsContainerRef.classList.remove( 'controls-visible' )
+					if ( get().controlsVisible ) {
+						set( { controlsVisible: false } )
 						return
 					}
 
-					controlsContainerRef.classList.add( 'controls-visible' )
+					set( { controlsVisible: true } )
 					armControlsAutoHideTimer( get, set )
 				},
 
@@ -1381,7 +1378,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			// Reset
-			reset: () =>
+			reset: () => {
+				get().actions.clearTimers()
 				set( {
 					timelineContainerRef: null,
 					controlsContainerRef: null,
@@ -1398,6 +1396,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					isPaused: true,
 					controls: true,
 					error: null,
+					controlsVisible: false,
 					controlsVisibilityTimeoutId: null,
 					seekFlash: null,
 					seekFlashTimeoutId: null,
@@ -1421,10 +1420,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					seekStep: playerConfig.seekStep,
 					controlPositions: playerConfig.controlPositions,
 					narrowBreakpoint: playerConfig.narrowBreakpoint,
+					controlsHideDelay: playerConfig.controlsHideDelay,
 					layout: {},
 					timelineEvents: [],
 					editModePossible: false,
-				} ),
+				} )
+			},
 		}
 	} ) )
 

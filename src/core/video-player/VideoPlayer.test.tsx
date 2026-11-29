@@ -583,6 +583,146 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'controls auto-hide', () => {
+		beforeEach( () => {
+			vi.useFakeTimers()
+		} )
+
+		afterEach( () => {
+			vi.useRealTimers()
+		} )
+
+		const rootOf = ( player: VideoPlayerInstance ): HTMLElement => {
+			if ( !player.container ) throw new Error( 'No player root' )
+			return player.container
+		}
+
+		const partOf = ( root: HTMLElement, selector: string ): HTMLElement => {
+			const element = root.querySelector<HTMLElement>( selector )
+			if ( !element ) throw new Error( `No ${selector} in the player` )
+			return element
+		}
+
+		// A mouse moving over the controls reveals them and arms the auto-hide timer.
+		const hover = ( root: HTMLElement ) => fireEvent.pointerMove( partOf( root, '.infyn8__controls-container' ) )
+
+		const wait = ( ms: number ) => act( () => { vi.advanceTimersByTime( ms ) } )
+
+		it( 'hide after the delay once playing', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+			fire( video, 'play' )
+
+			hover( root )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+
+			wait( 4999 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+			wait( 1 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'stay while paused, then hide once playback resumes', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+
+			hover( root )
+			wait( 20000 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+
+			fire( video, 'play' )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'stay while a menu is open', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'play' )
+			hover( root )
+
+			fireEvent.click( screen.getByRole( 'button', { name: 'Settings' } ) )
+			expect( root ).toHaveAttribute( 'data-popper-open' )
+			wait( 20000 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+
+			fireEvent.click( screen.getByRole( 'button', { name: 'Settings' } ) )
+			expect( root ).not.toHaveAttribute( 'data-popper-open' )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'controlsHideDelay sets the delay, and 0 never hides them', () => {
+			const { video, player, rerenderWith } = renderPlayer( { controlsHideDelay: 1000 } )
+			const root = rootOf( player() )
+			fire( video, 'play' )
+
+			hover( root )
+			wait( 1000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+
+			rerenderWith( { controlsHideDelay: 0 } )
+			hover( root )
+			wait( 60000 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'a touch tap on the video toggles them', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'play' )
+			const area = partOf( root, '[data-infyn8-interaction-area]' )
+			// A single tap is confirmed once the 300ms double-tap window has passed.
+			const tap = () => {
+				fireEvent.pointerDown( area, { pointerType: 'touch' } )
+				fireEvent.click( area )
+				wait( 400 )
+			}
+
+			tap()
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+
+			tap()
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'clear the timer on unmount', () => {
+			const { video, player, unmount } = renderPlayer()
+			fire( video, 'play' )
+			hover( rootOf( player() ) )
+			expect( vi.getTimerCount() ).toBeGreaterThan( 0 )
+
+			unmount()
+
+			expect( vi.getTimerCount() ).toBe( 0 )
+		} )
+
+		it( 'are independent for two players', () => {
+			const refA: PlayerRef = createRef()
+			const refB: PlayerRef = createRef()
+			render(
+				<>
+					<VideoPlayer ref={refA} src="a.mp4" />
+					<VideoPlayer ref={refB} src="b.mp4" controlsHideDelay={0} />
+				</>,
+			)
+			const rootA = rootOf( instanceOf( refA ) )
+			const rootB = rootOf( instanceOf( refB ) )
+			fire( videoOf( instanceOf( refA ) ), 'play' )
+			fire( videoOf( instanceOf( refB ) ), 'play' )
+
+			hover( rootA )
+			expect( rootA ).toHaveAttribute( 'data-controls-visible' )
+			expect( rootB ).not.toHaveAttribute( 'data-controls-visible' )
+
+			hover( rootB )
+			wait( 5000 )
+			expect( rootA ).not.toHaveAttribute( 'data-controls-visible' )
+			expect( rootB ).toHaveAttribute( 'data-controls-visible' )
+		} )
+	} )
+
 	describe( 'fullscreen', () => {
 		let fullscreenElement: Element | null
 

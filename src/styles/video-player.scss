@@ -186,7 +186,7 @@
       }
 
       // Double-tap seek indicator (feature 11d) - deliberately outside the
-      // controls-visible rules above, so it flashes whether controls are
+      // data-controls-visible rules above, so it flashes whether controls are
       // shown or hidden.
       .infyn8__seek-flash {
         position: absolute;
@@ -233,14 +233,14 @@
       opacity: 0;
     }
 
-    &.opened-popper .infyn8__timeline-and-control-bar,
-    &.controls-visible .infyn8__timeline-and-control-bar {
+    [data-popper-open] & .infyn8__timeline-and-control-bar,
+    [data-controls-visible] & .infyn8__timeline-and-control-bar {
       max-height: 300px;
       opacity: 1;
     }
 
-    &.opened-popper .infyn8__centered-play-pause-btn,
-    &.controls-visible .infyn8__centered-play-pause-btn {
+    [data-popper-open] & .infyn8__centered-play-pause-btn,
+    [data-controls-visible] & .infyn8__centered-play-pause-btn {
       opacity: 1;
       pointer-events: auto;
     }
@@ -252,8 +252,8 @@
       pointer-events: none;
     }
 
-    &.opened-popper .infyn8__top-right-controls,
-    &.controls-visible .infyn8__top-right-controls {
+    [data-popper-open] & .infyn8__top-right-controls,
+    [data-controls-visible] & .infyn8__top-right-controls {
       opacity: 1;
       pointer-events: auto;
     }
@@ -826,7 +826,7 @@
 // than being scoped inside the (hover: none) and (pointer: coarse) block
 // above. Its show/hide-with-the-controls opacity lives with
 // .infyn8__timeline-and-control-bar's near the top of this file, since both
-// follow the same controls-visible/opened-popper state.
+// follow the same data-controls-visible/data-popper-open state.
 .infyn8__centered-play-pause-btn {
   position: absolute;
   top: calc(50% + 32px);

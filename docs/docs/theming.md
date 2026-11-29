@@ -49,6 +49,8 @@ page style independently. These attributes are part of the public styling API.
 | `data-fullscreen` | This player is in fullscreen. |
 | `data-pip` | The video is in picture-in-picture. |
 | `data-captions` | Captions are turned on. |
+| `data-controls-visible` | The controls are shown. See [Controls auto-hide](#controls-auto-hide). |
+| `data-popper-open` | A menu (settings, playback speed, chapters) is open. The built-in styles keep the controls shown while it is. |
 | `data-error` | The media failed to load or play. |
 | `data-touch` | The device is touch-primary (`(hover: none) and (pointer: coarse)`). |
 | `data-narrow` | The controls are narrower than the `narrowBreakpoint` prop. |
@@ -68,4 +70,24 @@ page style independently. These attributes are part of the public styling API.
 .infyn8[data-error] {
   outline: 2px solid crimson;
 }
+
+/* Hide the cursor along with the controls. */
+.infyn8[data-playing]:not([data-controls-visible]) {
+  cursor: none;
+}
+```
+
+### Controls auto-hide
+
+Moving the pointer over the player, or tapping the video on a touch device, shows the
+controls and sets `data-controls-visible`. After `controlsHideDelay` milliseconds without
+activity they hide again (default `5000`). They stay shown while playback is paused, while
+the viewer is seeking, and while a menu is open; on touch, another tap hides them right away.
+
+```tsx
+// Every player
+configurePlayer( { controlsHideDelay: 3000 } )
+
+// One player; overrides configurePlayer(). 0 never hides the controls.
+<VideoPlayer src="video.mp4" controlsHideDelay={0} />
 ```

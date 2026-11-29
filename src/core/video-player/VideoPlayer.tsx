@@ -38,6 +38,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         preview,
         controlPositions,
         narrowBreakpoint,
+        controlsHideDelay,
         cast,
         layout,
         logger,
@@ -75,7 +76,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setSeekStep,
         setControlPositions,
         setNarrowBreakpoint,
+        setControlsHideDelay,
         setCastEnabled,
+        clearTimers,
         setPreviewConfig,
         setLayout,
     } = useStore( ( state ) => state.actions )
@@ -106,6 +109,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         pip: state.isPiPActive,
         captions: state.areCaptionsEnabled,
         error: Boolean( state.error ),
+        controlsVisible: state.controlsVisible,
+        popperOpen: state.openPopperCount > 0,
     } ) ) )
     const isTouch = useIsTouchDevice()
     const isNarrow = useIsNarrowPlayer()
@@ -198,6 +203,12 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [narrowBreakpoint] )
 
     useEffect( () => {
+        if ( controlsHideDelay !== undefined ) setControlsHideDelay( controlsHideDelay )
+    }, [controlsHideDelay] )
+
+    useEffect( () => clearTimers, [clearTimers] )
+
+    useEffect( () => {
         if ( cast !== undefined ) setCastEnabled( cast )
     }, [cast] )
 
@@ -263,6 +274,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             data-fullscreen={mediaState.fullscreen || undefined}
             data-pip={mediaState.pip || undefined}
             data-captions={mediaState.captions || undefined}
+            data-controls-visible={mediaState.controlsVisible || undefined}
+            data-popper-open={mediaState.popperOpen || undefined}
             data-error={mediaState.error || undefined}
             data-touch={isTouch || undefined}
             data-narrow={isNarrow || undefined}

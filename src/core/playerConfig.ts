@@ -18,6 +18,7 @@ export interface ResolvedPlayerConfig {
 	behaviorFlags: Record<string, boolean>
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
+	controlsHideDelay: number
 	cast: boolean
 }
 
@@ -36,6 +37,8 @@ export interface PlayerConfig {
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
 	/** Player width in px below which 'top' controls move to the top-right row. */
 	narrowBreakpoint?: number
+	/** Ms of inactivity before the controls hide. Default 5000; `0` never hides them. */
+	controlsHideDelay?: number
 	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default. */
 	cast?: boolean
 }
@@ -75,6 +78,8 @@ const BUILT_IN_CONTROL_POSITIONS: Record<RightControlId, ControlPosition> = {
 }
 
 const BUILT_IN_NARROW_BREAKPOINT = 600
+
+const BUILT_IN_CONTROLS_HIDE_DELAY = 5000
 
 let configuredPlayerConfig: PlayerConfig = {}
 
@@ -119,6 +124,7 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
 		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
 		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,
+		controlsHideDelay: configuredPlayerConfig.controlsHideDelay ?? BUILT_IN_CONTROLS_HIDE_DELAY,
 		cast: configuredPlayerConfig.cast ?? false,
 	}
 }

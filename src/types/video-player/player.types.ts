@@ -197,6 +197,8 @@ interface CustomVideoPlayerProps {
 	preview?: Partial<TimelinePreviewProps>
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
 	narrowBreakpoint?: number
+	/** Ms of inactivity before the controls hide; overrides configurePlayer(). Default 5000, `0` never hides them. */
+	controlsHideDelay?: number
 	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default; overrides configurePlayer(). */
 	cast?: boolean
 	layout?: VideoPlayerComponentsLayout,
@@ -251,6 +253,8 @@ export interface VideoPlayerStoreState {
 
 	// Data (internal)
 	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }
+	/** The controls are shown (rendered as `data-controls-visible` on the player root). */
+	controlsVisible: boolean
 	controlsVisibilityTimeoutId: number | null
 	seekFlash: SeekFlashState | null
 	seekFlashTimeoutId: number | null
@@ -309,6 +313,7 @@ export interface VideoPlayerStoreState {
 	seekStep: number
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
+	controlsHideDelay: number
 	castEnabled: boolean
 	previewConfig: Partial<TimelinePreviewProps> | null
 	layout: VideoPlayerComponentsLayout
@@ -363,6 +368,8 @@ export interface VideoPlayerStoreState {
 		// Popper visibility tracking
 		registerPopperOpen: () => void
 		registerPopperClose: () => void
+		/** Cancels pending auto-hide and seek-flash timers; called on unmount. */
+		clearTimers: () => void
 
 		// Config setters
 		setOptions: ( options: VideoPlayerOptions ) => void
@@ -373,6 +380,7 @@ export interface VideoPlayerStoreState {
 		setSeekStep: ( value: number ) => void
 		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void
 		setNarrowBreakpoint: ( px: number ) => void
+		setControlsHideDelay: ( ms: number ) => void
 		setCastEnabled: ( enabled: boolean ) => void
 		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
 		setLayout: ( layout: VideoPlayerComponentsLayout ) => void
