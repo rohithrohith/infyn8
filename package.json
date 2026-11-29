@@ -1,6 +1,5 @@
 {
-	"name": "buffed-renderer",
-	"private": true,
+	"name": "@infyn8/react",
 	"version": "0.0.0",
 	"type": "module",
 	"main": "./dist/index.cjs",
@@ -16,12 +15,16 @@
 	"files": [
 		"dist"
 	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
 		"dev": "vite --host",
 		"build": "tsup",
 		"build:demo": "vite build",
 		"docs": "typedoc",
-		"lint": "eslint ."
+		"lint": "eslint .",
+		"typecheck": "tsc -p tsconfig.app.json --noEmit"
 	},
 	"dependencies": {
 		"hls.js": "^1.6.16",

@@ -33,7 +33,7 @@ export function resolveKeyBindings ( ...layers: Array<Partial<KeyBindingsMap> | 
 			const existingAction = actionsByKey[key]
 			if ( process.env.NODE_ENV !== 'production' && existingAction && existingAction !== action ) {
 				console.warn(
-					`[buffed-renderer] Key binding conflict: "${key}" was bound to "${existingAction}", now reassigned to "${action}".`
+					`[infyn8] Key binding conflict: "${key}" was bound to "${existingAction}", now reassigned to "${action}".`
 				)
 			}
 			actionsByKey[key] = action

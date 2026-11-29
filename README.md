@@ -1,5 +1,10 @@
-# Buffed-renderer
+# infyn8
 I simple open-source react npm package which provide highly customizable Video Player, Audio Player and Image renderers.
+
+## Install
+```sh
+npm i @infyn8/react
+```
 
 ## Stack
 - React

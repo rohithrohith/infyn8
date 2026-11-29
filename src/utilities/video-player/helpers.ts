@@ -7,13 +7,13 @@ import type { ControlPosition, RightControlId } from '../../types/video-player/c
 
 
 export const captionSettingsToCssVarsMap = {
-    fontFamily: "--caption-font-family",
-    fontSize: "--caption-size",
-    padding: "--caption-padding",
-    color: "--caption-color",
-    bgColor: "--caption-bg",
-    bgOpacity: "--caption-bg-opacity",
-    captionOpacity: "--caption-opacity",
+    fontFamily: "--infyn8-caption-font-family",
+    fontSize: "--infyn8-caption-size",
+    padding: "--infyn8-caption-padding",
+    color: "--infyn8-caption-color",
+    bgColor: "--infyn8-caption-bg",
+    bgOpacity: "--infyn8-caption-bg-opacity",
+    captionOpacity: "--infyn8-caption-opacity",
 }
 
 export const _normalizeTimelineChapters = (

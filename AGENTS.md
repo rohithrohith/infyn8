@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this project.
 
 ## What this is
 
-`buffed-renderer` is an open-source React package providing highly customizable
+`infyn8` (`@infyn8/react`) is an open-source React package providing highly customizable
 Video Player, Audio Player, and Image renderer components. The video player is
 ejectable and supports chapters, timeline events, captions, transcripts, and
 other features expected of a modern player.

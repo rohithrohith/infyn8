@@ -6,159 +6,159 @@ export const EMPTY_OBJECT = {}
 export const EMPTY_ARROW_FN = () => { }
 
 // How long the seek-amount flash (double-tap and keyboard seeks) stays on screen.
-// Keep in sync with the 600ms animation duration at src/styles/video-player.scss:106 (buf-ren-seek-flash-fade)
+// Keep in sync with the 600ms animation duration at src/styles/video-player.scss:106 (infyn8-seek-flash-fade)
 export const SEEK_FLASH_DISPLAY_MS = 600
 
 
 export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
-    root: "buf-ren",
-    video: "buf-ren__video",
-    videoPlayerWrapper: "buf-ren__wrapper",
+    root: "infyn8",
+    video: "infyn8__video",
+    videoPlayerWrapper: "infyn8__wrapper",
 
     // Controls and timeline
-    timelineAndControlBar: "buf-ren__timeline-and-control-bar",
-    defaultInteractionArea: "buf-ren__interactive-area",
-    seekBlockLeft: "buf-ren__seek-block--left",
-    seekBlockRight: "buf-ren__seek-block--right",
+    timelineAndControlBar: "infyn8__timeline-and-control-bar",
+    defaultInteractionArea: "infyn8__interactive-area",
+    seekBlockLeft: "infyn8__seek-block--left",
+    seekBlockRight: "infyn8__seek-block--right",
 
     // Controls
-    controlsContainer: "buf-ren__controls-container",
-    controlBtnsGroup: "buf-ren__control-btns-group",
+    controlsContainer: "infyn8__controls-container",
+    controlBtnsGroup: "infyn8__control-btns-group",
 
     // Double-tap seek indicator (feature 11d)
     seekFlash: {
-        root: "buf-ren__seek-flash",
-        left: "buf-ren__seek-flash--left",
-        right: "buf-ren__seek-flash--right",
-        icon: "buf-ren__seek-flash-icon",
-        label: "buf-ren__seek-flash-label",
+        root: "infyn8__seek-flash",
+        left: "infyn8__seek-flash--left",
+        right: "infyn8__seek-flash--right",
+        icon: "infyn8__seek-flash-icon",
+        label: "infyn8__seek-flash-label",
     },
-    controlsRight: "buf-ren__controls--right",
-    controlsLeft: "buf-ren__controls--left",
-    controlBar: "buf-ren__control-bar",
-    controlBarNarrow: "buf-ren__control-bar--narrow",
-    controlBarTop: "buf-ren__control-bar-top",
-    controlsTopLeft: "buf-ren__controls-top--left",
-    controlsTopRight: "buf-ren__controls-top--right",
-    topRightControls: "buf-ren__top-right-controls",
-    chaptersButton: "buf-ren__chapters-button",
+    controlsRight: "infyn8__controls--right",
+    controlsLeft: "infyn8__controls--left",
+    controlBar: "infyn8__control-bar",
+    controlBarNarrow: "infyn8__control-bar--narrow",
+    controlBarTop: "infyn8__control-bar-top",
+    controlsTopLeft: "infyn8__controls-top--left",
+    controlsTopRight: "infyn8__controls-top--right",
+    topRightControls: "infyn8__top-right-controls",
+    chaptersButton: "infyn8__chapters-button",
 
     // Timeline
     timeline: {
-        root: "buf-ren__timeline",
-        wrapper: "buf-ren__timeline-wrapper",
-        timelineChapters: "buf-ren__timeline-chapters",
-        chapterContainer: "buf-ren__timeline-chapter-container",
-        chapterBlock: "buf-ren__timeline-chapter-block",
-        chapterLocked: "buf-ren__timeline-chapter-locked",
-        chapterSeparator: "buf-ren__timeline-chapter-seperator",
-        buffer: "buf-ren__timeline-buffer",
-        progress: "buf-ren__timeline-progress",
-        currentTimeMarker: "buf-ren__timeline-marker",
-        eventMarker: "buf-ren__timeline-event-marker"
+        root: "infyn8__timeline",
+        wrapper: "infyn8__timeline-wrapper",
+        timelineChapters: "infyn8__timeline-chapters",
+        chapterContainer: "infyn8__timeline-chapter-container",
+        chapterBlock: "infyn8__timeline-chapter-block",
+        chapterLocked: "infyn8__timeline-chapter-locked",
+        chapterSeparator: "infyn8__timeline-chapter-seperator",
+        buffer: "infyn8__timeline-buffer",
+        progress: "infyn8__timeline-progress",
+        currentTimeMarker: "infyn8__timeline-marker",
+        eventMarker: "infyn8__timeline-event-marker"
     },
 
     playbackController: {
-        root: "buf-ren__playback-controller",
-        popper: "buf-ren__playback-controller-popper"
+        root: "infyn8__playback-controller",
+        popper: "infyn8__playback-controller-popper"
     },
 
     volumeController: {
-        root: 'buf-ren__volume-controller',
-        sliderInputContainer: 'buf-ren__volume-controller-slider'
+        root: 'infyn8__volume-controller',
+        sliderInputContainer: 'infyn8__volume-controller-slider'
     },
 
     settings: {
-        root: "buf-ren__settings-root",
-        popper: "buf-ren__popper buf-ren__settings-popper",
-        backToMenuMenuBtn: "buf-ren__back-btn",
-        menuHeader: "buf-ren__settings-menu-header",
-        subMenu: "buf-ren__settings-submenu",
+        root: "infyn8__settings-root",
+        popper: "infyn8__popper infyn8__settings-popper",
+        backToMenuMenuBtn: "infyn8__back-btn",
+        menuHeader: "infyn8__settings-menu-header",
+        subMenu: "infyn8__settings-submenu",
     },
 
     captions: {
-        root: 'buf-ren__captions-root',
-        captionsText: 'buf-ren__captions-text',
-        captionsContainer: 'buf-ren__captions-container',
+        root: 'infyn8__captions-root',
+        captionsText: 'infyn8__captions-text',
+        captionsContainer: 'infyn8__captions-container',
     },
 
     chaptersList: {
-        root: "buf-ren__chapters-list",
-        item: "buf-ren__chapters-list-item",
-        itemLocked: "buf-ren__chapters-list-item-locked",
-        itemActive: "buf-ren__chapters-list-item-active",
-        itemThumbnail: "buf-ren__chapters-list-item-thumbnail",
-        itemContent: "buf-ren__chapters-list-item-content",
-        itemTitle: "buf-ren__chapters-list-item-title",
-        itemTime: "buf-ren__chapters-list-item-time",
-        itemDescription: "buf-ren__chapters-list-item-description",
-        popper: "buf-ren__popper buf-ren__chapters-popper",
-        overlayHeader: "buf-ren__chapters-overlay-header",
-        overlayTitle: "buf-ren__chapters-overlay-title",
-        closeButton: "buf-ren__chapters-overlay-close",
+        root: "infyn8__chapters-list",
+        item: "infyn8__chapters-list-item",
+        itemLocked: "infyn8__chapters-list-item-locked",
+        itemActive: "infyn8__chapters-list-item-active",
+        itemThumbnail: "infyn8__chapters-list-item-thumbnail",
+        itemContent: "infyn8__chapters-list-item-content",
+        itemTitle: "infyn8__chapters-list-item-title",
+        itemTime: "infyn8__chapters-list-item-time",
+        itemDescription: "infyn8__chapters-list-item-description",
+        popper: "infyn8__popper infyn8__chapters-popper",
+        overlayHeader: "infyn8__chapters-overlay-header",
+        overlayTitle: "infyn8__chapters-overlay-title",
+        closeButton: "infyn8__chapters-overlay-close",
     },
 
     transcript: {
-        root: "buf-ren__transcript",
-        item: "buf-ren__transcript-item",
-        itemActive: "buf-ren__transcript-item-active",
-        itemTime: "buf-ren__transcript-item-time",
-        itemText: "buf-ren__transcript-item-text",
+        root: "infyn8__transcript",
+        item: "infyn8__transcript-item",
+        itemActive: "infyn8__transcript-item-active",
+        itemTime: "infyn8__transcript-item-time",
+        itemText: "infyn8__transcript-item-text",
     },
 
     popper: {
-        wrapper: "buf-ren__popper-wrapper",
-        root: "buf-ren__popper"
+        wrapper: "infyn8__popper-wrapper",
+        root: "infyn8__popper"
     },
 
-    playPauseIndicator: "buf-ren__play-pause-indicator",
+    playPauseIndicator: "infyn8__play-pause-indicator",
 
-    header: "buf-ren__header",
-    videoTitle: "buf-ren__title",
+    header: "infyn8__header",
+    videoTitle: "infyn8__title",
 
-    ctaOverlay: "buf-ren__cta-overlay",
+    ctaOverlay: "infyn8__cta-overlay",
 
-    icon: "buf-ren__icon",
+    icon: "infyn8__icon",
 
     // Common
-    bufferLoader: "buf-ren__buffering",
+    bufferLoader: "infyn8__buffering",
 
     // buttons
     sliderInput: {
-        sliderWrapper: "buf-ren__volume-slider-wrapper",
-        virtualSliderTrack: "buf-ren__volume-virtual-slider",
-        slider: "buf-ren__volume-slider",
+        sliderWrapper: "infyn8__volume-slider-wrapper",
+        virtualSliderTrack: "infyn8__volume-virtual-slider",
+        slider: "infyn8__volume-slider",
     },
 
     buttons: {
-        centeredPlayPauseBtn: "buf-ren__button buf-ren__centered-play-pause-btn",
-        stretchedIconButton: "buf-ren__button buf-ren__button--stretched",
-        iconButton: "buf-ren__button buf-ren__button--icon",
-        button: "buf-ren__button buf-ren__button--text buf-ren__button--stretched",
+        centeredPlayPauseBtn: "infyn8__button infyn8__centered-play-pause-btn",
+        stretchedIconButton: "infyn8__button infyn8__button--stretched",
+        iconButton: "infyn8__button infyn8__button--icon",
+        button: "infyn8__button infyn8__button--text infyn8__button--stretched",
     },
 
     menuList: {
-        root: "buf-ren__menu-list",
-        menuButton: "buf-ren__menu-button",
-        menuButtonLabel: "buf-ren__menu-button-label",
-        menuButtonSubtext: "buf-ren__menu-button-subtext",
-        menuButtonSelected: "buf-ren__menu-button--selected",
-        menuDisplayedValue: "buf-ren__menu-button-value",
-        menuItemIcon: "buf-ren__menu-button-icon",
-        menuItemSelectedCheck: "buf-ren__menu-button-check-icon"
+        root: "infyn8__menu-list",
+        menuButton: "infyn8__menu-button",
+        menuButtonLabel: "infyn8__menu-button-label",
+        menuButtonSubtext: "infyn8__menu-button-subtext",
+        menuButtonSelected: "infyn8__menu-button--selected",
+        menuDisplayedValue: "infyn8__menu-button-value",
+        menuItemIcon: "infyn8__menu-button-icon",
+        menuItemSelectedCheck: "infyn8__menu-button-check-icon"
     },
     tooltip: {
-        root: "buf-ren__tooltip",
-        triggerWrapper: "buf-ren__tooltip-trigger",
-        content: "buf-ren__tooltip-content",
-        shortcutsGroup: "buf-ren__tooltip-shortcuts",
-        separator: "buf-ren__tooltip-separator",
-        shortcutKeyCombo: "buf-ren__tooltip-key-combo",
-        keyBadge: "buf-ren__tooltip-key",
-        top: "buf-ren__tooltip--top",
-        bottom: "buf-ren__tooltip--bottom",
-        left: "buf-ren__tooltip--left",
-        right: "buf-ren__tooltip--right",
+        root: "infyn8__tooltip",
+        triggerWrapper: "infyn8__tooltip-trigger",
+        content: "infyn8__tooltip-content",
+        shortcutsGroup: "infyn8__tooltip-shortcuts",
+        separator: "infyn8__tooltip-separator",
+        shortcutKeyCombo: "infyn8__tooltip-key-combo",
+        keyBadge: "infyn8__tooltip-key",
+        top: "infyn8__tooltip--top",
+        bottom: "infyn8__tooltip--bottom",
+        left: "infyn8__tooltip--left",
+        right: "infyn8__tooltip--right",
     }
 
 }

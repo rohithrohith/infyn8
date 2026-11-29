@@ -156,7 +156,7 @@ export const Tooltip: React.FC<TooltipProps> = ( {
         <>
             <div
                 ref={triggerRef}
-                className={classes?.tooltip?.triggerWrapper || "buf-ren__tooltip-trigger"}
+                className={classes?.tooltip?.triggerWrapper || "infyn8__tooltip-trigger"}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={hideTooltip}
                 onFocus={handleFocus}
@@ -186,25 +186,25 @@ export const Tooltip: React.FC<TooltipProps> = ( {
                         )}
                     >
                         {/* Tooltip Text / JSX Content */}
-                        <span className={classes?.tooltip?.content || "buf-ren__tooltip-content"}>
+                        <span className={classes?.tooltip?.content || "infyn8__tooltip-content"}>
                             {content}
                         </span>
 
                         {/* Shortcuts */}
                         {shortcuts.length > 0 && (
-                            <div className={classes?.tooltip?.shortcutsGroup || "buf-ren__tooltip-shortcuts"}>
+                            <div className={classes?.tooltip?.shortcutsGroup || "infyn8__tooltip-shortcuts"}>
                                 {shortcuts.map( ( shortcut, comboIndex ) => (
                                     <React.Fragment key={comboIndex}>
                                         {comboIndex > 0 && (
-                                            <span className={classes?.tooltip?.separator || "buf-ren__tooltip-separator"}>
+                                            <span className={classes?.tooltip?.separator || "infyn8__tooltip-separator"}>
                                                 or
                                             </span>
                                         )}
-                                        <kbd className={classes?.tooltip?.shortcutKeyCombo || "buf-ren__tooltip-key-combo"}>
+                                        <kbd className={classes?.tooltip?.shortcutKeyCombo || "infyn8__tooltip-key-combo"}>
                                             {shortcut.map( ( key, keyIndex ) => (
                                                 <span
                                                     key={keyIndex}
-                                                    className={classes?.tooltip?.keyBadge || "buf-ren__tooltip-key"}
+                                                    className={classes?.tooltip?.keyBadge || "infyn8__tooltip-key"}
                                                 >
                                                     {key}
                                                 </span>

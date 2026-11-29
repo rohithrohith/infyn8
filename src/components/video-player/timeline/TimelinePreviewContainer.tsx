@@ -50,16 +50,16 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
 
     return (
         <div
-            className="buf-ren__timeline-preview"
+            className="infyn8__timeline-preview"
             style={{
-                ['--thumb-width' as any]: `${thumbWidth}px`,
-                ['--thumb-height' as any]: `${thumbHeight}px`,
+                ['--infyn8-thumb-width' as any]: `${thumbWidth}px`,
+                ['--infyn8-thumb-height' as any]: `${thumbHeight}px`,
             }}
         >
-            <div className="buf-ren__timeline-preview-card">
+            <div className="infyn8__timeline-preview-card">
                 {variant === 'spritesheet' ? (
                     <div
-                        className="buf-ren__timeline-preview-sprite"
+                        className="infyn8__timeline-preview-sprite"
                         style={{
                             backgroundImage: `url("${src}")`,
                             backgroundPosition: `${backgroundPositionX} ${backgroundPositionY}`,
@@ -74,11 +74,11 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                         ref={( ref ) => {
                             if ( ref ) ref.currentTime = time
                         }}
-                        className="buf-ren__timeline-preview-video"
+                        className="infyn8__timeline-preview-video"
                     />
                 )}
             </div>
-            <div className="buf-ren__timeline-preview-time">
+            <div className="infyn8__timeline-preview-time">
                 {formatDuration( time )}
             </div>
         </div>

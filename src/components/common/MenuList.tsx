@@ -6,16 +6,6 @@ import { MenuListProps } from '../../types/video-player/components.types'
 import MenuButton from './MenuButton'
 import { useVideoPlayerStore } from '../../contexts/VideoPlayerContext'
 
-// const defaultClasses = {
-//     root: "buf-ren__menu-list",
-//     menuItemIcon: "buf-ren__menu-button",
-//     menuButton: "buf-ren__menu-button",
-//     menuButtonLabel: "buf-ren__menu-button-label",
-//     menuButtonSubtext: "buf-ren__menu-button-subtext",
-//     menuButtonSelected: "buf-ren__menu-button--selected",
-//     menuItemSelectedCheck: "buf-ren__menu-button-selcted-icon",
-// }
-
 export default function MenuList ( { items = [], onChange, value }: MenuListProps ) {
 
     const classes = useVideoPlayerStore( state => state.classes )

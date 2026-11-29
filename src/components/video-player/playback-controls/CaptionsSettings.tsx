@@ -70,7 +70,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
             <div className={classes.settings.menuHeader}>
                 <VideoPlayerButton
                     onClick={handleBackToMainMenu}
-                    className="buf-ren__popper-back-button"
+                    className="infyn8__popper-back-button"
                 >
                     <div>
                         {ICONS.arrowBack}

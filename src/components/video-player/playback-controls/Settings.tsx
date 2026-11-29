@@ -147,7 +147,7 @@ export default function SettingsMenu () {
                             {activeMenu.showBackToMain && <div className={classes.settings.menuHeader}>
                                 <VideoPlayerButton
                                     onClick={handleBackToMainMenu}
-                                    className="buf-ren__popper-back-button"
+                                    className="infyn8__popper-back-button"
                                 >
                                     <div>
                                         {icons.arrowBack}

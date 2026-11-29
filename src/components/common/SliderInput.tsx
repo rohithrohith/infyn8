@@ -12,9 +12,9 @@ interface SliderInputProps extends Omit<React.ComponentPropsWithoutRef<'input'>,
 }
 
 const defaultClasses = {
-    sliderWrapper: "buf-ren__slider-input-wrapper",
-    virtualSliderTrack: "buf-ren__virtual-slider-input-track",
-    slider: "buf-ren__slider-input"
+    sliderWrapper: "infyn8__slider-input-wrapper",
+    virtualSliderTrack: "infyn8__virtual-slider-input-track",
+    slider: "infyn8__slider-input"
 }
 
 export default function SliderInput ( {
@@ -38,7 +38,7 @@ export default function SliderInput ( {
         <div className={normalizedClases.sliderWrapper}>
             <div
                 className={normalizedClases.virtualSliderTrack}
-                style={{ '--slider-level': `${percentage}%` } as React.CSSProperties}
+                style={{ '--infyn8-slider-level': `${percentage}%` } as React.CSSProperties}
             />
 
             <input

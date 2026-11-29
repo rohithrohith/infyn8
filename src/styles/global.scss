@@ -1,33 +1,33 @@
 :root {
   // Global Slider Colors & Theme
-  --virtual-slider-track-value-bg: #fff;
-  --virtual-slider-track-bg: grey;
-  --slider-track-color: #e2e8f0;
-  --slider-fill-color: #3b82f6;
-  --slider-thumb-color: #ffffff;
-  --slider-thumb-border: #3b82f6;
+  --infyn8-virtual-slider-track-value-bg: #fff;
+  --infyn8-virtual-slider-track-bg: grey;
+  --infyn8-slider-track-color: #e2e8f0;
+  --infyn8-slider-fill-color: #3b82f6;
+  --infyn8-slider-thumb-color: #ffffff;
+  --infyn8-slider-thumb-border: #3b82f6;
 
   // Global Slider Dimensions
-  --track-height: 3px;
-  --thumb-size: 10px;
+  --infyn8-track-height: 3px;
+  --infyn8-thumb-size: 10px;
 
   // Existing Popper vars
-  --popper-bg: rgba(0, 0, 0, 0.7);
-  --popper-color: rgba(255, 255, 255, 1);
+  --infyn8-popper-bg: rgba(0, 0, 0, 0.7);
+  --infyn8-popper-color: rgba(255, 255, 255, 1);
 
-  --button-hover: rgba(200, 200, 200, 0.2);
-  --button-color: #fff;
-  --button-bg: none;
+  --infyn8-button-hover: rgba(200, 200, 200, 0.2);
+  --infyn8-button-color: #fff;
+  --infyn8-button-bg: none;
 
-  --divider: #fff7;
+  --infyn8-divider: #fff7;
 
-  --sub-text: rgb(200, 200, 200);
+  --infyn8-sub-text: rgb(200, 200, 200);
 
   // Minimum touch-primary tap target (applied under (hover: none) and
   // (pointer: coarse) - see that media query below and in video-player.scss).
   // Defined unconditionally so a consumer can override it without also
   // repeating the media query.
-  --touch-target-size: 44px;
+  --infyn8-touch-target-size: 44px;
 }
 
 * {
@@ -39,10 +39,10 @@
 @mixin native-slider-thumb-styles {
   -webkit-appearance: none;
   appearance: none;
-  width: var(--thumb-size);
-  height: var(--thumb-size);
+  width: var(--infyn8-thumb-size);
+  height: var(--infyn8-thumb-size);
   border-radius: 50%;
-  background: var(--slider-thumb-color);
+  background: var(--infyn8-slider-thumb-color);
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: transform 0.1s ease, background-color 0.1s ease;
@@ -54,9 +54,9 @@
 
 @mixin native-slider-track-styles {
   width: 100%;
-  height: var(--track-height);
+  height: var(--infyn8-track-height);
   background: none;
-  border-radius: calc(var(--track-height) / 2);
+  border-radius: calc(var(--infyn8-track-height) / 2);
   border: none;
   margin-top: 2px;
 }
@@ -65,16 +65,16 @@
   transform: rotate(180deg);
 }
 
-.buf-ren__slider-input-wrapper {
+.infyn8__slider-input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 
-  .buf-ren__virtual-slider-input-track {
+  .infyn8__virtual-slider-input-track {
     min-height: 4px;
     height: 4px;
     border-radius: 2px;
-    background: var(--virtual-slider-track-bg);
+    background: var(--infyn8-virtual-slider-track-bg);
     position: absolute;
     width: calc(100% - 10px);
     left: 5px;
@@ -84,16 +84,16 @@
 
     &::after {
       content: "";
-      background: var(--virtual-slider-track-value-bg);
+      background: var(--infyn8-virtual-slider-track-value-bg);
       position: absolute;
       left: 0;
       top: 0;
       bottom: 0;
-      width: var(--slider-level, 50%);
+      width: var(--infyn8-slider-level, 50%);
     }
   }
 
-  .buf-ren__slider-input {
+  .infyn8__slider-input {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -113,7 +113,7 @@
 
     &::-webkit-slider-thumb {
       @include native-slider-thumb-styles;
-      margin-top: calc((var(--track-height) / 2) - (var(--thumb-size) / 2));
+      margin-top: calc((var(--infyn8-track-height) / 2) - (var(--infyn8-thumb-size) / 2));
     }
 
     &:focus-visible::-webkit-slider-thumb:not(:hover) {
@@ -129,34 +129,34 @@
     }
 
     &::-moz-range-progress {
-      background: var(--slider-fill-color);
-      height: var(--track-height);
-      border-radius: calc(var(--track-height) / 2);
+      background: var(--infyn8-slider-fill-color);
+      height: var(--infyn8-track-height);
+      border-radius: calc(var(--infyn8-track-height) / 2);
     }
   }
 }
 
 // MenuList
 
-.buf-ren__menu-list {
+.infyn8__menu-list {
   display: flex;
   flex-direction: column;
   padding: 5px;
 }
 
-.buf-ren__menu-header {
+.infyn8__menu-header {
   padding: 2px 0;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--infyn8-divider);
   position: sticky;
   top: 0;
 }
 
-.buf-ren__menu-button {
+.infyn8__menu-button {
   display: flex;
   gap: 10px;
   align-items: center;
 
-  .buf-ren__menu-button-check-icon {
+  .infyn8__menu-button-check-icon {
     width: 25px;
     display: flex;
     align-items: center;
@@ -166,23 +166,23 @@
     flex-grow: 1;
   }
 
-  .buf-ren__menu-button-label {
+  .infyn8__menu-button-label {
     font-size: 0.8rem;
     display: block;
     font-weight: 400;
   }
-  .buf-ren__menu-button-subtext {
+  .infyn8__menu-button-subtext {
     font-size: 0.7rem;
     font-weight: 300;
-    color: var(--sub-text);
+    color: var(--infyn8-sub-text);
   }
-  .buf-ren__menu-button-value {
-    color: var(--sub-text);
+  .infyn8__menu-button-value {
+    color: var(--infyn8-sub-text);
     font-size: 0.75rem;
   }
 }
 
-.buf-ren__menu-button {
+.infyn8__menu-button {
   padding: 10px;
   width: 100%;
   border-radius: 5px;
@@ -192,7 +192,7 @@
   text-align: left;
   background: none;
   border: none;
-  color: var(--button-color);
+  color: var(--infyn8-button-color);
   cursor: pointer;
   height: 40px;
 
@@ -200,26 +200,26 @@
     flex-grow: 1;
   }
 
-  .buf-ren__menu-button-selected-icon {
+  .infyn8__menu-button-selected-icon {
     width: 16px;
     height: 16px;
   }
 
-  .buf-ren__menu-button--selected {
-    background: var(--button-hover);
+  .infyn8__menu-button--selected {
+    background: var(--infyn8-button-hover);
   }
 
   &:hover {
-    background: var(--button-hover);
+    background: var(--infyn8-button-hover);
   }
 }
 
 // Popper
-.buf-ren__popper {
-  background: var(--popper-bg);
+.infyn8__popper {
+  background: var(--infyn8-popper-bg);
   border-radius: 10px;
-  background: var(--popper-bg);
-  color: var(--popper-color);
+  background: var(--infyn8-popper-bg);
+  color: var(--infyn8-popper-color);
   width: 50vw;
   max-width: fit-content;
   min-width: 200px;
@@ -227,7 +227,7 @@
   // height: auto;
   overflow: auto;
 
-  .buf-ren__popper-wrapper {
+  .infyn8__popper-wrapper {
     overflow: auto;
     position: absolute;
     display: flex;
@@ -237,7 +237,7 @@
     pointer-events: auto;
   }
 
-  .buf-ren__popper-back-button {
+  .infyn8__popper-back-button {
     border: none;
     background: none;
     font-size: 0.875rem;
@@ -266,12 +266,12 @@
 }
 
 // Tooltip
-.buf-ren__tooltip-trigger {
+.infyn8__tooltip-trigger {
   display: inline-flex;
   align-items: center;
 }
 
-.buf-ren__tooltip {
+.infyn8__tooltip {
   // pointer-events: none;
   z-index: 9999;
   display: flex;
@@ -327,7 +327,7 @@
 
 /* Buttons */
 
-.buf-ren__control-btns-group {
+.infyn8__control-btns-group {
   overflow: auto;
   width: fit-content;
   display: flex;
@@ -341,7 +341,7 @@
   height: 34px;
 }
 
-.buf-ren__button {
+.infyn8__button {
   border: none;
   background: none;
   font-size: 0.875rem;
@@ -354,28 +354,28 @@
   padding: 5px;
 }
 
-.buf-ren__button.buf-ren__button--text {
+.infyn8__button.infyn8__button--text {
   font-size: 0.875rem;
   height: 100%;
   // height: auto;
 }
 
-.buf-ren__button--stretched {
+.infyn8__button--stretched {
   padding-left: 10px;
   padding-right: 10px;
 }
 
-.buf-ren__button:hover {
+.infyn8__button:hover {
   background: rgba(200, 200, 200, 0.2);
 }
 
-.buf-ren__icon {
+.infyn8__icon {
   height: 20px;
   width: 20px;
   stroke-width: 3px;
 }
 
-.buf-ren__icon.filled {
+.infyn8__icon.filled {
   fill: currentColor;
 }
 
@@ -383,26 +383,26 @@
 // tap targets toward the ~44px minimum instead of relying on mouse precision.
 @media (hover: none) and (pointer: coarse) {
   :root {
-    --thumb-size: 20px;
-    --track-height: 4px;
+    --infyn8-thumb-size: 20px;
+    --infyn8-track-height: 4px;
   }
 
-  .buf-ren__button {
-    min-width: var(--touch-target-size);
-    min-height: var(--touch-target-size);
+  .infyn8__button {
+    min-width: var(--infyn8-touch-target-size);
+    min-height: var(--infyn8-touch-target-size);
   }
 
-  .buf-ren__menu-button {
-    height: var(--touch-target-size);
+  .infyn8__menu-button {
+    height: var(--infyn8-touch-target-size);
   }
 
-  .buf-ren__popper-back-button {
-    min-height: var(--touch-target-size);
+  .infyn8__popper-back-button {
+    min-height: var(--infyn8-touch-target-size);
   }
 }
 
 // Loaders
-.buf-ren__buffering {
+.infyn8__buffering {
   width: 48px;
   height: 48px;
   aspect-ratio: 1;
@@ -410,7 +410,7 @@
   border-radius: 50%;
   border: 5px solid #4f5051;
   border-top-color: #dfe2e6;
-  animation: spin 1s linear infinite;
+  animation: infyn8-spin 1s linear infinite;
   // position: absolute;
   // left: 50%;
   // top: 50%;
@@ -419,18 +419,18 @@
 
 // Media
 @media (max-width: 600px) {
-  .buf-ren__button--icon .buf-ren__icon {
+  .infyn8__button--icon .infyn8__icon {
     font-size: 0.75rem;
     width: 15px;
     height: 15px;
   }
-  .buf-ren__button {
+  .infyn8__button {
     font-size: 0.75rem;
   }
 }
 
 // Key frames
-@keyframes spin {
+@keyframes infyn8-spin {
   0% {
     transform: rotate(0deg);
   }

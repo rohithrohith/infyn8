@@ -123,7 +123,7 @@ const InteractionArea = () => {
         <div
             tabIndex={0}
             role="button"
-            data-buf-ren-interaction-area
+            data-infyn8-interaction-area
             onPointerDown={( event ) => {
                 lastPointerTypeRef.current = event.pointerType
                 lastPointerXRef.current = getClientX( event )

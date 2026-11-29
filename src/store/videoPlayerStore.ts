@@ -662,9 +662,9 @@ export const createVideoPlayerStore = () => {
 
 					if ( isTryingToSkipAhead && isForwardRestricted ) {
 						videoElement.currentTime = maxTimeWatched
-						timelineContainerRef.style.setProperty( '--player-progress-seconds', `${maxTimeWatched}` )
-						timelineContainerRef.style.setProperty( '--player-progress-percentage', `${( maxTimeWatched / videoElement.duration ) * 100}%` )
-						timelineContainerRef.style.setProperty( '--player-progress-ratio', `${( maxTimeWatched / videoElement.duration )}` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${maxTimeWatched}` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( maxTimeWatched / videoElement.duration ) * 100}%` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${( maxTimeWatched / videoElement.duration )}` )
 						percent = ( maxTimeWatched / videoElement.duration ) * 100
 						set( {
 							mousePositionOnTimeline: {
@@ -682,9 +682,9 @@ export const createVideoPlayerStore = () => {
 						} )
 						const guardedTargetTime = _resolveChapterSeekTarget( timelineChapters ?? [], targetTime )
 						videoElement.currentTime = guardedTargetTime
-						timelineContainerRef.style.setProperty( '--player-progress-seconds', `${guardedTargetTime}` )
-						timelineContainerRef.style.setProperty( '--player-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
-						timelineContainerRef.style.setProperty( '--player-progress-ratio', `${( guardedTargetTime / videoElement.duration )}` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${guardedTargetTime}` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
+						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${( guardedTargetTime / videoElement.duration )}` )
 						actions.updateTimelineCssVars()
 					}
 					set( { wasPaused: storedVideoPausedState } )
@@ -1013,11 +1013,11 @@ export const createVideoPlayerStore = () => {
 
 								// Directly update buffer CSS property on DOM node
 								timelineContainerRef.style.setProperty(
-									'--player-buffer-seconds',
+									'--infyn8-videoplayer-buffer-seconds',
 									`${bufferedEnd}`
 								)
 								timelineContainerRef.style.setProperty(
-									'--player-buffer-ratio',
+									'--infyn8-videoplayer-buffer-ratio',
 									`${bufferedEnd / videoElement.duration}`
 								)
 
@@ -1044,10 +1044,9 @@ export const createVideoPlayerStore = () => {
 					const safeDuration = duration && isFinite( duration ) ? duration : 1
 
 					// 1. Direct CSS updates for playhead position and progress
-					// timelineContainerRef.style.getPropertyValue('--player-progress-seconds')
-					timelineContainerRef.style.setProperty( '--player-progress-seconds', `${currentTime}` )
-					timelineContainerRef.style.setProperty( '--player-progress-percentage', `${( currentTime / safeDuration ) * 100}%` )
-					timelineContainerRef.style.setProperty( '--player-progress-ratio', `${( currentTime / safeDuration )}` )
+					timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${currentTime}` )
+					timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( currentTime / safeDuration ) * 100}%` )
+					timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${( currentTime / safeDuration )}` )
 
 
 					// 2. Zustand state updates
@@ -1060,26 +1059,6 @@ export const createVideoPlayerStore = () => {
 					if ( currentTime < lastTime ) {
 						set( { triggeredEvents: new Set() } )
 					}
-
-					// 3. Event callbacks check
-					// editableEvents.forEach( ( event ) => {
-					// 	const eventTime = Math.min( Math.max( 0, event.time ), safeDuration )
-					// 	if ( !triggeredEvents.has( event.id ) && currentTime >= eventTime && lastTime < eventTime ) {
-					// 		triggeredEvents.add( event.id )
-					// 		if ( typeof onEventCallback === 'function' ) {
-					// 			try {
-					// 				onEventCallback( {
-					// 					event: { ...event, id: event.id, time: event.time, title: event.title },
-					// 					currentTime,
-					// 					video: videoElement,
-					// 					markerEle: document.getElementById( `timeline-event-marker-${event.id}` ),
-					// 				} )
-					// 			} catch ( err ) {
-					// 				console.error( 'Timeline event handler failed', err )
-					// 			}
-					// 		}
-					// 	}
-					// } )
 
 					set( { lastTime: currentTime } )
 				},
@@ -1120,7 +1099,7 @@ export const createVideoPlayerStore = () => {
 
 					let percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
 
-					timelineContainerRef.style.setProperty( "--player-preview-ratio", `${percent}` )
+					timelineContainerRef.style.setProperty( "--infyn8-videoplayer-preview-ratio", `${percent}` )
 
 					const hoveredTime = duration * percent
 
@@ -1146,7 +1125,7 @@ export const createVideoPlayerStore = () => {
 					// elsewhere (timeline, control bar) keep this ambient
 					// reveal/keep-alive behavior unchanged, e.g. so a scrub drag
 					// doesn't let the 5s timer hide controls mid-gesture.
-					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( '[data-buf-ren-interaction-area]' ) ) {
+					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( '[data-infyn8-interaction-area]' ) ) {
 						return
 					}
 
@@ -1435,7 +1414,7 @@ export const createVideoPlayerStore = () => {
 				const time = percent * duration
 				actions.setDraggingTime( time )
 				videoElement!.currentTime = time
-				timelineContainerRef!.style.setProperty( '--player-progress-ratio', `${percent}` )
+				timelineContainerRef!.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${percent}` )
 				document.getElementById( 'controls-container' )?.classList.add( 'scrubbing' )
 				const updated = editableEvents.map( ( item ) => ( item.id === draggingEventId ? { ...item, time } : item ) )
 				actions.updateEventList( updated )
@@ -1459,7 +1438,7 @@ export const createVideoPlayerStore = () => {
 				const boundary = timelineContainerRef?.getBoundingClientRect()
 				if ( !boundary || !timelineContainerRef ) return
 				const { timelinePercent = 0 } = mousePositionOnTimeline || {}
-				timelineContainerRef?.style.setProperty( '--preview-position', `${timelinePercent!}` )
+				timelineContainerRef?.style.setProperty( '--infyn8-preview-position', `${timelinePercent!}` )
 				// if ( isSeeking ) {
 				// 	event.preventDefault()
 				// 	timelineContainerRef?.classList.add( 'scrubbing' )

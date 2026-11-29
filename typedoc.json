@@ -3,7 +3,7 @@
   "entryPoints": ["src/index.ts"],
   "out": "docs",
   "tsconfig": "tsconfig.json",
-  "name": "buffed-renderer API Documentation",
+  "name": "infyn8 API Documentation",
   "includeVersion": true,
   "excludePrivate": true,
   "excludeProtected": true,

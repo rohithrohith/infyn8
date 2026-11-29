@@ -1,53 +1,53 @@
 :root {
-  --controls-padding-y: 5px;
-  --controls-padding-x: 10px;
+  --infyn8-controls-padding-y: 5px;
+  --infyn8-controls-padding-x: 10px;
 
-  --timeline-chapter-bg: rgba(28, 28, 28, 0.6);
-  --timeline-buffer-bg: rgba(92, 92, 92, 0.4);
-  --timeline-progress-bg: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(218, 218, 218) 100%);
-  --timeline-progress-thumb: rgb(255, 255, 255);
-  --timeline-chapters-seperator-gap: 4px;
-  --timeline-hovered-height: 10px;
-  --timeline-timeline-focused-height: 6px;
-  --timeline-default-height: 4px;
-  --timeline-chapter-locked-bg: rgba(120, 30, 30, 0.75);
-  --event-marker-color: #ffc700;
+  --infyn8-timeline-chapter-bg: rgba(28, 28, 28, 0.6);
+  --infyn8-timeline-buffer-bg: rgba(92, 92, 92, 0.4);
+  --infyn8-timeline-progress-bg: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(218, 218, 218) 100%);
+  --infyn8-timeline-progress-thumb: rgb(255, 255, 255);
+  --infyn8-timeline-chapters-seperator-gap: 4px;
+  --infyn8-timeline-hovered-height: 10px;
+  --infyn8-timeline-timeline-focused-height: 6px;
+  --infyn8-timeline-default-height: 4px;
+  --infyn8-timeline-chapter-locked-bg: rgba(120, 30, 30, 0.75);
+  --infyn8-event-marker-color: #ffc700;
 
-  --caption-bg: #000000;
-  --caption-color: #fff;
-  --caption-size: 14px;
-  --caption-padding: 2px 5px;
-  --caption-font-family: "'sans-serif'";
-  --caption-bg-opacity: 0.75;
-  --caption-opacity: 1;
+  --infyn8-caption-bg: #000000;
+  --infyn8-caption-color: #fff;
+  --infyn8-caption-size: 14px;
+  --infyn8-caption-padding: 2px 5px;
+  --infyn8-caption-font-family: "'sans-serif'";
+  --infyn8-caption-bg-opacity: 0.75;
+  --infyn8-caption-opacity: 1;
 }
 
-.buf-ren__wrapper {
+.infyn8__wrapper {
   position: relative;
   user-select: none;
   display: flex;
   justify-content: center;
   background: #212121;
 
-  .buf-ren__video {
+  .infyn8__video {
     width: 100%;
     max-width: 1024px;
     display: block;
     aspect-ratio: 16 / 9;
 
-    --captions-bg: #0008;
-    --caption-color: #fff;
-    --captions-size: 1rem;
+    --infyn8-captions-bg: #0008;
+    --infyn8-caption-color: #fff;
+    --infyn8-captions-size: 1rem;
 
     &::cue {
-      font-size: var(--captions-size);
-      background: var(--captions-bg);
-      color: var(--caption-color);
+      font-size: var(--infyn8-captions-size);
+      background: var(--infyn8-captions-bg);
+      color: var(--infyn8-caption-color);
     }
   }
 
   /* Controls */
-  .buf-ren__controls-container {
+  .infyn8__controls-container {
     position: absolute;
     inset: 0;
     display: flex;
@@ -55,7 +55,7 @@
     transition: opacity 200ms ease;
     overflow-y: hidden;
 
-    .buf-ren__interactive-area {
+    .infyn8__interactive-area {
       position: relative;
       opacity: 1;
       display: flex;
@@ -64,8 +64,8 @@
       justify-content: center;
       outline: none;
 
-      .buf-ren__seek-block--left,
-      .buf-ren__seek-block--right {
+      .infyn8__seek-block--left,
+      .infyn8__seek-block--right {
         position: absolute;
         top: 0;
         bottom: 0;
@@ -73,15 +73,15 @@
         pointer-events: none;
       }
 
-      .buf-ren__seek-block--left {
+      .infyn8__seek-block--left {
         left: 0;
       }
 
-      .buf-ren__seek-block--right {
+      .infyn8__seek-block--right {
         right: 0;
       }
 
-      .buf-ren__centered-play-pause-btn {
+      .infyn8__centered-play-pause-btn {
         opacity: 0;
         pointer-events: none;
         transition: opacity 200ms ease;
@@ -90,7 +90,7 @@
       // Double-tap seek indicator (feature 11d) - deliberately outside the
       // controls-visible rules above, so it flashes whether controls are
       // shown or hidden.
-      .buf-ren__seek-flash {
+      .infyn8__seek-flash {
         position: absolute;
         top: 0;
         bottom: 0;
@@ -104,7 +104,7 @@
         pointer-events: none;
         background: rgba(0, 0, 0, 0.25);
         // Keep in sync with SEEK_FLASH_DISPLAY_MS in src/constants/defaults.ts
-        animation: buf-ren-seek-flash-fade 600ms ease forwards;
+        animation: infyn8-seek-flash-fade 600ms ease forwards;
 
         &--left {
           left: 0;
@@ -117,59 +117,59 @@
         }
       }
 
-      .buf-ren__seek-flash-icon {
+      .infyn8__seek-flash-icon {
         width: 28px;
         height: 28px;
       }
 
-      .buf-ren__seek-flash-label {
+      .infyn8__seek-flash-label {
         font-size: 14px;
         font-weight: 600;
       }
     }
 
-    .buf-ren__timeline-and-control-bar {
+    .infyn8__timeline-and-control-bar {
       transition: max-height 200ms ease, opacity 200ms ease;
-      padding: var(--controls-padding-y) var(--controls-padding-x);
+      padding: var(--infyn8-controls-padding-y) var(--infyn8-controls-padding-x);
       max-height: 0;
       opacity: 0;
     }
 
-    &.opened-popper .buf-ren__timeline-and-control-bar,
-    &.controls-visible .buf-ren__timeline-and-control-bar {
+    &.opened-popper .infyn8__timeline-and-control-bar,
+    &.controls-visible .infyn8__timeline-and-control-bar {
       max-height: 300px;
       opacity: 1;
     }
 
-    &.opened-popper .buf-ren__centered-play-pause-btn,
-    &.controls-visible .buf-ren__centered-play-pause-btn {
+    &.opened-popper .infyn8__centered-play-pause-btn,
+    &.controls-visible .infyn8__centered-play-pause-btn {
       opacity: 1;
       pointer-events: auto;
     }
 
     // Hidden, the row lets taps fall through to the interaction area, which reveals the controls.
-    .buf-ren__top-right-controls {
+    .infyn8__top-right-controls {
       transition: opacity 200ms ease;
       opacity: 0;
       pointer-events: none;
     }
 
-    &.opened-popper .buf-ren__top-right-controls,
-    &.controls-visible .buf-ren__top-right-controls {
+    &.opened-popper .infyn8__top-right-controls,
+    &.controls-visible .infyn8__top-right-controls {
       opacity: 1;
       pointer-events: auto;
     }
   }
 }
 
-.buf-ren__timeline {
+.infyn8__timeline {
   width: 100%;
   min-width: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  max-height: var(--timeline-hovered-height);
-  height: var(--timeline-hovered-height);
+  max-height: var(--infyn8-timeline-hovered-height);
+  height: var(--infyn8-timeline-hovered-height);
   margin-bottom: 10px;
 
   &-wrapper {
@@ -183,7 +183,7 @@
     // dragging to scrub on touch also scrolls the page underneath it.
     touch-action: none;
 
-    &:hover .buf-ren__timeline-preview {
+    &:hover .infyn8__timeline-preview {
       display: flex;
     }
   }
@@ -197,16 +197,16 @@
     border-radius: 4px;
     overflow: clip;
 
-    .buf-ren__timeline-chapter-block {
+    .infyn8__timeline-chapter-block {
       border-radius: 10px;
     }
 
-    .buf-ren__timeline-chapter-block:hover {
+    .infyn8__timeline-chapter-block:hover {
       box-shadow: 0 1px 5px -3px rgba(0, 0, 0, 0.3);
     }
 
-    &:hover .buf-ren__timeline-chapter-block {
-      max-height: var(--timeline-timeline-focused-height);
+    &:hover .infyn8__timeline-chapter-block {
+      max-height: var(--infyn8-timeline-timeline-focused-height);
     }
   }
 
@@ -214,21 +214,21 @@
     height: 100%;
     display: flex;
     align-items: center;
-    margin-right: var(--timeline-chapters-seperator-gap);
+    margin-right: var(--infyn8-timeline-chapters-seperator-gap);
 
     &:last-child {
       margin-right: 0;
     }
 
-    &:hover .buf-ren__timeline-chapter-block {
+    &:hover .infyn8__timeline-chapter-block {
       max-height: 100%;
     }
   }
 
   &-chapter-block {
-    background: var(--timeline-chapter-bg);
+    background: var(--infyn8-timeline-chapter-bg);
     overflow: hidden;
-    max-height: var(--timeline-default-height);
+    max-height: var(--infyn8-timeline-default-height);
     flex-shrink: 0;
     flex-grow: 1;
     height: 100%;
@@ -236,14 +236,14 @@
   }
 
   &-chapter-locked {
-    background: var(--timeline-chapter-locked-bg);
+    background: var(--infyn8-timeline-chapter-locked-bg);
   }
 
   &-buffer {
     height: 100%;
-    background: var(--timeline-buffer-bg);
-    background-size: var(--player-width, 100%) 100%;
-    width: clamp(0%, calc((var(--player-buffer-seconds, 0) - var(--chapter-start-seconds, 0)) / (var(--chapter-end-seconds, 1) - var(--chapter-start-seconds, 0)) * 100%), 100%);
+    background: var(--infyn8-timeline-buffer-bg);
+    background-size: var(--infyn8-videoplayer-width, 100%) 100%;
+    width: clamp(0%, calc((var(--infyn8-videoplayer-buffer-seconds, 0) - var(--infyn8-chapter-start-seconds, 0)) / (var(--infyn8-chapter-end-seconds, 1) - var(--infyn8-chapter-start-seconds, 0)) * 100%), 100%);
     background-attachment: fixed;
     z-index: 2;
     position: absolute;
@@ -251,12 +251,12 @@
   }
 
   &-progress {
-    background: var(--timeline-progress-bg);
+    background: var(--infyn8-timeline-progress-bg);
     height: 100%;
-    background-size: var(--player-width, 100%) 100%;
-    width: clamp(0%, calc((var(--player-progress-seconds, 0) - var(--chapter-start-seconds, 0)) / (var(--chapter-end-seconds, 1) - var(--chapter-start-seconds, 0)) * 100%), 100%);
-    left: var(--chapter-start-seconds);
-    right: var(--chapter-end-seconds);
+    background-size: var(--infyn8-videoplayer-width, 100%) 100%;
+    width: clamp(0%, calc((var(--infyn8-videoplayer-progress-seconds, 0) - var(--infyn8-chapter-start-seconds, 0)) / (var(--infyn8-chapter-end-seconds, 1) - var(--infyn8-chapter-start-seconds, 0)) * 100%), 100%);
+    left: var(--infyn8-chapter-start-seconds);
+    right: var(--infyn8-chapter-end-seconds);
     background-attachment: fixed;
     position: absolute;
     z-index: 20;
@@ -264,9 +264,9 @@
   }
 
   &-marker {
-    left: var(--player-progress-percentage, 0%);
+    left: var(--infyn8-videoplayer-progress-percentage, 0%);
     transform: translate(-50%, -50%) scale(1);
-    background: var(--timeline-progress-thumb);
+    background: var(--infyn8-timeline-progress-thumb);
     pointer-events: none;
     border-radius: 50%;
     position: absolute;
@@ -277,19 +277,19 @@
     transition: left 0.1s linear;
   }
 
-  &:hover .buf-ren__timeline-marker {
+  &:hover .infyn8__timeline-marker {
     transform: translate(-50%, -50%) scale(1.2);
   }
 
   .hover-pointer {
     display: none;
     height: 200%;
-    left: calc(var(--player-preview-ratio, 0) * 100%);
+    left: calc(var(--infyn8-videoplayer-preview-ratio, 0) * 100%);
     z-index: 10;
     pointer-events: none;
     width: 2px;
     border-radius: 10px;
-    background: var(--timeline-progress-bg);
+    background: var(--infyn8-timeline-progress-bg);
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
@@ -299,15 +299,15 @@
     display: block;
   }
 
-  &.scrubbing .buf-ren__timeline-preview {
+  &.scrubbing .infyn8__timeline-preview {
     display: flex;
   }
 
   // Event
-  .buf-ren__timeline-event-marker {
+  .infyn8__timeline-event-marker {
     width: 4px;
     height: 4px;
-    background-color: var(--event-marker-color);
+    background-color: var(--infyn8-event-marker-color);
     z-index: 50;
     box-shadow: 1px 1px 2px 1px rgba($color: #000000, $alpha: 0.2);
     transform: translate(-50%, -50%);
@@ -318,11 +318,11 @@
   }
 
   // Preview
-  .buf-ren__timeline-preview {
+  .infyn8__timeline-preview {
     position: absolute;
     bottom: calc(100% + 12px);
 
-    left: clamp(calc(var(--thumb-width, 160px) / 2), calc(var(--player-preview-ratio, 0) * 100%), calc(100% - (var(--thumb-width, 160px) / 2)));
+    left: clamp(calc(var(--infyn8-thumb-width, 160px) / 2), calc(var(--infyn8-videoplayer-preview-ratio, 0) * 100%), calc(100% - (var(--infyn8-thumb-width, 160px) / 2)));
 
     transform: translateX(-50%);
     display: none;
@@ -332,9 +332,9 @@
     pointer-events: none;
     z-index: 10;
 
-    .buf-ren__timeline-preview-card {
-      width: var(--thumb-width, 160px);
-      height: var(--thumb-height, 90px);
+    .infyn8__timeline-preview-card {
+      width: var(--infyn8-thumb-width, 160px);
+      height: var(--infyn8-thumb-height, 90px);
       border-radius: 4px;
       overflow: hidden;
       background-color: #000;
@@ -343,20 +343,20 @@
     }
 
     // Spritesheet rendering frame
-    .buf-ren__timeline-preview-sprite {
+    .infyn8__timeline-preview-sprite {
       width: 100%;
       height: 100%;
       background-repeat: no-repeat;
     }
 
     // Native fallback video playback frame
-    .buf-ren__timeline-preview-video {
+    .infyn8__timeline-preview-video {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .buf-ren__timeline-preview-time {
+    .infyn8__timeline-preview-time {
       color: #fff;
       font-size: 12px;
       font-family: inherit;
@@ -369,14 +369,14 @@
   }
 }
 
-.buf-ren__chapters-popper {
+.infyn8__chapters-popper {
   display: flex;
   flex-direction: column;
   width: 360px;
   max-height: 400px;
   padding: 12px;
 
-  .buf-ren__chapters-overlay-header {
+  .infyn8__chapters-overlay-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -384,18 +384,18 @@
     flex-shrink: 0;
   }
 
-  .buf-ren__chapters-overlay-title {
+  .infyn8__chapters-overlay-title {
     color: #fff;
     font-size: 14px;
     font-weight: 600;
   }
 
-  .buf-ren__chapters-overlay-close {
+  .infyn8__chapters-overlay-close {
     flex-shrink: 0;
   }
 }
 
-.buf-ren__chapters-list {
+.infyn8__chapters-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -461,7 +461,7 @@
   }
 }
 
-.buf-ren__transcript {
+.infyn8__transcript {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -497,15 +497,15 @@
   }
 }
 
-.buf-ren__control-bar-top {
+.infyn8__control-bar-top {
   display: flex;
   gap: 20px;
   align-items: center;
   justify-content: space-between;
   padding-bottom: 8px;
 
-  .buf-ren__controls-top--right,
-  .buf-ren__controls-top--left {
+  .infyn8__controls-top--right,
+  .infyn8__controls-top--left {
     display: flex;
     gap: 5px;
     align-items: center;
@@ -514,29 +514,29 @@
     flex-grow: 1;
   }
 
-  .buf-ren__controls-top--right {
+  .infyn8__controls-top--right {
     justify-content: flex-end;
   }
 }
 
-.buf-ren__top-right-controls {
+.infyn8__top-right-controls {
   position: absolute;
-  top: var(--controls-padding-y);
-  right: var(--controls-padding-x);
+  top: var(--infyn8-controls-padding-y);
+  right: var(--infyn8-controls-padding-x);
   z-index: 1;
   display: flex;
   gap: 5px;
   align-items: center;
 }
 
-.buf-ren__control-bar {
+.infyn8__control-bar {
   display: flex;
   gap: 20px;
   align-items: center;
   justify-content: space-between;
 
-  .buf-ren__controls--right,
-  .buf-ren__controls--left {
+  .infyn8__controls--right,
+  .infyn8__controls--left {
     display: flex;
     gap: 5px;
     align-items: center;
@@ -546,21 +546,21 @@
   }
 
   // Pinned so the left group absorbs any squeeze, where the chapter title can ellipsize.
-  .buf-ren__controls--right {
+  .infyn8__controls--right {
     justify-content: flex-end;
     flex-shrink: 0;
   }
 
-  .buf-ren__chapters-button {
+  .infyn8__chapters-button {
     max-width: 100%;
 
-    .buf-ren__tooltip-trigger,
-    .buf-ren__button {
+    .infyn8__tooltip-trigger,
+    .infyn8__button {
       min-width: 0;
       max-width: 100%;
     }
 
-    .buf-ren__button > span {
+    .infyn8__button > span {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -568,13 +568,13 @@
     }
   }
 
-  .buf-ren__volume-controller {
+  .infyn8__volume-controller {
     display: flex;
     align-items: center;
     border-radius: 20px;
     overflow: hidden;
 
-    .buf-ren__volume-controller-slider {
+    .infyn8__volume-controller-slider {
       transition: max-width 300ms ease, opacity 300ms ease, margin 300ms ease;
       position: relative;
       display: flex;
@@ -585,11 +585,11 @@
     }
 
     &:hover {
-      background-color: var(--button-hover);
+      background-color: var(--infyn8-button-hover);
     }
 
-    &:hover .buf-ren__volume-controller-slider,
-    &:focus-within .buf-ren__volume-controller-slider {
+    &:hover .infyn8__volume-controller-slider,
+    &:focus-within .infyn8__volume-controller-slider {
       margin-right: 5px;
       max-width: 80px;
       opacity: 1;
@@ -597,11 +597,11 @@
   }
 }
 
-.buf-ren__playback-controller {
+.infyn8__playback-controller {
   height: 100%;
 }
 
-.buf-ren__playback-controller-popper {
+.infyn8__playback-controller-popper {
   background: rgba($color: #000000, $alpha: 0.6);
   border-radius: 8px;
   padding: 8px 0;
@@ -617,14 +617,14 @@
 }
 
 // Captions
-.buf-ren__captions-root {
+.infyn8__captions-root {
   position: absolute;
   inset: 0;
   pointer-events: none;
   width: 100%;
   height: 100%;
 
-  .buf-ren__captions-container {
+  .infyn8__captions-container {
     cursor: grab;
     display: flex;
     transform-origin: center center;
@@ -639,17 +639,17 @@
     will-change: transform;
     transform: translateX(-50%) translateY(-100%);
   }
-  .buf-ren__captions-container.grabbing {
+  .infyn8__captions-container.grabbing {
     cursor: grabbing;
   }
 
-  .buf-ren__captions-text {
-    background: color-mix(in srgb, var(--caption-bg, #000) calc(var(--caption-bg-opacity, 0.75) * 100%), transparent);
-    color: var(--caption-color, #ffffff);
-    padding: var(--caption-padding, 6px 16px);
-    font-family: var(--caption-font-family, "sans-serif");
+  .infyn8__captions-text {
+    background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
+    color: var(--infyn8-caption-color, #ffffff);
+    padding: var(--infyn8-caption-padding, 6px 16px);
+    font-family: var(--infyn8-caption-font-family, "sans-serif");
     border-radius: 4px;
-    font-size: var(--caption-size, 18px);
+    font-size: var(--infyn8-caption-size, 18px);
     font-family: sans-serif;
     margin-top: 4px;
     // box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
@@ -660,7 +660,7 @@
 }
 
 // Settings
-.buf-ren__settings-menu-header {
+.infyn8__settings-menu-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -668,27 +668,27 @@
   padding: 5px 10px;
   // position: sticky;
   // top: 0;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--infyn8-divider);
 }
-.buf-ren__settings-submenu {
+.infyn8__settings-submenu {
   width: 100%;
   display: flex;
   flex-grow: 1;
   overflow: auto;
 
-  .buf-ren__menu-list {
+  .infyn8__menu-list {
     width: 100%;
   }
 }
 
-.buf-ren__settings-popper {
+.infyn8__settings-popper {
   padding: 5px;
   overflow: auto;
   height: 100%;
   display: flex;
   flex-direction: column;
 }
-.buf-ren__settings-popper.opened {
+.infyn8__settings-popper.opened {
   padding: 0;
 }
 
@@ -698,12 +698,12 @@
   // The touch target size plus the pill's own 2px top/bottom padding, so
   // the button doesn't overflow the pill and trigger its `overflow: auto`
   // scrollbar (the pill's padding is declared above, at :447).
-  .buf-ren__control-bar .buf-ren__control-btns-group {
-    height: calc(var(--touch-target-size) + 4px);
+  .infyn8__control-bar .infyn8__control-btns-group {
+    height: calc(var(--infyn8-touch-target-size) + 4px);
   }
 
-  .buf-ren__chapters-list-item,
-  .buf-ren__transcript-item {
+  .infyn8__chapters-list-item,
+  .infyn8__transcript-item {
     padding: 12px 8px;
   }
 
@@ -711,7 +711,7 @@
   // neither of which a touch device can produce - keep it permanently
   // expanded here instead of unreachable-by-tap. A narrow bar has no room for
   // it, so there it opens only while the control has focus (after a tap).
-  .buf-ren__control-bar:not(.buf-ren__control-bar--narrow) .buf-ren__volume-controller .buf-ren__volume-controller-slider {
+  .infyn8__control-bar:not(.infyn8__control-bar--narrow) .infyn8__volume-controller .infyn8__volume-controller-slider {
     margin-right: 5px;
     max-width: 80px;
     opacity: 1;
@@ -722,32 +722,32 @@
 // InteractionArea and useIsTouchDevice), so this rule always applies rather
 // than being scoped inside the (hover: none) and (pointer: coarse) block
 // above. Its show/hide-with-the-controls opacity lives with
-// .buf-ren__timeline-and-control-bar's near the top of this file, since both
+// .infyn8__timeline-and-control-bar's near the top of this file, since both
 // follow the same controls-visible/opened-popper state.
-.buf-ren__centered-play-pause-btn {
+.infyn8__centered-play-pause-btn {
   position: absolute;
   top: calc(50% + 32px);
   left: 50%;
   transform: translate(-50%, -50%);
   background: rgba(28, 28, 28, 0.6);
   border-radius: 50%;
-  width: calc(var(--touch-target-size) + 16px);
-  height: calc(var(--touch-target-size) + 16px);
+  width: calc(var(--infyn8-touch-target-size) + 16px);
+  height: calc(var(--infyn8-touch-target-size) + 16px);
 
-  .buf-ren__icon {
+  .infyn8__icon {
     width: 32px;
     height: 32px;
   }
 }
 
-.buf-ren__centered-play-pause-btn:hover {
+.infyn8__centered-play-pause-btn:hover {
   background: rgba(28, 28, 28, 0.75);
 }
 
 // Double-tap seek indicator (feature 11d) - fades in then out over its whole
 // display window, driven purely by CSS since the element is mounted/unmounted
 // for each flash rather than toggled via a state class.
-@keyframes buf-ren-seek-flash-fade {
+@keyframes infyn8-seek-flash-fade {
   0% {
     opacity: 0;
   }

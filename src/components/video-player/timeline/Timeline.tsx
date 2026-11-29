@@ -76,10 +76,10 @@ const Timeline = () => {
                                 style={{
                                     width: idx === 0
                                         ? `${chapterWidthPct}%`
-                                        : `calc(${chapterWidthPct}% - var(--timeline-chapters-seperator-gap, 4px))`,
+                                        : `calc(${chapterWidthPct}% - var(--infyn8-timeline-chapters-seperator-gap, 4px))`,
                                     position: 'relative',
-                                    ['--chapter-start-seconds' as any]: chapter.startTime ?? 0,
-                                    ['--chapter-end-seconds' as any]: chapter.endTime || videoDuration,
+                                    ['--infyn8-chapter-start-seconds' as any]: chapter.startTime ?? 0,
+                                    ['--infyn8-chapter-end-seconds' as any]: chapter.endTime || videoDuration,
                                 }}
                             >
                                 <div className={combineClasses( classes.timeline.chapterBlock, chapter.playable === false && classes.timeline.chapterLocked )}>
@@ -96,8 +96,8 @@ const Timeline = () => {
                             style={{
                                 width: '100%',
                                 position: 'relative',
-                                ['--chapter-start-seconds' as any]: 0,
-                                ['--chapter-end-seconds' as any]: videoDuration,
+                                ['--infyn8-chapter-start-seconds' as any]: 0,
+                                ['--infyn8-chapter-end-seconds' as any]: videoDuration,
                             }}
                         >
                             <div className={classes.timeline.chapterBlock}>
