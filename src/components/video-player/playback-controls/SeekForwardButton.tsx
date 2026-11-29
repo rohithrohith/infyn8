@@ -3,6 +3,7 @@ import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
 import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 interface SeekForwardButtonProps {
     variant?: 'icon-button' | 'menu'
@@ -26,7 +27,7 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
     if ( variant === 'menu' ) {
         return (
             <MenuButton
-                item={{ value: 'seekForward', label: `Forward ${seekStep}s`, icon: icons.seekForward }}
+                item={{ value: 'seekForward', label: formatString( strings.seekForwardShort, { seconds: seekStep } ), icon: icons.seekForward }}
                 onClick={() => { actions.seekPlusTen( 1, 'button' ); onSelect?.() }}
             />
         )
@@ -37,7 +38,8 @@ export default function SeekForwardButton ( { variant = 'icon-button', onSelect 
             variant="stretched"
             icon={icons.seekForward}
             onClick={() => actions.seekPlusTen( 1, 'button' )}
-            tooltip={`Forward ${seekStep}s`}
+            aria-label={formatString( strings.seekForward, { seconds: seekStep } )}
+            tooltip={formatString( strings.seekForwardShort, { seconds: seekStep } )}
             shortcuts={[[shortcut]]}
         />
     )

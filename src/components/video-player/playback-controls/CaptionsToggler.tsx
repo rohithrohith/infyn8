@@ -6,6 +6,7 @@ import Popper from '../../common/Popper'
 import MenuList from '../../common/MenuList'
 import { CaptionsTogglerProps, MenuItem } from '../../../types/video-player/components.types'
 import CaptionsSetting from './CaptionsSettings'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 
 
@@ -28,10 +29,12 @@ export default function CaptionsToggler ( { variant = 'switch-toggle', onNavigat
     const { setActiveTrack, toggleCaptions } = actions
 
     const options = useMemo( () => {
-        const options: any[] = [{ value: "off", label: "Off" }]
+        const options: any[] = [{ value: "off", label: strings.off }]
         options.push( ...tracks.map( track => ( { value: track.id || track.label || track.language || track.src, label: track.label, subText: track.language } ) ) )
         return options
     }, [tracks] )
+
+    const isPopper = variant === 'popper'
 
     if ( variant === 'menu' ) {
         return (
@@ -54,16 +57,20 @@ export default function CaptionsToggler ( { variant = 'switch-toggle', onNavigat
         <div>
             <div ref={controllerRef}>
                 <VideoPlayerButton
-                    tooltip="Toggle Captions"
+                    aria-label={strings.captions}
+                    aria-haspopup={isPopper ? 'dialog' : undefined}
+                    aria-expanded={isPopper ? dialogOpen : undefined}
+                    aria-pressed={isPopper ? undefined : areCaptionsEnabled}
+                    tooltip={strings.captions}
                     icon={areCaptionsEnabled ? icons.captions : icons.captionsOff}
-                    // onClick={() => setIsSubtitleEnabled( !areCaptionsEnabled )}
-                    onClick={() => variant === "popper" ? setDialogOpen( p => !p ) : toggleCaptions()}
+                    onClick={() => isPopper ? setDialogOpen( p => !p ) : toggleCaptions()}
                     variant="stretched"
                 />
             </div>
 
             {/* The Popper */}
             <Popper
+                label={strings.captions}
                 position={{
                     bottom: 70,
                     right: 10

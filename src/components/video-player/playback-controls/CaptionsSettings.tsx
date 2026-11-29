@@ -5,6 +5,18 @@ import MenuList from '../../common/MenuList'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
+
+// Menu ids double as the header shown while each menu is open.
+const MENU_TITLES: Record<string, string> = {
+    'Captions': strings.captions,
+    'Settings': strings.captionStyleSettings,
+    'Font Family': strings.fontFamily,
+    'Text Color': strings.fontColor,
+    'Opacity': strings.opacity,
+    'Background': strings.backgroundColor,
+    'Background Opacity': strings.backgroundOpacity,
+}
 
 const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], onNavigateBack: () => void } ) => {
 
@@ -25,11 +37,11 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
 
     // 1. Definition for Style Option Sub-menus
     const styleMainMenuItems: MenuItem[] = [
-        { value: 'Font Family', endIcon: icons.chevronRight, label: 'Font Family', displayValue: String( captionStyles.fontFamily?.label || "" ) },
-        { value: 'Text Color', endIcon: icons.chevronRight, label: 'Font Color', displayValue: String( captionStyles.color?.label || "" ) },
-        { value: 'Opacity', endIcon: icons.chevronRight, label: 'Opacity', displayValue: String( captionStyles.captionOpacity?.label || "" ) },
-        { value: 'Background', endIcon: icons.chevronRight, label: 'Background Color', displayValue: String( captionStyles.bgColor?.label || "" ) },
-        { value: 'Background Opacity', endIcon: icons.chevronRight, label: 'Background Opacity', displayValue: String( captionStyles.bgOpacity?.label || "" ) },
+        { value: 'Font Family', endIcon: icons.chevronRight, label: strings.fontFamily, displayValue: String( captionStyles.fontFamily?.label || "" ) },
+        { value: 'Text Color', endIcon: icons.chevronRight, label: strings.fontColor, displayValue: String( captionStyles.color?.label || "" ) },
+        { value: 'Opacity', endIcon: icons.chevronRight, label: strings.opacity, displayValue: String( captionStyles.captionOpacity?.label || "" ) },
+        { value: 'Background', endIcon: icons.chevronRight, label: strings.backgroundColor, displayValue: String( captionStyles.bgColor?.label || "" ) },
+        { value: 'Background Opacity', endIcon: icons.chevronRight, label: strings.backgroundOpacity, displayValue: String( captionStyles.bgOpacity?.label || "" ) },
     ]
 
     // 2. Mock configurations for style attributes
@@ -71,10 +83,11 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
                 <VideoPlayerButton
                     onClick={handleBackToMainMenu}
                     className="infyn8__popper-back-button"
+                    aria-label={formatString( strings.backFromMenu, { menu: MENU_TITLES[currentMenu] ?? currentMenu } )}
                 >
                     <div>
                         {ICONS.arrowBack}
-                        {currentMenu?.replace( /_/g, " " )}
+                        {MENU_TITLES[currentMenu] ?? currentMenu}
                     </div>
                 </VideoPlayerButton>
 
@@ -85,6 +98,8 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
                             storeInstance.setState( { isEditingCaptionStyles: true } )
                         }}
                         icon={ICONS.settings}
+                        aria-label={strings.captionStyleSettings}
+                        tooltip={strings.captionStyleSettings}
                         style={{ fontSize: "12px" }}
                     />
                 )}

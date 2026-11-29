@@ -7,6 +7,7 @@ import VideoPlayerButton from '../VideoPlayerButton'
 import { ICONS } from '../../../constants/icons'
 import MenuList from '../../common/MenuList'
 import Popper from '../../common/Popper'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
@@ -36,8 +37,8 @@ export default function QualitySettings ( { variant = 'icon-button', onNavigateB
         const options: MenuItem[] = [
             {
                 value: -1,
-                label: 'Auto',
-                subText: currentQuality === -1 ? 'Adaptive' : undefined
+                label: strings.auto,
+                subText: currentQuality === -1 ? strings.adaptive : undefined
             }
         ]
 
@@ -80,11 +81,16 @@ export default function QualitySettings ( { variant = 'icon-button', onNavigateB
                     variant="stretched"
                     icon={icons.quality}
                     onClick={togglePopper}
+                    aria-label={strings.quality}
+                    aria-haspopup="dialog"
+                    aria-expanded={dialogOpen}
+                    tooltip={strings.quality}
                 />
             </div>
 
             {/* The Popper */}
             <Popper
+                label={strings.quality}
                 position={{ bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
                 onClose={() => setDialogOpen( false )}

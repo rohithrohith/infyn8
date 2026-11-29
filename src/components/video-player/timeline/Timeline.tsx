@@ -4,6 +4,8 @@ import { EMPTY_ARRAY } from '../../../constants/defaults'
 import { useEffect } from 'react'
 import TimelinePreviewContainer from './TimelinePreviewContainer'
 import { combineClasses } from '../../../utilities/mergers'
+import { formatClockTime } from '../../../utilities/video-player/helpers'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 const Timeline = () => {
     const {
@@ -22,8 +24,13 @@ const Timeline = () => {
         actions: state.actions
     } ) ) )
 
+    // Whole seconds: the slider's value only needs to change once a second, not on every timeupdate.
+    const currentSecond = useVideoPlayerStore( ( state ) => Math.floor( state.currentTime ) )
+
     const { eventHandlers, setTimelineContainerRef } = actions
     const videoDuration = duration && isFinite( duration ) ? duration : 1
+    const knownDuration = duration && isFinite( duration ) ? Math.floor( duration ) : 0
+    const sliderValue = Math.min( currentSecond, knownDuration )
 
     // Global window pointer listeners for drag/scrubbing
     useEffect( () => {
@@ -48,7 +55,12 @@ const Timeline = () => {
         >
             <div
                 tabIndex={0}
-                role="button"
+                role="slider"
+                aria-label={strings.seekSlider}
+                aria-valuemin={0}
+                aria-valuemax={knownDuration}
+                aria-valuenow={sliderValue}
+                aria-valuetext={formatString( strings.seekSliderValue, { current: formatClockTime( sliderValue ), duration: formatClockTime( knownDuration ) } )}
                 onPointerDown={eventHandlers.handleMouseDownOnTimeline}
                 className={classes.timeline.wrapper}
             >

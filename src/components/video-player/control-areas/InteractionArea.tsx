@@ -3,6 +3,7 @@ import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import CustomCaptionRenderer from '../captions/CustomCaptionRenderer'
 import LayoutGroupRenderer from './LayoutGroupRenderer'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 import { getClientX, isDoubleTap, resolveTapSide, TapRecord, TapSide } from '../../../utilities/video-player/helpers'
 
 // Gap allowed between two taps on the same side to count as one double-tap.
@@ -123,6 +124,7 @@ const InteractionArea = () => {
         <div
             tabIndex={0}
             role="button"
+            aria-label={isPlaying ? strings.pauseVideo : strings.playVideo}
             data-infyn8-interaction-area
             onPointerDown={( event ) => {
                 lastPointerTypeRef.current = event.pointerType
@@ -169,7 +171,7 @@ const InteractionArea = () => {
                 ? <LayoutGroupRenderer components={[playPauseSlot.component]} />
                 : (
                     <button
-                        aria-label={isPlaying ? 'Pause' : 'Play'}
+                        aria-label={isPlaying ? strings.pause : strings.play}
                         className={classes.buttons.centeredPlayPauseBtn}
                         onClick={( event ) => {
                             event.stopPropagation()

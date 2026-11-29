@@ -4,6 +4,7 @@ import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import Popper from '../../common/Popper'
 import ChaptersList from '../chapters/ChaptersList'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 export default function ChaptersButton () {
 
@@ -49,10 +50,14 @@ export default function ChaptersButton () {
                 contentType="text"
                 label={<span>{currentChapter?.title || ""}</span>}
                 onClick={handleToggle}
-                tooltip="Chapter list"
+                aria-label={formatString( strings.currentChapter, { title: currentChapter?.title || "" } )}
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                tooltip={strings.chapters}
             />
 
             <Popper
+                label={strings.chapters}
                 preventPropagation={false}
                 isOpen={isOpen}
                 onClose={handleClose}
@@ -63,12 +68,13 @@ export default function ChaptersButton () {
                 className={classes.chaptersList.popper}
             >
                 <div className={classes.chaptersList.overlayHeader}>
-                    <div className={classes.chaptersList.overlayTitle}>Chapters</div>
+                    <div className={classes.chaptersList.overlayTitle}>{strings.chapters}</div>
                     <VideoPlayerButton
                         className={classes.chaptersList.closeButton}
                         icon={icons.close}
                         onClick={handleClose}
-                        tooltip="Close"
+                        aria-label={strings.closeChapters}
+                        tooltip={strings.closeChapters}
                     />
                 </div>
                 <ChaptersList

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
 import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 interface PipToggleProps {
     variant?: 'icon-button' | 'menu'
@@ -29,7 +30,7 @@ const PiPToggle = ( { variant = 'icon-button', onSelect }: PipToggleProps ) => {
     if ( variant === 'menu' ) {
         return (
             <MenuButton
-                item={{ value: 'pip', label: isPiPActive ? "Exit Picture-in-Picture" : "Picture-in-Picture", icon: icons.pip }}
+                item={{ value: 'pip', label: isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture, icon: icons.pip }}
                 onClick={() => { handlePiPToggle( undefined ); onSelect?.() }}
             />
         )
@@ -40,7 +41,9 @@ const PiPToggle = ( { variant = 'icon-button', onSelect }: PipToggleProps ) => {
             variant="stretched"
             icon={icons.pip}
             onClick={handlePiPToggle}
-            tooltip={isPiPActive ? "Exit Picture-in-Picture" : "Picture-in-Picture"}
+            aria-label={strings.pictureInPicture}
+            aria-pressed={isPiPActive}
+            tooltip={isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture}
             shortcuts={[[shortcut]]}
         />
     )

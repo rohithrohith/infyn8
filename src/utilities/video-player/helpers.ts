@@ -153,6 +153,17 @@ export const formatDuration = ( totalSeconds: number ) => {
     return isNegative ? `- ${timeString}` : timeString
 }
 
+/** Unpadded `m:ss` / `h:mm:ss`, e.g. `1:23` or `1:02:03` - the form read out in slider values. */
+export const formatClockTime = ( totalSeconds: number ) => {
+    const safeSeconds = Number.isFinite( totalSeconds ) ? Math.max( 0, Math.floor( totalSeconds ) ) : 0
+
+    const hours = Math.floor( safeSeconds / 3600 )
+    const minutes = Math.floor( ( safeSeconds % 3600 ) / 60 )
+    const seconds = String( safeSeconds % 60 ).padStart( 2, '0' )
+
+    return hours > 0 ? `${hours}:${String( minutes ).padStart( 2, '0' )}:${seconds}` : `${minutes}:${seconds}`
+}
+
 export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
     if ( 'clientX' in event && typeof event.clientX === 'number' ) {
         return event.clientX

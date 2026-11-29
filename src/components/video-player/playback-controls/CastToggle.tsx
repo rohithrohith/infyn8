@@ -3,6 +3,7 @@ import VideoPlayerButton from '../VideoPlayerButton'
 import { useVideoPlayerLogger } from '../../../contexts/VideoPlayerContext'
 import MenuButton from '../../common/MenuButton'
 import { ICONS } from '../../../constants/icons'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 // Extend the global Window interface to include Chrome and Cast properties
 
@@ -81,7 +82,7 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
     if ( variant === 'menu' ) {
         return (
             <MenuButton
-                item={{ value: 'cast', label: 'Cast', icon: ICONS.cast }}
+                item={{ value: 'cast', label: strings.cast, icon: ICONS.cast }}
                 onClick={() => { handleCastClick(); onSelect?.() }}
             />
         )
@@ -92,10 +93,9 @@ const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) =>
             variant="stretched"
             icon={ICONS.cast}
             onClick={handleCastClick}
+            aria-label={strings.cast}
+            tooltip={strings.cast}
         />
-        // <button>
-        //     <google-cast-launcher style={{ display: 'inline-block', width: '24px', height: '24px', cursor: 'pointer' }} />
-        // </button>
     )
 }
 

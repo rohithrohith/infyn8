@@ -22,10 +22,12 @@ interface PopperProps {
     container?: HTMLElement
     offset?: number
     position?: CSSPositions
+    /** Accessible name of the popup, announced when focus moves into it. */
+    label?: string
 }
 
 
-export default function Popper ( { preventPropagation = true, isOpen, onClose, anchorRef, className, children, placement = "top-start", container, offset = 10, position }: PopperProps ) {
+export default function Popper ( { preventPropagation = true, isOpen, onClose, anchorRef, className, children, placement = "top-start", container, offset = 10, position, label }: PopperProps ) {
     const popperRef = useRef<HTMLDivElement | null>( null )
     const [coords, setCoords] = useState<CSSPositions>( { top: 0, left: 0 } )
 
@@ -151,6 +153,8 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
         <div className={DEFAULT_VIDEO_PLAYER_CLASSES.popper.root} >
             <div
                 ref={popperRef}
+                role="dialog"
+                aria-label={label}
                 style={{
                     maxHeight: `calc(100% - ${Math.max( +( coords.top || 0 ), +( coords.bottom || 0 ) ) + 10}px)`,
                     top: coords.top ? typeof coords.top === 'number' ? `${coords.top}px` : coords.top : undefined,

@@ -3,14 +3,19 @@ import { ICONS } from '../../../constants/icons'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import SliderInput from '../../common/SliderInput'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 export default function VolumeController () {
 
-    const { volume, classes, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { volume, isMuted, classes, actions } = useVideoPlayerStore( useShallow( ( state ) => ( {
         volume: state.volume,
+        isMuted: state.isMuted,
         classes: state.classes,
         actions: state.actions,
     } ) ) )
+
+    const isSilent = isMuted || volume === 0
+    const volumePercent = Math.round( volume * 100 )
 
     const { setVolume, toggleMute } = actions
 
@@ -28,12 +33,19 @@ export default function VolumeController () {
     return (
         <div className={mergedContainerClassName}>
 
-            <button onClick={handleToggleMute} className={mergedButtonClassName} >
-                {volume === 0 ? ICONS.muted : volume < 0.75 ? ICONS.mediumVolume : ICONS.highVolume}
+            <button onClick={handleToggleMute} className={mergedButtonClassName} aria-label={isSilent ? strings.unmute : strings.mute}>
+                {isSilent ? ICONS.muted : volume < 0.75 ? ICONS.mediumVolume : ICONS.highVolume}
             </button>
 
             <div className={classes.volumeController.sliderInputContainer}>
-                <SliderInput value={volume * 100} min={0} max={100} onChange={handleVolumeUpdate} />
+                <SliderInput
+                    value={volumePercent}
+                    min={0}
+                    max={100}
+                    onChange={handleVolumeUpdate}
+                    aria-label={strings.volume}
+                    aria-valuetext={formatString( strings.volumeValue, { percent: volumePercent } )}
+                />
             </div>
 
         </div>

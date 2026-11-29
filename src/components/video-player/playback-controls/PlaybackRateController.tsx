@@ -8,6 +8,7 @@ import { ICONS } from '../../../constants/icons'
 import MenuList from '../../common/MenuList'
 import Popper from '../../common/Popper'
 import { useControlRowPlacement } from '../../../contexts/ControlRowPlacementContext'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
@@ -44,7 +45,7 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
     const formattedOptions = useMemo( () => {
         if ( !playbackRateOptions || playbackRateOptions.length === 0 )
             return []
-        return playbackRateOptions.map( rate => rate !== 1 ? rate : ( { value: rate, label: `${rate}x`, subText: "Normal" } ) )
+        return playbackRateOptions.map( rate => rate !== 1 ? rate : ( { value: rate, label: `${rate}x`, subText: strings.normal } ) )
     }, [playbackRateOptions] )
 
 
@@ -74,11 +75,16 @@ export default function PlaybackRateController ( { variant = 'icon-button', onNa
                     variant="stretched"
                     icon={ICONS.playbackSpeed}
                     onClick={togglePopper}
+                    aria-label={strings.playbackSpeed}
+                    aria-haspopup="dialog"
+                    aria-expanded={dialogOpen}
+                    tooltip={strings.playbackSpeed}
                 />
             </div>
 
             {/* The Popper */}
             <Popper
+                label={strings.playbackSpeed}
                 preventPropagation={false}
                 position={rowPlacement === 'top' ? { top: 50, right: 10 } : { bottom: 70, right: 10 }}
                 isOpen={dialogOpen}

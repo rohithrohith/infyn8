@@ -13,6 +13,7 @@ The video player is **ejectable**: use it as a ready-made player, or take its pa
 - Chapters and timeline events
 - Captions and transcripts
 - Keyboard shortcuts
+- [Accessible controls](./accessibility.md): every control has an accessible name and announces its state
 - Picture-in-Picture, fullscreen and casting
 - A typed event system and an imperative player instance (`ref`)
 

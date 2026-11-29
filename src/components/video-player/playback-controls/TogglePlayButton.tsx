@@ -1,23 +1,22 @@
-import React, { memo, useEffect } from 'react'
+import React, { memo } from 'react'
 import { useKeyBindingLabel, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import VideoPlayerButton from '../VideoPlayerButton'
+import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
 
 function TogglePlayButton () {
 
   const isPlaying = useVideoPlayerStore( ( state ) => state.isPlaying )
   const icons = useVideoPlayerStore( ( state ) => state.icons )
 
-  const classes = useVideoPlayerStore( ( state ) => state.classes )
   const { togglePlay } = useVideoPlayerStore( ( state ) => state.actions )
 
   const shortcut = useKeyBindingLabel( 'togglePlay' )
+  const label = isPlaying ? strings.pause : strings.play
 
   return (
-    // <button onClick={togglePlay} className={classes.buttons.stretchedIconButton}>
-    //   {!isPlaying ? icons.play : icons.pause}
-    // </button>
     <VideoPlayerButton
-      tooltip='Toggle play'
+      aria-label={label}
+      tooltip={label}
       shortcuts={[[shortcut]]}
       icon={!isPlaying ? icons.play : icons.pause}
       onClick={togglePlay}

@@ -9,6 +9,7 @@ import CaptionsToggler from './CaptionsToggler'
 import MenuButton from '../../common/MenuButton'
 import { MenuItem } from '../../../types/video-player/components.types'
 import QualitySettings from './QualitySettings'
+import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 
 // 1. Added a toggle example to defaultSettings
@@ -41,8 +42,8 @@ export default function SettingsMenu () {
             {
                 id: "pbr",
                 type: 'menu',
-                label: "Playback rate",
-                subText: "Normal",
+                label: strings.playbackSpeed,
+                subText: strings.normal,
                 icon: icons.playbackSpeed,
                 menuComponent: PlaybackRateController,
                 menuProps: { variant: "menu" } as const,
@@ -52,9 +53,9 @@ export default function SettingsMenu () {
             {
                 id: "captions",
                 type: 'menu',
-                label: "Captions",
-                subText: selectedTrack?.label || "No Caption file",
-                displayValue: areCaptionsEnabled ? "On" : "Off",
+                label: strings.captions,
+                subText: selectedTrack?.label || strings.noCaptions,
+                displayValue: areCaptionsEnabled ? strings.on : strings.off,
                 icon: icons.captions,
                 menuComponent: CaptionsToggler,
                 menuProps: { variant: "settings-menu" } as const,
@@ -63,11 +64,11 @@ export default function SettingsMenu () {
             {
                 id: "quality",
                 type: 'menu',
-                label: "Quality",
+                label: strings.quality,
                 subText: currentQuality === -1
-                    ? "Auto"
-                    : ( qualityLevels.find( l => l.index === currentQuality )?.height ? `${qualityLevels.find( l => l.index === currentQuality )?.height}p` : "Auto" ),
-                displayValue: currentQuality === -1 ? "Auto" : `${qualityLevels.find( l => l.index === currentQuality )?.height || 'Auto'}p`,
+                    ? strings.auto
+                    : ( qualityLevels.find( l => l.index === currentQuality )?.height ? `${qualityLevels.find( l => l.index === currentQuality )?.height}p` : strings.auto ),
+                displayValue: currentQuality === -1 ? strings.auto : `${qualityLevels.find( l => l.index === currentQuality )?.height || strings.auto}p`,
                 icon: icons.quality,
                 menuComponent: QualitySettings,
                 menuProps: { variant: "menu" } as const,
@@ -120,10 +121,15 @@ export default function SettingsMenu () {
                 onClick={handlePopperOpen}
                 variant='stretched'
                 ref={settingsButtonRef}
+                aria-label={strings.settings}
+                aria-haspopup="dialog"
+                aria-expanded={dialogOpen}
+                tooltip={strings.settings}
             />
 
             {/* The Popper */}
             <Popper
+                label={strings.settings}
                 preventPropagation={false}
                 position={{ bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
@@ -149,6 +155,7 @@ export default function SettingsMenu () {
                                 <VideoPlayerButton
                                     onClick={handleBackToMainMenu}
                                     className="infyn8__popper-back-button"
+                                    aria-label={formatString( strings.backFromMenu, { menu: activeMenu.label } )}
                                 >
                                     <div>
                                         {icons.arrowBack}

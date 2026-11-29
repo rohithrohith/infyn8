@@ -18,7 +18,11 @@ export default function MenuButton ( { item, selected, onClick }: { onClick?: ( 
         return itemRender
 
     return (
-        <button className={classes.menuList.menuButton} onClick={( event ) => onClick?.( itemValue, event )}>
+        <button
+            className={classes.menuList.menuButton}
+            aria-pressed={selectedSpecified ? Boolean( selected ) : undefined}
+            onClick={( event ) => onClick?.( itemValue, event )}
+        >
             {itemIcon && !selectedSpecified && <span className={classes.menuList.menuItemIcon}>{itemIcon}</span>}
             {!itemIcon && selectedSpecified && <span className={classes.menuList.menuItemSelectedCheck}>{selected && ICONS.checkIcon}</span>}
             <div>

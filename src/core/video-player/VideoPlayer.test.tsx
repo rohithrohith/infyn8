@@ -1,5 +1,6 @@
 import { createRef, type ReactNode, type RefObject } from 'react'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } from '../../test/media'
 import type { TimelineChapter } from '../../types/video-player/player.types'
@@ -79,7 +80,7 @@ describe( '<VideoPlayer>', () => {
 			const onPlay = vi.fn()
 			const { player } = renderPlayer( { onPlay } )
 
-			await act( () => player().play() )
+			await userEvent.click( screen.getByRole( 'button', { name: 'Play' } ) )
 
 			expect( onPlay ).toHaveBeenCalledTimes( 1 )
 			const event: VideoPlayerEvent<'play'> = onPlay.mock.calls[0][0]
@@ -402,6 +403,175 @@ describe( '<VideoPlayer>', () => {
 			expect( onChangeB ).toHaveBeenCalledExactlyOnceWith( expect.objectContaining( { detail: { active: true } } ) )
 			expect( instanceOf( refA ).state.isInFullscreenMode ).toBe( false )
 			expect( instanceOf( refB ).state.isInFullscreenMode ).toBe( true )
+		} )
+
+		it( 'the fullscreen button is labelled for the action it will take', async () => {
+			const onBeforeFullscreen = vi.fn()
+			const { player } = renderPlayer()
+			player().on( 'before:fullscreen', onBeforeFullscreen )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+			changeFullscreen( player().container )
+
+			expect( onBeforeFullscreen.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ enter: true }] )
+			expect( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) ).toBeInTheDocument()
+			expect( screen.queryByRole( 'button', { name: 'Enter fullscreen' } ) ).not.toBeInTheDocument()
+		} )
+	} )
+
+	describe( 'accessibility', () => {
+		it( 'gives every button an accessible name', () => {
+			const { container } = renderPlayer()
+
+			const buttons = within( container ).getAllByRole( 'button' )
+			expect( buttons.length ).toBeGreaterThan( 5 )
+			for ( const button of buttons ) expect( button ).toHaveAccessibleName()
+		} )
+
+		it( 'hides the icons inside the controls from assistive technology', () => {
+			const { container } = renderPlayer()
+
+			const icons = container.querySelectorAll( 'button svg' )
+			expect( icons.length ).toBeGreaterThan( 0 )
+			for ( const icon of icons ) expect( icon ).toHaveAttribute( 'aria-hidden', 'true' )
+		} )
+
+		it( 'the play button toggles between Play and Pause', async () => {
+			const user = userEvent.setup()
+			const { video } = renderPlayer()
+
+			await user.click( screen.getByRole( 'button', { name: 'Play' } ) )
+			expect( video.paused ).toBe( false )
+
+			await user.click( screen.getByRole( 'button', { name: 'Pause' } ) )
+			expect( video.paused ).toBe( true )
+			expect( screen.getByRole( 'button', { name: 'Play' } ) ).toBeInTheDocument()
+		} )
+
+		it( 'the mute button toggles between Mute and Unmute', async () => {
+			const user = userEvent.setup()
+			const { video } = renderPlayer()
+
+			await user.click( screen.getByRole( 'button', { name: 'Mute' } ) )
+			expect( video.muted ).toBe( true )
+
+			await user.click( screen.getByRole( 'button', { name: 'Unmute' } ) )
+			expect( video.muted ).toBe( false )
+			expect( screen.getByRole( 'button', { name: 'Mute' } ) ).toBeInTheDocument()
+		} )
+
+		it( 'the volume slider announces the volume as a percentage', () => {
+			renderPlayer()
+			const slider = screen.getByRole( 'slider', { name: 'Volume' } )
+			expect( slider ).toHaveAttribute( 'aria-valuetext', '100%' )
+
+			// user-event cannot drag a range input; a change event is what the browser sends.
+			fireEvent.change( slider, { target: { value: '40' } } )
+
+			expect( slider ).toHaveAttribute( 'aria-valuetext', '40%' )
+		} )
+
+		it( 'the timeline is a seek slider whose value is the playback position in seconds', () => {
+			const { video } = renderPlayer()
+			loadMedia( video, 300 )
+
+			timeUpdate( video, 83.6 )
+
+			const slider = screen.getByRole( 'slider', { name: 'Seek' } )
+			expect( slider ).toHaveAttribute( 'aria-valuemin', '0' )
+			expect( slider ).toHaveAttribute( 'aria-valuemax', '300' )
+			expect( slider ).toHaveAttribute( 'aria-valuenow', '83' )
+			expect( slider ).toHaveAttribute( 'aria-valuetext', '1:23 of 5:00' )
+		} )
+
+		it.each( [
+			['Settings'],
+			['Playback speed'],
+		] )( 'the %s button announces the popup it opens and whether it is open', async ( name ) => {
+			const user = userEvent.setup()
+			renderPlayer()
+			const trigger = screen.getByRole( 'button', { name } )
+			expect( trigger ).toHaveAttribute( 'aria-haspopup', 'dialog' )
+			expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' )
+
+			await user.click( trigger )
+
+			expect( trigger ).toHaveAttribute( 'aria-expanded', 'true' )
+			expect( screen.getByRole( 'dialog', { name } ) ).toBeInTheDocument()
+
+			await user.click( trigger )
+
+			expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' )
+			expect( screen.queryByRole( 'dialog', { name } ) ).not.toBeInTheDocument()
+		} )
+
+		it( 'marks the selected option in a menu as pressed', async () => {
+			const user = userEvent.setup()
+			renderPlayer()
+
+			await user.click( screen.getByRole( 'button', { name: 'Playback speed' } ) )
+			const menu = screen.getByRole( 'dialog', { name: 'Playback speed' } )
+			await user.click( within( menu ).getByRole( 'button', { name: /^2/ } ) )
+
+			expect( within( menu ).getByRole( 'button', { name: /^2/ } ) ).toHaveAttribute( 'aria-pressed', 'true' )
+			expect( within( menu ).getByRole( 'button', { name: /^1x/ } ) ).toHaveAttribute( 'aria-pressed', 'false' )
+		} )
+
+		it( 'the captions button keeps its label and reports its state with aria-pressed', async () => {
+			const user = userEvent.setup()
+			const { video } = renderPlayer()
+			act( () => {
+				video.addTextTrack( 'captions', 'English', 'en' )
+			} )
+
+			const captions = screen.getByRole( 'button', { name: 'Captions' } )
+			expect( captions ).toHaveAttribute( 'aria-pressed', 'false' )
+
+			await user.click( captions )
+
+			expect( screen.getByRole( 'button', { name: 'Captions' } ) ).toHaveAttribute( 'aria-pressed', 'true' )
+		} )
+
+		describe( 'picture-in-picture', () => {
+			beforeEach( () => {
+				Object.defineProperty( document, 'pictureInPictureEnabled', { configurable: true, value: true } )
+			} )
+
+			afterEach( () => {
+				Reflect.deleteProperty( document, 'pictureInPictureEnabled' )
+			} )
+
+			it( 'the button keeps its label and reports its state with aria-pressed', () => {
+				const { video } = renderPlayer()
+				const pip = screen.getByRole( 'button', { name: 'Picture-in-picture' } )
+				expect( pip ).toHaveAttribute( 'aria-pressed', 'false' )
+
+				fire( video, 'enterpictureinpicture' )
+
+				expect( pip ).toHaveAttribute( 'aria-pressed', 'true' )
+				expect( pip ).toHaveAccessibleName( 'Picture-in-picture' )
+			} )
+		} )
+
+		it( 'the chapters button names the current chapter and opens a labelled chapter list', async () => {
+			const user = userEvent.setup()
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const { video } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			act( () => setActiveCues( chaptersTrack( video ), ['1'] ) )
+
+			const trigger = screen.getByRole( 'button', { name: 'Chapters: Intro' } )
+			expect( trigger ).toHaveAttribute( 'aria-haspopup', 'dialog' )
+
+			await user.click( trigger )
+
+			expect( trigger ).toHaveAttribute( 'aria-expanded', 'true' )
+			const dialog = screen.getByRole( 'dialog', { name: 'Chapters' } )
+			await user.click( within( dialog ).getByRole( 'button', { name: 'Close chapters' } ) )
+			expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' )
 		} )
 	} )
 } )
