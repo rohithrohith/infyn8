@@ -1,0 +1,113 @@
+import type Hls from 'hls.js'
+import type { ErrorData } from 'hls.js'
+import type { Logger } from '../../shared/logger'
+import type { QualityLevel } from '../../types/video-player/player.types'
+
+export const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
+
+export const isHlsSource = ( src: string ): boolean => src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
+
+export interface AttachHlsOptions {
+	video: HTMLVideoElement
+	src: string
+	logger: Logger
+	/** The hls.js instance is created and attached. Never called for native playback. */
+	onInstance: ( hls: Hls ) => void
+	onLevels: ( levels: QualityLevel[] ) => void
+	/** The level now playing, and whether ABR (auto) picked it. */
+	onLevelSwitched: ( level: number, auto: boolean ) => void
+	onError: ( data: ErrorData ) => void
+	/** A fatal error hls.js can't recover from; the instance should be detached. */
+	onFatalError: () => void
+}
+
+// The install hint is page-wide, so it is logged once however many players hit it.
+let missingWarned = false
+
+async function loadHls ( logger: Logger ): Promise<typeof Hls | null> {
+	try {
+		return ( await import( 'hls.js' ) ).default
+	} catch ( error ) {
+		if ( !missingWarned ) {
+			missingWarned = true
+			logger.warn( 'hls.js is not installed, falling back to native HLS playback. Run `npm install hls.js` to play HLS streams in every browser.', error )
+		}
+		return null
+	}
+}
+
+const toQualityLevel = ( level: { height: number, width: number, bitrate: number }, index: number ): QualityLevel => ( {
+	index,
+	height: level.height,
+	width: level.width,
+	bitrate: level.bitrate,
+	label: level.height ? `${level.height}p` : `${Math.round( level.bitrate / 1000 )} kbps`,
+} )
+
+function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls {
+	const { video, src, logger } = options
+	const hls = new HlsClass( { enableWorker: true, lowLatencyMode: true } )
+
+	hls.on( HlsClass.Events.MANIFEST_PARSED, ( _, data ) => options.onLevels( data.levels.map( toQualityLevel ) ) )
+	hls.on( HlsClass.Events.LEVEL_SWITCHED, ( _, data ) => options.onLevelSwitched( data.level, hls.autoLevelEnabled ) )
+	hls.on( HlsClass.Events.ERROR, ( _, data ) => {
+		options.onError( data )
+
+		if ( !data.fatal ) {
+			logger.warn( `Recoverable HLS error: ${data.details}`, data )
+			return
+		}
+
+		logger.error( `Fatal HLS error (${data.type}): ${data.details}`, data )
+		switch ( data.type ) {
+			case HlsClass.ErrorTypes.NETWORK_ERROR:
+				hls.startLoad()
+				break
+			case HlsClass.ErrorTypes.MEDIA_ERROR:
+				hls.recoverMediaError()
+				break
+			default:
+				options.onFatalError()
+				break
+		}
+	} )
+
+	hls.loadSource( src )
+	hls.attachMedia( video )
+	return hls
+}
+
+/**
+ * Plays `src` on `video`. Non-HLS sources, and HLS in browsers that play it natively, are set as `video.src`.
+ * Otherwise hls.js is imported on demand; if it isn't installed, falls back to `video.src` and warns once.
+ * Returns a detach function that destroys the instance, or discards it if hls.js is still loading.
+ */
+export function attachHls ( options: AttachHlsOptions ): () => void {
+	const { video, src, logger } = options
+
+	if ( !isHlsSource( src ) || video.canPlayType( HLS_MIME_TYPE ) !== '' ) {
+		video.src = src
+		return () => {}
+	}
+
+	let detached = false
+	let hls: Hls | null = null
+
+	void loadHls( logger ).then( ( HlsClass ) => {
+		if ( detached ) return
+
+		if ( !HlsClass?.isSupported() ) {
+			video.src = src
+			return
+		}
+
+		hls = createInstance( HlsClass, options )
+		options.onInstance( hls )
+	} )
+
+	return () => {
+		detached = true
+		hls?.destroy()
+		hls = null
+	}
+}

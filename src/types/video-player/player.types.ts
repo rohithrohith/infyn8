@@ -7,7 +7,7 @@ import type { LoggerOptions } from '../../shared/logger'
 import type { SeekSource, VideoPlayerEventHandlerProps } from '../../video-player/events'
 import type { VideoPlayerInstance } from '../../video-player/instance'
 import type { KeyboardLayer, KeyboardOptions, ResolvedKeyboard } from '../../video-player/keyboard/types'
-import Hls from 'hls.js'
+import type Hls from 'hls.js'
 // loadingStatus is a boolean now (true = loading)
 
 export type ControllerOptionValue = boolean | 'disabled'
@@ -283,6 +283,8 @@ export interface VideoPlayerStoreState {
 	hlsInstance: Hls | null
 	qualityLevels: QualityLevel[]
 	currentQuality: number
+	/** The level hls.js is playing; differs from `currentQuality` (-1) while ABR is on. -1 until known. */
+	activeQuality: number
 
 	// Data (video state)
 	timeDisplayType: 'normal' | 'inverted'

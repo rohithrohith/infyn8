@@ -1,5 +1,4 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react"
-import Hls from "hls.js"
 import { useShallow } from 'zustand/react/shallow'
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
@@ -118,30 +117,14 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     // <track> ids must be unique on the page, so they come from useId rather than the consumer's track data.
     const trackIdPrefix = useId()
 
-    const isHls = typeof src === 'string' && ( src.includes( '.m3u8' ) || src.includes( 'format=m3u8' ) )
-
     const hasTracksProp = Array.isArray( tracks ) && tracks.length > 0
 
     useEffect( () => {
         if ( !videoElement || !src ) return
 
-        let hls: Hls | null = null
-
-        if ( isHls ) {
-            if ( Hls.isSupported() ) {
-                initHls( videoElement, src )
-
-                return () => {
-                    destroyHls()
-                }
-
-            } else if ( videoElement.canPlayType( 'application/vnd.apple.mpegurl' ) ) {
-                videoElement.src = src
-            }
-        } else {
-            videoElement.src = src
-        }
-    }, [videoElement, src, isHls] )
+        initHls( videoElement, src )
+        return destroyHls
+    }, [videoElement, src] )
 
     useEffect( () => {
         if ( !videoElement || !containerElement ) return

@@ -8,6 +8,7 @@ import { ICONS } from '../../../constants/icons'
 import MenuList from '../../common/MenuList'
 import Popper from '../../common/Popper'
 import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
+import { qualityLabel } from '../../../video-player/hls/quality'
 
 import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
@@ -15,12 +16,13 @@ export default function QualitySettings ( { variant = 'icon-button', onNavigateB
 
     const [dialogOpen, setDialogOpen] = useState( false )
 
-    const { classes, actions, qualityLevels, container, currentQuality, icons } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, actions, qualityLevels, container, currentQuality, activeQuality, icons } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         actions: state.actions,
         qualityLevels: state.qualityLevels || [],
         container: state.controlsContainerRef,
         currentQuality: state.currentQuality ?? -1,
+        activeQuality: state.activeQuality,
         icons: state.icons,
     } ) ) )
 
@@ -37,23 +39,22 @@ export default function QualitySettings ( { variant = 'icon-button', onNavigateB
         const options: MenuItem[] = [
             {
                 value: -1,
-                label: strings.auto,
+                label: qualityLabel( qualityLevels, -1, currentQuality === -1 ? activeQuality : -1, strings.auto ),
                 subText: currentQuality === -1 ? strings.adaptive : undefined
             }
         ]
 
         if ( Array.isArray( qualityLevels ) ) {
-            qualityLevels.forEach( ( level, index ) => {
-                const label = level.height ? `${level.height}p` : `${Math.round( level.bitrate / 1000 )} kbps`
+            qualityLevels.forEach( ( level ) => {
                 options.push( {
                     value: level.index,
-                    label,
+                    label: level.label,
                 } )
             } )
         }
 
         return options
-    }, [qualityLevels, currentQuality] )
+    }, [qualityLevels, currentQuality, activeQuality] )
 
 
     // --- VARIANT CONDITIONALS ---

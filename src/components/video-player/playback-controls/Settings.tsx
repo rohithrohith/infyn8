@@ -9,6 +9,7 @@ import CaptionsToggler from './CaptionsToggler'
 import MenuButton from '../../common/MenuButton'
 import { MenuItem } from '../../../types/video-player/components.types'
 import QualitySettings from './QualitySettings'
+import { qualityLabel } from '../../../video-player/hls/quality'
 import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
 
 
@@ -23,7 +24,7 @@ export default function SettingsMenu () {
 
     const settingsButtonRef = useRef<HTMLButtonElement | null>( null )
 
-    const { classes, icons, container, actions, areCaptionsEnabled, selectedTrack, playbackRate, currentQuality, qualityLevels } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { classes, icons, container, actions, areCaptionsEnabled, selectedTrack, playbackRate, currentQuality, activeQuality, qualityLevels } = useVideoPlayerStore( useShallow( ( state ) => ( {
         container: state.controlsContainerRef,
         classes: state.classes,
         icons: state.icons,
@@ -33,6 +34,7 @@ export default function SettingsMenu () {
         areCaptionsEnabled: state.areCaptionsEnabled,
         qualityLevels: state.qualityLevels,
         currentQuality: state.currentQuality,
+        activeQuality: state.activeQuality,
     } ) ) )
 
     const storeInstance = useVideoPlayerStoreInstance()
@@ -65,17 +67,15 @@ export default function SettingsMenu () {
                 id: "quality",
                 type: 'menu',
                 label: strings.quality,
-                subText: currentQuality === -1
-                    ? strings.auto
-                    : ( qualityLevels.find( l => l.index === currentQuality )?.height ? `${qualityLevels.find( l => l.index === currentQuality )?.height}p` : strings.auto ),
-                displayValue: currentQuality === -1 ? strings.auto : `${qualityLevels.find( l => l.index === currentQuality )?.height || strings.auto}p`,
+                subText: qualityLabel( qualityLevels, currentQuality, activeQuality, strings.auto ),
+                displayValue: qualityLabel( qualityLevels, currentQuality, activeQuality, strings.auto ),
                 icon: icons.quality,
                 menuComponent: QualitySettings,
                 menuProps: { variant: "menu" } as const,
                 showBackToMain: true
             }
         ]
-    }, [selectedTrack, areCaptionsEnabled, playbackRate, currentQuality] )
+    }, [selectedTrack, areCaptionsEnabled, playbackRate, currentQuality, activeQuality, qualityLevels] )
 
     const handlePopperOpen = () => {
         // The gear button toggles - read the pre-toggle state to register the

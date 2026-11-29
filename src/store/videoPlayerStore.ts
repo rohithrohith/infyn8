@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, QualityLevel, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
 import { ICONS } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
@@ -13,7 +13,7 @@ import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
 import { createVideoPlayerInstance, type VideoPlayerInstance } from '../video-player/instance'
 import { DEFAULT_SEEK_RESOLVERS, forwardSeekRestriction, resolveSeekTarget, type SeekRequest, type SeekResolution } from '../video-player/seekResolvers'
-import Hls from 'hls.js'
+import { attachHls } from '../video-player/hls/attachHls'
 // loadingStatus is a boolean now
 
 export const VIDEO_PLAYER_STATUS = {
@@ -132,6 +132,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	let loggerOptions: LoggerOptions | undefined
 	const logger = createLogger( () => loggerOptions ?? {}, 'video-player' )
 	const hlsLogger = logger.child( 'hls' )
+	// Not store state - detaches the current source's hls.js instance, or discards one still loading.
+	let detachHls: ( () => void ) | null = null
 	const keyboardLogger = logger.child( 'keyboard' )
 	const fullscreenLogger = logger.child( 'fullscreen' )
 	const pipLogger = logger.child( 'pip' )
@@ -183,6 +185,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		hlsInstance: null,
 		qualityLevels: [],
 		currentQuality: -1,
+		activeQuality: -1,
 
 		// States
 		videoPlayerStatus: VIDEO_PLAYER_STATUS.LOADING,
@@ -276,82 +279,31 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 		actions: {
 
-			// Hsl
+			// HLS: the one place a source is attached; see attachHls for the native / lazy hls.js split.
 			initHls: ( videoElement, src ) => {
 				get().actions.destroyHls()
 
-				const isHls = typeof src === 'string' && ( src.includes( '.m3u8' ) || src.includes( 'format=m3u8' ) )
-
-				if ( !isHls ) {
-					videoElement.src = src
-					return
-				}
-
-				if ( Hls.isSupported() ) {
-					const hls = new Hls( {
-						enableWorker: true,
-						lowLatencyMode: true,
-					} )
-
-					hls.loadSource( src )
-					hls.attachMedia( videoElement )
-
-					// 1. Manifest Parsed -> Extract Available Quality Levels
-					hls.on( Hls.Events.MANIFEST_PARSED, ( _, data ) => {
-						const levels: QualityLevel[] = data.levels.map( ( level, index ) => ( {
-							index,
-							height: level.height,
-							width: level.width,
-							bitrate: level.bitrate,
-							label: level.height ? `${level.height}p` : `${Math.round( level.bitrate / 1000 )} kbps`,
-						} ) )
-
-						set( {
-							qualityLevels: levels,
-							currentQuality: hls.currentLevel,
-						} )
+				detachHls = attachHls( {
+					video: videoElement,
+					src,
+					logger: hlsLogger,
+					onInstance: ( hls ) => set( { hlsInstance: hls } ),
+					onLevels: ( levels ) => {
+						set( { qualityLevels: levels } )
 						emitter.fire( 'quality:levels', { levels } )
-					} )
-
-					// 2. Report quality switches the ABR controller makes on its own while in Auto mode
-					hls.on( Hls.Events.LEVEL_SWITCHED, () => {
-						if ( hls.autoLevelEnabled ) emitter.fire( 'quality:change', { level: 'auto' } )
-					} )
-
-					hls.on( Hls.Events.ERROR, ( _, data ) => {
-						emitter.fire( 'error', {
-							code: data.details,
-							message: data.error?.message ?? data.details,
-							fatal: data.fatal,
-							source: 'hls',
-						} )
-
-						if ( !data.fatal ) {
-							hlsLogger.warn( `Recoverable HLS error: ${data.details}`, data )
-							return
-						}
-
-						hlsLogger.error( `Fatal HLS error (${data.type}): ${data.details}`, data )
-						switch ( data.type ) {
-							case Hls.ErrorTypes.NETWORK_ERROR:
-								hls.startLoad()
-								break
-							case Hls.ErrorTypes.MEDIA_ERROR:
-								hls.recoverMediaError()
-								break
-							default:
-								get().actions.destroyHls()
-								break
-						}
-					} )
-
-					set( { hlsInstance: hls } )
-				} else if ( videoElement.canPlayType( 'application/vnd.apple.mpegurl' ) ) {
-					// Safari Native Support
-					videoElement.src = src
-				} else {
-					videoElement.src = src
-				}
+					},
+					onLevelSwitched: ( level, auto ) => {
+						set( { activeQuality: level } )
+						if ( auto ) emitter.fire( 'quality:change', { level: 'auto' } )
+					},
+					onError: ( data ) => emitter.fire( 'error', {
+						code: data.details,
+						message: data.error?.message ?? data.details,
+						fatal: data.fatal,
+						source: 'hls',
+					} ),
+					onFatalError: () => get().actions.destroyHls(),
+				} )
 			},
 
 			setQuality: ( qualityIndex: number ) => {
@@ -366,11 +318,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			destroyHls: () => {
-				const { hlsInstance } = get()
-				if ( hlsInstance ) {
-					hlsInstance.destroy()
-					set( { hlsInstance: null, qualityLevels: [], currentQuality: -1 } )
-				}
+				detachHls?.()
+				detachHls = null
+				set( { hlsInstance: null, qualityLevels: [], currentQuality: -1, activeQuality: -1 } )
 			},
 
 			// Ref setters

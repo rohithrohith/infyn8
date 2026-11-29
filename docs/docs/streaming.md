@@ -1,0 +1,51 @@
+---
+title: Streaming (HLS)
+---
+
+# Streaming (HLS)
+
+Pass an HLS playlist as `src` and the player streams it:
+
+```tsx
+<VideoPlayer src="https://example.com/stream.m3u8" />
+```
+
+A source counts as HLS when its URL contains `.m3u8` or `format=m3u8`. Any other URL is set on the `<video>` element as is.
+
+## How a stream is played
+
+1. **Browsers that play HLS natively** (Safari, iOS) get the URL as `video.src`. hls.js is not loaded.
+2. **Other browsers** load [hls.js](https://github.com/video-dev/hls.js) on demand, the first time an HLS source is played. Pages without an HLS source never download it.
+3. **hls.js not installed**: the player falls back to `video.src` and logs one warning per page, under the `video-player:hls` scope, with the install command. In browsers without native HLS the stream won't play until you install it.
+
+hls.js is an optional peer dependency, so install it yourself if you play HLS:
+
+```sh
+npm install hls.js
+```
+
+Each player gets its own hls.js instance. Changing `src` or unmounting the player destroys it, and the quality list resets for the next source.
+
+## Quality
+
+Once hls.js has parsed the playlist, the settings menu lists its quality levels. **Auto** (adaptive bitrate) is selected by default and shows the level playing right now, for example `Auto (720p)`. Picking a level locks playback to it; picking **Auto** again turns adaptive switching back on.
+
+Quality is only available through hls.js. With native HLS playback the browser picks the quality, and the menu shows only **Auto**.
+
+Two events report quality:
+
+| Event | `detail` | Fired when |
+|---|---|---|
+| `quality:levels` | `{ levels: QualityLevel[] }` | The playlist is parsed |
+| `quality:change` | `{ level: number \| 'auto' }` | A level is picked, and on every adaptive switch while in Auto |
+
+```tsx
+<VideoPlayer
+	src="https://example.com/stream.m3u8"
+	onQualityLevels={( event ) => console.log( event.detail.levels.map( ( level ) => level.label ) )}
+/>
+```
+
+## Errors
+
+hls.js errors fire the `error` event with `source: 'hls'`. Recoverable errors are logged as warnings. For fatal errors the player retries network failures and recovers media errors; anything else destroys the hls.js instance.

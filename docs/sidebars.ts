@@ -9,7 +9,7 @@ const sidebars: SidebarsConfig = {
 			type: 'category',
 			label: 'Video player',
 			collapsed: false,
-			items: ['events', 'player-instance', 'keyboard-shortcuts', 'accessibility', 'casting', 'theming', 'layout-and-slots'],
+			items: ['events', 'player-instance', 'keyboard-shortcuts', 'accessibility', 'casting', 'streaming', 'theming', 'layout-and-slots'],
 		},
 		'logging',
 		{
