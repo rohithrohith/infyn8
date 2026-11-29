@@ -39,6 +39,7 @@ export default defineConfig( [
     files: [
       'src/shared/**',
       'src/video-player/bindings/**',
+      'src/video-player/keyboard/**',
       'src/video-player/events.ts',
       'src/video-player/instance.ts',
     ],

@@ -53,7 +53,8 @@
 		"docs:dev": "npm --prefix docs run start",
 		"docs:build": "npm --prefix docs run build",
 		"lint": "eslint .",
-		"typecheck": "tsc -p tsconfig.app.json --noEmit"
+		"typecheck": "tsc -p tsconfig.app.json --noEmit",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"lucide-react": "^1.17.0"
@@ -81,6 +82,7 @@
 		"eslint-plugin-react-refresh": "^0.5.2",
 		"globals": "^17.6.0",
 		"hls.js": "^1.6.16",
+		"jsdom": "^29.1.1",
 		"react": "^19.2.6",
 		"react-dom": "^19.2.6",
 		"sass": "^1.101.0",
@@ -89,6 +91,7 @@
 		"typescript": "~6.0.2",
 		"typescript-eslint": "^8.59.2",
 		"vite": "^8.0.12",
+		"vitest": "^5.1.2",
 		"zustand": "^4.4.0"
 	}
 }
