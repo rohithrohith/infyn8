@@ -13,8 +13,9 @@ import type { ControlDescriptor, RightControlId } from '../../../types/video-pla
 
 /** The built-in right-group controls, split into the bottom bar and the top-right row, plus the narrow flag that drove the split. */
 export function useRightControls () {
-    const { areCaptionsAvailable, controlPositions } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { areCaptionsAvailable, castEnabled, controlPositions } = useVideoPlayerStore( useShallow( ( state ) => ( {
         areCaptionsAvailable: state.areCaptionsAvailable,
+        castEnabled: state.castEnabled,
         controlPositions: state.controlPositions,
     } ) ) )
     const isNarrow = useIsNarrowPlayer()
@@ -27,12 +28,15 @@ export function useRightControls () {
         list.push(
             { id: 'pip', render: () => <PiPToggle /> },
             { id: 'playbackRate', render: () => <PlaybackRateController /> },
-            { id: 'cast', render: () => <CastToggle /> },
+        )
+        if ( castEnabled )
+            list.push( { id: 'cast', render: () => <CastToggle /> } )
+        list.push(
             { id: 'settings', render: () => <Settings /> },
             { id: 'fullscreen', render: () => <FullscreenToggler /> },
         )
         return list
-    }, [areCaptionsAvailable] )
+    }, [areCaptionsAvailable, castEnabled] )
 
     return useMemo( () => ( { ...splitRightControls( items, controlPositions, isNarrow ), isNarrow } ), [items, controlPositions, isNarrow] )
 }

@@ -106,7 +106,8 @@ function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlaye
 	set( { controlsVisibilityTimeoutId: timeoutId } )
 }
 
-export const createVideoPlayerStore = () => {
+/** `cast` seeds the store, so a player's `cast` prop applies before any child effect runs (e.g. loading the Cast SDK). */
+export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	// Not store state - the latest `logger` prop, read live by the instance logger on every call.
 	let loggerOptions: LoggerOptions | undefined
 	const logger = createLogger( () => loggerOptions ?? {}, 'video-player' )
@@ -236,6 +237,7 @@ export const createVideoPlayerStore = () => {
 		seekStep: playerConfig.seekStep,
 		controlPositions: playerConfig.controlPositions,
 		narrowBreakpoint: playerConfig.narrowBreakpoint,
+		castEnabled: initial.cast ?? playerConfig.cast,
 		previewConfig: null,
 		layout: {},
 		editModePossible: false,
@@ -383,6 +385,7 @@ export const createVideoPlayerStore = () => {
 			setSeekStep: ( value ) => set( { seekStep: value } ),
 			setControlPositions: ( positions ) => set( state => ( { controlPositions: { ...state.controlPositions, ...positions } } ) ),
 			setNarrowBreakpoint: ( px ) => set( { narrowBreakpoint: px } ),
+			setCastEnabled: ( enabled ) => set( { castEnabled: enabled } ),
 			setPreviewConfig: ( config ) => set( { previewConfig: config } ),
 			setLayout: ( layout ) => set( { layout } ),
 

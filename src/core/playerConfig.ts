@@ -16,6 +16,7 @@ export interface ResolvedPlayerConfig {
 	behaviorFlags: Record<string, boolean>
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
+	cast: boolean
 }
 
 export interface PlayerConfig {
@@ -32,6 +33,8 @@ export interface PlayerConfig {
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
 	/** Player width in px below which 'top' controls move to the top-right row. */
 	narrowBreakpoint?: number
+	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default. */
+	cast?: boolean
 }
 
 const BUILT_IN_OPTIONS: VideoPlayerOptions = {
@@ -113,5 +116,6 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
 		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
 		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,
+		cast: configuredPlayerConfig.cast ?? false,
 	}
 }

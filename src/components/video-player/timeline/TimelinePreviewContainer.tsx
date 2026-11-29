@@ -68,7 +68,8 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                     />
                 ) : (
                     <video
-                        src={src}
+                        // An empty src makes browsers re-request the page.
+                        src={src || undefined}
                         muted
                         playsInline
                         ref={( ref ) => {

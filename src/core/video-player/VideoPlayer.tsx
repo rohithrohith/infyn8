@@ -31,6 +31,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         preview,
         controlPositions,
         narrowBreakpoint,
+        cast,
         layout,
         logger,
         ref,
@@ -62,6 +63,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setSeekStep,
         setControlPositions,
         setNarrowBreakpoint,
+        setCastEnabled,
         setPreviewConfig,
         setLayout,
         handleKeyDown,
@@ -155,6 +157,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [narrowBreakpoint] )
 
     useEffect( () => {
+        if ( cast !== undefined ) setCastEnabled( cast )
+    }, [cast] )
+
+    useEffect( () => {
         if ( preview ) setPreviewConfig( preview )
     }, [preview] )
 
@@ -242,7 +248,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
 export function VideoPlayer ( props: VideoPlayerProps ) {
     return (
-        <VideoPlayerProvider>
+        <VideoPlayerProvider cast={props.cast}>
             <VideoPlayerInner {...props} />
         </VideoPlayerProvider>
     )

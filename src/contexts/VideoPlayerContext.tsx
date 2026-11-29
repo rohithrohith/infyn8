@@ -12,16 +12,15 @@ import { getKeyBindingLabel } from '../utilities/keyBindings'
 type VideoPlayerStoreInstance = ReturnType<typeof createVideoPlayerStore>
 const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>( null )
 
-export function VideoPlayerProvider ( { children }: { children: ReactNode } ) {
+export function VideoPlayerProvider ( { children, cast }: { children: ReactNode, cast?: boolean } ) {
 
     const storeRef = useRef<VideoPlayerStoreInstance | null>( null )
     if ( !storeRef.current ) {
-        storeRef.current = createVideoPlayerStore()
+        storeRef.current = createVideoPlayerStore( { cast } )
     }
 
     return (
         <VideoPlayerContext.Provider value={storeRef.current}>
-            <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
             {children}
         </VideoPlayerContext.Provider>
     )

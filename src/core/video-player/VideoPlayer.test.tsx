@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dispatchMediaEvent, installMediaStubs, setActiveCues, setMediaState } from '../../test/media'
 import type { TimelineChapter } from '../../types/video-player/player.types'
+import type { CastWindow } from '../../video-player/cast/castGlobals'
+import { configurePlayer } from '../playerConfig'
 import { useVideoPlayerEvent, VideoPlayer, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
@@ -64,8 +66,6 @@ describe( '<VideoPlayer>', () => {
 
 	beforeEach( () => {
 		restoreMedia = installMediaStubs()
-		// The player's provider renders the Cast SDK <script>, which React warns about in a client-only render.
-		vi.spyOn( console, 'error' ).mockImplementation( () => {} )
 	} )
 
 	afterEach( () => {
@@ -572,6 +572,80 @@ describe( '<VideoPlayer>', () => {
 			const dialog = screen.getByRole( 'dialog', { name: 'Chapters' } )
 			await user.click( within( dialog ).getByRole( 'button', { name: 'Close chapters' } ) )
 			expect( trigger ).toHaveAttribute( 'aria-expanded', 'false' )
+		} )
+	} )
+
+	describe( 'timeline preview', () => {
+		it( 'renders the native preview video without an empty src', () => {
+			const { container } = renderPlayer()
+
+			expect( container.querySelector( '.infyn8__timeline-preview-video' ) ).not.toHaveAttribute( 'src' )
+		} )
+	} )
+
+	describe( 'casting', () => {
+		const win = window as CastWindow
+		const castScripts = () => document.querySelectorAll( 'script[src*="cast_sender.js"]' )
+
+		beforeEach( () => {
+			// Pretend to be Chromium, so only the `cast` option decides whether the SDK loads.
+			win.chrome = {}
+		} )
+
+		afterEach( () => {
+			for ( const script of castScripts() ) script.remove()
+			delete win.chrome
+			delete win.cast
+			delete win.__onGCastApiAvailable
+		} )
+
+		it( 'is off by default: no Cast button and no SDK script', () => {
+			renderPlayer()
+
+			expect( screen.queryByRole( 'button', { name: 'Cast' } ) ).not.toBeInTheDocument()
+			expect( castScripts() ).toHaveLength( 0 )
+		} )
+
+		it( 'with cast=false, no Cast button and no SDK script', () => {
+			renderPlayer( { cast: false } )
+
+			expect( screen.queryByRole( 'button', { name: 'Cast' } ) ).not.toBeInTheDocument()
+			expect( castScripts() ).toHaveLength( 0 )
+		} )
+
+		it( 'cast=false on a player wins over configurePlayer({ cast: true })', () => {
+			configurePlayer( { cast: true } )
+			try {
+				renderPlayer( { cast: false } )
+			} finally {
+				configurePlayer( { cast: undefined } )
+			}
+
+			expect( screen.queryByRole( 'button', { name: 'Cast' } ) ).not.toBeInTheDocument()
+			expect( castScripts() ).toHaveLength( 0 )
+		} )
+
+		it( 'with cast=true, loads the SDK once for two players and shows Cast once it is ready', async () => {
+			const user = userEvent.setup()
+			const requestSession = vi.fn( () => Promise.resolve() )
+			render( <>
+				<VideoPlayer src="a.mp4" cast />
+				<VideoPlayer src="b.mp4" cast />
+			</> )
+
+			expect( castScripts() ).toHaveLength( 1 )
+			expect( screen.queryByRole( 'button', { name: 'Cast' } ) ).not.toBeInTheDocument()
+
+			// What the SDK does once it has loaded.
+			win.cast = { framework: { CastContext: { getInstance: () => ( { setOptions: () => {}, requestSession } ) } } }
+			win.chrome = { cast: { media: { DEFAULT_MEDIA_RECEIVER_APP_ID: 'CC1AD845' }, AutoJoinPolicy: { ORIGIN_SCOPED: 'origin_scoped' } } }
+			await act( async () => win.__onGCastApiAvailable?.( true ) )
+
+			const buttons = await screen.findAllByRole( 'button', { name: 'Cast' } )
+			expect( buttons ).toHaveLength( 2 )
+
+			await user.click( buttons[0] )
+			expect( requestSession ).toHaveBeenCalledTimes( 1 )
 		} )
 	} )
 } )

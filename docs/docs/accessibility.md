@@ -23,7 +23,7 @@ Icon-only buttons have an `aria-label`. Their icons have `aria-hidden="true"`, s
 | Seek buttons (touch devices) | "Seek forward 10 seconds" / "Seek backward 10 seconds", using the configured `seekStep` | - |
 | Picture-in-picture | "Picture-in-picture" | `aria-pressed` |
 | Captions | "Captions" | `aria-pressed` (on/off toggle) |
-| Cast | "Cast" | - |
+| Cast (only when [casting](./casting.md) is on) | "Cast" | - |
 | Video area | "Play video" / "Pause video" | label changes |
 | Centered play button (touch devices) | "Play" / "Pause" | label changes |
 | Chapters close button | "Close chapters" | - |

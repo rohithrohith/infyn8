@@ -207,6 +207,8 @@ interface CustomVideoPlayerProps {
 	preview?: Partial<TimelinePreviewProps>
 	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
 	narrowBreakpoint?: number
+	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default; overrides configurePlayer(). */
+	cast?: boolean
 	layout?: VideoPlayerComponentsLayout,
 	/** Overrides the global configureLogger() settings for this player instance only. */
 	logger?: LoggerOptions
@@ -313,6 +315,7 @@ export interface VideoPlayerStoreState {
 	seekStep: number
 	controlPositions: Record<RightControlId, ControlPosition>
 	narrowBreakpoint: number
+	castEnabled: boolean
 	previewConfig: Partial<TimelinePreviewProps> | null
 	layout: VideoPlayerComponentsLayout
 	editModePossible: boolean
@@ -375,6 +378,7 @@ export interface VideoPlayerStoreState {
 		setSeekStep: ( value: number ) => void
 		setControlPositions: ( positions: Partial<Record<RightControlId, ControlPosition>> ) => void
 		setNarrowBreakpoint: ( px: number ) => void
+		setCastEnabled: ( enabled: boolean ) => void
 		setPreviewConfig: ( config: Partial<TimelinePreviewProps> ) => void
 		setLayout: ( layout: VideoPlayerComponentsLayout ) => void
 		setDefaults: ( defaults: VideoPlayerDefaults ) => void

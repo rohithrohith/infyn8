@@ -14,7 +14,7 @@ The video player is **ejectable**: use it as a ready-made player, or take its pa
 - Captions and transcripts
 - Keyboard shortcuts
 - [Accessible controls](./accessibility.md): every control has an accessible name and announces its state
-- Picture-in-Picture, fullscreen and casting
+- Picture-in-Picture, fullscreen and opt-in [casting](./casting.md)
 - A typed event system and an imperative player instance (`ref`)
 
 Each player keeps its own isolated state (Zustand), so you can render several players on one page without them interfering.

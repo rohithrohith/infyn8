@@ -1,19 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
-import { useVideoPlayerLogger } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerLogger, useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import MenuButton from '../../common/MenuButton'
 import { ICONS } from '../../../constants/icons'
 import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
-
-// Extend the global Window interface to include Chrome and Cast properties
-
-declare global {
-    interface Window {
-        __onGCastApiAvailable: ( isAvailable: boolean ) => void
-        cast: any
-        chrome: any
-    }
-}
+import { loadCastSdk } from '../../../video-player/cast/loadCastSdk'
+import { castWindow } from '../../../video-player/cast/castGlobals'
 
 interface CastToggleProps {
     variant?: 'icon-button' | 'menu'
@@ -21,63 +13,54 @@ interface CastToggleProps {
     onSelect?: () => void
 }
 
-const CastToggle = ( { variant = 'icon-button', onSelect }: CastToggleProps ) => {
+const CastToggle = ( props: CastToggleProps ) => {
+    const castEnabled = useVideoPlayerStore( ( state ) => state.castEnabled )
+    // Nothing Cast-related loads unless the player opted in.
+    return castEnabled ? <CastToggleInner {...props} /> : null
+}
+
+const CastToggleInner = ( { variant = 'icon-button', onSelect }: CastToggleProps ) => {
 
     const [isCastReady, setIsCastReady] = useState( false )
     const playerLogger = useVideoPlayerLogger()
     const logger = useMemo( () => playerLogger.child( 'cast' ), [playerLogger] )
 
-    // Helper function to safely initialize options
-    const initializeCastOptions = (): boolean => {
-        if ( !window.cast?.framework || !window.chrome?.cast ) {
-            return false
-        }
-
-        try {
-            const castContext = window.cast.framework.CastContext.getInstance()
-
-            // Crucial Step: Options MUST be passed before any session can start
-            castContext.setOptions( {
-                receiverApplicationId: window.chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-                autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
-            } )
-
-            return true
-        } catch ( error ) {
-            logger.warn( "Failed to set Cast context options", error )
-            return false
-        }
-    }
-
     useEffect( () => {
-        // 1. Assign the global callback for when Google's SDK asynchronously finishes loading
-        window.__onGCastApiAvailable = ( isAvailable: boolean ) => {
-            if ( isAvailable ) {
-                const success = initializeCastOptions()
-                if ( success ) setIsCastReady( true )
-            }
-        }
+        let active = true
 
-        // 2. Immediate check if the script already loaded before this component mounted
-        if ( window.cast?.framework && window.chrome?.cast ) {
-            const success = initializeCastOptions()
-            if ( success ) setIsCastReady( true )
-        }
-    }, [] )
+        loadCastSdk( playerLogger ).then( ( available ) => {
+            if ( !active || !available ) return
+            const { cast, chrome } = castWindow()
+            if ( !cast?.framework || !chrome?.cast ) return
+
+            try {
+                // Options must be set before any session can start.
+                cast.framework.CastContext.getInstance().setOptions( {
+                    receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+                    autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+                } )
+                setIsCastReady( true )
+            } catch ( error ) {
+                logger.warn( 'Failed to set Cast context options', error )
+            }
+        } )
+
+        return () => { active = false }
+    }, [playerLogger, logger] )
 
     const handleCastClick = () => {
-        if ( !isCastReady || !window.cast?.framework ) {
-            logger.warn( "Cast context is not ready yet." )
-            return
-        }
+        const framework = castWindow().cast?.framework
+        if ( !framework ) return
 
         try {
-            const castContext = window.cast.framework.CastContext.getInstance()
-            castContext.requestSession() // This will no longer throw the error
+            framework.CastContext.getInstance().requestSession()
+                .catch( ( error: unknown ) => logger.debug( 'Cast session request ended', error ) )
         } catch ( error ) {
-            logger.warn( "Cast session failed to start", error )
+            logger.warn( 'Cast session failed to start', error )
         }
     }
+
+    if ( !isCastReady ) return null
 
     if ( variant === 'menu' ) {
         return (

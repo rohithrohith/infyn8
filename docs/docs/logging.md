@@ -43,6 +43,6 @@ Log entries carry a `scope`, printed as `[infyn8:<scope>]`. Scopes in use:
 - `video-player:events` - errors thrown by event listeners
 - `video-player:fullscreen` - fullscreen and orientation lock
 - `video-player:pip` - Picture-in-Picture
-- `video-player:cast` - Chromecast
+- `video-player:cast` - Chromecast, including a warning when the Cast SDK doesn't load within 10s
 
 Inside custom player components, `useVideoPlayerLogger()` from `@infyn8/react/video-player` returns the player's logger, and `createLogger()` creates a standalone one.
