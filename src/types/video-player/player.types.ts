@@ -42,6 +42,8 @@ export interface TimelineChapter {
 	description?: string
 	thumbnail?: string
 	playable?: boolean
+	className?: string
+	pauseOnExit?: boolean
 }
 
 export interface TrackProps extends TextTrack {

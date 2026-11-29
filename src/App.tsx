@@ -51,26 +51,27 @@ const sampleEvents = [
 ] as TimelineEvent[]
 
 const timelineData: TimelineData = {
-	// chapters: [
-	// 	{
-	// 		id: "ch-1",
-	// 		title: "Introduction to Hooks",
-	// 		startTime: 0,
-	// 		endTime: 130 // 0:00 - 0:06
-	// 	},
-	// 	{
-	// 		id: "ch-2",
-	// 		title: "Core Feature Demo",
-	// 		startTime: 130,
-	// 		endTime: 180 // 0:06 - 0:22
-	// 	},
-	// 	{
-	// 		id: "ch-3",
-	// 		title: "Pricing & Outro",
-	// 		startTime: 180,
-	// 		endTime: 330 // 0:22 - 0:30
-	// 	}
-	// ],
+	chapters: [
+		{
+			id: "ch-1",
+			title: "Introduction to Hooks",
+			startTime: 0,
+			endTime: 20 // 0:00 - 0:06
+		},
+		{
+			id: "ch-2",
+			title: "Core Feature Demo",
+			startTime: 20,
+			endTime: 35, // 0:06 - 0:22
+			playable: false
+		},
+		{
+			id: "ch-3",
+			title: "Pricing & Outro",
+			startTime: 35,
+			endTime: 80 // 0:22 - 0:30
+		}
+	],
 	events: sampleEvents
 }
 
@@ -88,7 +89,7 @@ function App () {
 
 			{/* TYPE: ABS */}
 			<VideoPlayer loop layout={layout} timelineData={timelineData} src='https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8'>
-				<track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" />
+				{/* <track kind="chapters" id='/test-files/video/Elephants Dream/chapters/chapters.vtt' src="/test-files/video/Elephants Dream/chapters/chapters.vtt" srcLang="en" default label="Chapters" /> */}
 			</VideoPlayer>
 
 		</div>

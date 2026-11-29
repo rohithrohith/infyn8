@@ -81,6 +81,16 @@ export const _resolveChapterSeekTarget = ( chapters: TimelineChapter[], time: nu
     return Math.max( 0, chapters[firstUnplayableIndex].startTime - 5 )
 }
 
+export const _resolveChapterPlayableState = ( chapters: TimelineChapter[], time: number ): boolean => {
+    const index = chapters.findIndex( ( ch ) => time >= ch.startTime && time < ch.endTime )
+
+    if ( index === -1 || chapters[index].playable !== false ) {
+        return true
+    }
+
+    return false
+}
+
 export const getSpritesheetThumbnailStyle = ( time: number, config: Partial<TimelinePreviewProps> ): CSSProperties | null => {
     if ( config.variant === 'native' || !config.src ) return null
 
@@ -227,7 +237,7 @@ export const stripCueMarkup = ( html: string ): string => {
 }
 
 // Positions only apply below the breakpoint; a wide player keeps every control in the bottom bar.
-export const splitRightControls = <T extends { id: RightControlId }>(
+export const splitRightControls = <T extends { id: RightControlId }> (
     items: T[],
     positions: Record<RightControlId, ControlPosition>,
     isNarrow: boolean

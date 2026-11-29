@@ -3,7 +3,7 @@ import type { VideoPlayerStoreState, TimelineEvent, TimelineChapter, TrackProps,
 import { ICONS } from '../constants/icons'
 import { EMPTY_ARRAY, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { VIDEO_PLAYER_EVENTS, type VideoPlayerEventKey } from '../constants/events'
-import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
+import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, _resolveChapterSeekTarget, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig } from '../core/playerConfig'
 import { createEventBus } from '../core/eventBus'
 import { resolveKeyBindings } from '../utilities/keyBindings'
@@ -55,27 +55,25 @@ type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
 // all three need to cancel whatever auto-hide timer is already pending before
 // deciding what happens next.
 function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
-	// FIXME:
-	// const { controlsVisibilityTimeoutId } = get()
-	// if ( controlsVisibilityTimeoutId ) {
-	// 	window.clearTimeout( controlsVisibilityTimeoutId )
-	// 	set( { controlsVisibilityTimeoutId: null } )
-	// }
+	const { controlsVisibilityTimeoutId } = get()
+	if ( controlsVisibilityTimeoutId ) {
+		window.clearTimeout( controlsVisibilityTimeoutId )
+		set( { controlsVisibilityTimeoutId: null } )
+	}
 }
 
 // Shared by the same three handlers - arms the 5s timer that hides the
 // controls again, unless a popper (settings/chapters menu, etc.) is open.
 function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
-	// FIXME:
-	// const timeoutId = window.setTimeout( () => {
-	// 	const { controlsContainerRef: currentRef } = get()
-	// 	if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
-	// 		currentRef?.classList.remove( 'controls-visible' )
-	// 	}
-	// 	set( { controlsVisibilityTimeoutId: null } )
-	// }, 5000 )
+	const timeoutId = window.setTimeout( () => {
+		const { controlsContainerRef: currentRef } = get()
+		if ( !currentRef?.classList.contains( 'opened-popper' ) ) {
+			currentRef?.classList.remove( 'controls-visible' )
+		}
+		set( { controlsVisibilityTimeoutId: null } )
+	}, 5000 )
 
-	// set( { controlsVisibilityTimeoutId: timeoutId } )
+	set( { controlsVisibilityTimeoutId: timeoutId } )
 }
 
 export const createVideoPlayerStore = () => {
@@ -1196,7 +1194,7 @@ export const createVideoPlayerStore = () => {
 
 				// Tracks
 				syncVideoTracks: () => {
-					const { videoElement, actions } = get()
+					const { videoElement, actions, timelineChapters = [] } = get()
 					if ( !videoElement ) return
 
 					const { setActiveTrack, setTracks, } = actions
@@ -1285,6 +1283,7 @@ export const createVideoPlayerStore = () => {
 
 								const { activeCues, cues } = target
 
+
 								if ( activeCues ) {
 									let currentChapter = -1
 									Array.from( cues || [] ).forEach( ( chapter, chIdx ) => {
@@ -1300,6 +1299,11 @@ export const createVideoPlayerStore = () => {
 									if ( currentChapter !== announcedChapterIndex ) {
 										set( { announcedChapterIndex: currentChapter } )
 										eventBus.emit( VIDEO_PLAYER_EVENTS.CHAPTER_CHANGE, currentChapter )
+									}
+
+									if ( timelineChapters && !_resolveChapterPlayableState( timelineChapters ?? [], videoElement.currentTime ) ) {
+										videoElement.pause()
+										videoElement.currentTime = timelineChapters[currentChapter].startTime
 									}
 								}
 							}
