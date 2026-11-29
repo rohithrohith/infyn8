@@ -1,0 +1,14 @@
+{
+	"extends": "@docusaurus/tsconfig",
+	"compilerOptions": {
+		"baseUrl": ".",
+		"strict": true,
+		"ignoreDeprecations": "6.0",
+		"paths": {
+			"@infyn8/react": ["../src/index.ts"],
+			"@infyn8/react/video-player": ["../src/video-player/index.ts"]
+		}
+	},
+	"include": ["src", "plugins", "docusaurus.config.ts", "sidebars.ts"],
+	"exclude": [".docusaurus", "build"]
+}

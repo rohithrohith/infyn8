@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/index.ts", "src/video-player/index.ts"],
-  "out": "docs",
+  "out": "api-docs",
   "tsconfig": "tsconfig.json",
   "name": "infyn8 API Documentation",
   "includeVersion": true,

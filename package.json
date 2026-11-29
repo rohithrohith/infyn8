@@ -50,6 +50,8 @@
 		"build": "tsup && sass --no-source-map src/styles/video-player.scss dist/video-player/styles.css",
 		"build:demo": "vite build",
 		"docs": "typedoc",
+		"docs:dev": "npm --prefix docs run start",
+		"docs:build": "npm --prefix docs run build",
 		"lint": "eslint .",
 		"typecheck": "tsc -p tsconfig.app.json --noEmit"
 	},

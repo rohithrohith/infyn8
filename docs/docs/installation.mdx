@@ -1,0 +1,87 @@
+---
+sidebar_position: 2
+title: Installation
+---
+
+import Tabs from '@theme/Tabs'
+import TabItem from '@theme/TabItem'
+
+# Installation
+
+Install the package with your package manager:
+
+<Tabs groupId="package-manager">
+	<TabItem value="npm" label="npm" default>
+		```sh
+		npm install @infyn8/react
+		```
+	</TabItem>
+	<TabItem value="pnpm" label="pnpm">
+		```sh
+		pnpm add @infyn8/react
+		```
+	</TabItem>
+	<TabItem value="yarn" label="yarn">
+		```sh
+		yarn add @infyn8/react
+		```
+	</TabItem>
+</Tabs>
+
+## Peer dependencies
+
+`@infyn8/react` requires **React 19**, plus `react-dom` and `zustand`. Install them if your project doesn't have them yet:
+
+<Tabs groupId="package-manager">
+	<TabItem value="npm" label="npm" default>
+		```sh
+		npm install react@^19 react-dom@^19 zustand@^4
+		```
+	</TabItem>
+	<TabItem value="pnpm" label="pnpm">
+		```sh
+		pnpm add react@^19 react-dom@^19 zustand@^4
+		```
+	</TabItem>
+	<TabItem value="yarn" label="yarn">
+		```sh
+		yarn add react@^19 react-dom@^19 zustand@^4
+		```
+	</TabItem>
+</Tabs>
+
+[hls.js](https://github.com/video-dev/hls.js) is an optional peer dependency. Install it to play HLS (`.m3u8`) streams:
+
+<Tabs groupId="package-manager">
+	<TabItem value="npm" label="npm" default>
+		```sh
+		npm install hls.js
+		```
+	</TabItem>
+	<TabItem value="pnpm" label="pnpm">
+		```sh
+		pnpm add hls.js
+		```
+	</TabItem>
+	<TabItem value="yarn" label="yarn">
+		```sh
+		yarn add hls.js
+		```
+	</TabItem>
+</Tabs>
+
+## Import the styles
+
+The video player's styles ship as a separate stylesheet. Import it once, for example in your app's entry file:
+
+```ts
+import '@infyn8/react/video-player/styles.css'
+```
+
+## Entry points
+
+| Import path | Contents |
+|---|---|
+| `@infyn8/react` | Shared configuration and logging (`configurePlayer`, `configureLogger`, …) |
+| `@infyn8/react/video-player` | `VideoPlayer`, its hooks, event types and standalone components |
+| `@infyn8/react/video-player/styles.css` | Video player stylesheet |

@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 demo-dist
+api-docs
+
+# Docs site
+docs/build
+docs/.docusaurus
+docs/docs/api
 *.local
 
 # Editor directories and files

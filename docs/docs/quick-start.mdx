@@ -1,0 +1,31 @@
+---
+sidebar_position: 3
+title: Quick start
+---
+
+import LivePlayer, { HLS_TEST_STREAM } from '@site/src/components/LivePlayer'
+
+# Quick start
+
+Render a `VideoPlayer` with a source. HLS streams (`.m3u8`) play through hls.js; any other URL is passed straight to the `<video>` element.
+
+```tsx
+import { VideoPlayer } from '@infyn8/react/video-player'
+import '@infyn8/react/video-player/styles.css'
+
+export default function App() {
+	return <VideoPlayer src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+}
+```
+
+## Live example
+
+This player is rendered from the library's current source:
+
+<LivePlayer src={HLS_TEST_STREAM} />
+
+## Next steps
+
+- [Listen to player events](./events.md)
+- [Control the player from code](./player-instance.md)
+- [Configure logging](./logging.md)
