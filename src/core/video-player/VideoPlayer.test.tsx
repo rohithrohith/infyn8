@@ -379,8 +379,7 @@ describe( '<VideoPlayer>', () => {
 					return marker
 				}
 				const timelineA = storeA.getState().timelineContainerRef
-				const timelineB = storeB.getState().timelineContainerRef
-				if ( !timelineA || !timelineB ) throw new Error( 'No timeline' )
+				if ( !timelineA ) throw new Error( 'No timeline' )
 				vi.spyOn( timelineA, 'getBoundingClientRect' ).mockReturnValue( { left: 0, width: 200 } as DOMRect )
 				const focus = vi.spyOn( HTMLElement.prototype, 'focus' )
 
@@ -391,8 +390,8 @@ describe( '<VideoPlayer>', () => {
 				} )
 				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } ) )
 
-				expect( timelineA.classList.contains( 'scrubbing' ) ).toBe( true )
-				expect( timelineB.classList.contains( 'scrubbing' ) ).toBe( false )
+				expect( rootA ).toHaveAttribute( 'data-seeking' )
+				expect( rootB ).not.toHaveAttribute( 'data-seeking' )
 
 				act( () => storeA.getState().actions.handleEventDragStop() )
 
@@ -400,7 +399,7 @@ describe( '<VideoPlayer>', () => {
 				expect( storeB.getState().editableEvents[0].startTime ).toBe( 10 )
 				expect( markerOf( rootA ).style.left ).toBe( '50%' )
 				expect( markerOf( rootB ).style.left ).toBe( '5%' )
-				expect( timelineA.classList.contains( 'scrubbing' ) ).toBe( false )
+				expect( rootA ).not.toHaveAttribute( 'data-seeking' )
 				expect( focus.mock.contexts ).toEqual( [markerOf( rootA )] )
 			} )
 
@@ -498,6 +497,92 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'state attributes on the player root', () => {
+		const rootOf = ( player: VideoPlayerInstance ): HTMLElement => {
+			if ( !player.container ) throw new Error( 'No player root' )
+			return player.container
+		}
+
+		it( 'data-playing / data-paused follow play and pause', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			expect( root ).toHaveAttribute( 'data-paused' )
+			expect( root ).not.toHaveAttribute( 'data-playing' )
+
+			fire( video, 'play' )
+			expect( root ).toHaveAttribute( 'data-playing' )
+			expect( root ).not.toHaveAttribute( 'data-paused' )
+
+			fire( video, 'pause' )
+			expect( root ).toHaveAttribute( 'data-paused' )
+			expect( root ).not.toHaveAttribute( 'data-playing' )
+		} )
+
+		it( 'data-buffering is present from waiting until playing', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'playing' )
+			expect( root ).not.toHaveAttribute( 'data-buffering' )
+
+			fire( video, 'waiting' )
+			expect( root ).toHaveAttribute( 'data-buffering' )
+
+			fire( video, 'playing' )
+			expect( root ).not.toHaveAttribute( 'data-buffering' )
+		} )
+
+		it( 'data-ended is present after ended until playback restarts or seeks back', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'ended' )
+			expect( root ).toHaveAttribute( 'data-ended' )
+
+			fire( video, 'play' )
+			expect( root ).not.toHaveAttribute( 'data-ended' )
+
+			fire( video, 'ended' )
+			fire( video, 'seeking' )
+			expect( root ).not.toHaveAttribute( 'data-ended' )
+		} )
+
+		it( 'data-pip follows the picture-in-picture events', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+
+			fire( video, 'enterpictureinpicture' )
+			expect( root ).toHaveAttribute( 'data-pip' )
+
+			fire( video, 'leavepictureinpicture' )
+			expect( root ).not.toHaveAttribute( 'data-pip' )
+		} )
+
+		it( 'data-captions follows the captions toggle', async () => {
+			const user = userEvent.setup()
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			act( () => {
+				video.addTextTrack( 'captions', 'English', 'en' )
+			} )
+			expect( root ).not.toHaveAttribute( 'data-captions' )
+
+			await user.click( screen.getByRole( 'button', { name: 'Captions' } ) )
+			expect( root ).toHaveAttribute( 'data-captions' )
+
+			await user.click( screen.getByRole( 'button', { name: 'Captions' } ) )
+			expect( root ).not.toHaveAttribute( 'data-captions' )
+		} )
+
+		it( 'data-error is present after a media error', () => {
+			vi.spyOn( console, 'error' ).mockImplementation( () => { } )
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			expect( root ).not.toHaveAttribute( 'data-error' )
+
+			fire( video, 'error' )
+			expect( root ).toHaveAttribute( 'data-error' )
+		} )
+	} )
+
 	describe( 'fullscreen', () => {
 		let fullscreenElement: Element | null
 
@@ -523,9 +608,11 @@ describe( '<VideoPlayer>', () => {
 
 			changeFullscreen( player().container )
 			expect( player().state.isInFullscreenMode ).toBe( true )
+			expect( player().container ).toHaveAttribute( 'data-fullscreen' )
 
 			changeFullscreen( null )
 			expect( player().state.isInFullscreenMode ).toBe( false )
+			expect( player().container ).not.toHaveAttribute( 'data-fullscreen' )
 
 			expect( onFullscreenChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ active: true }, { active: false }] )
 			expect( onFullscreenChange.mock.calls[0][0].nativeEvent?.type ).toBe( 'fullscreenchange' )

@@ -460,7 +460,6 @@ export interface VideoPlayerStoreState {
 
 		// Fullscreen event handler and toggler
 		toggleFullScreen: () => Promise<void>
-		handleFullScreenChange: () => void
 
 		// Keyboard event handler
 		handleKeyDown: ( event: KeyboardEvent ) => void

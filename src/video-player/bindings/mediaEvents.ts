@@ -99,10 +99,8 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'play', ( event ) => {
-		const { controlsContainerRef } = getState()
 		const { setIsPaused, setShowReplayBtn } = actions()
 		setIsPaused( false )
-		controlsContainerRef?.classList.remove( 'paused' )
 		setShowReplayBtn( false )
 		setState( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PLAYING, isPlaying: true } )
 
@@ -116,9 +114,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'pause', ( event ) => {
-		const { controlsContainerRef } = getState()
 		actions().setIsPaused( true )
-		controlsContainerRef?.classList.add( 'paused' )
 		setState( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PAUSED, isPlaying: false } )
 
 		emitter.fire( 'pause', undefined, event )
@@ -133,6 +129,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'seeking', ( event ) => {
+		if ( !video.ended ) actions().setShowReplayBtn( false )
 		emitter.fire( 'seeking', { time: video.currentTime }, event )
 	} )
 
@@ -186,6 +183,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'ended', ( event ) => {
+		actions().setShowReplayBtn( true )
 		emitter.fire( 'ended', undefined, event )
 	} )
 
@@ -217,7 +215,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	// `toggleFullScreen` requests fullscreen on the store's `fullscreenElement` when one is set, so that element
-	// counts as ours too, and it is the one that gets the `fullscreen` class.
+	// counts as ours too.
 	const getFullscreenTarget = (): HTMLElement => getState().fullscreenElement || container
 	const isOwnFullscreen = () => {
 		const element = getFullscreenElement()
@@ -226,8 +224,6 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 
 	// Tracked locally so browsers that fire both the prefixed and unprefixed event are deduped.
 	let isFullscreen = isOwnFullscreen()
-	// The element the class was added to, so it is removed from the same one even if `fullscreenElement` changed since.
-	let classTarget: HTMLElement | null = null
 
 	const onFullscreenChange = ( event: Event ) => {
 		const active = isOwnFullscreen()
@@ -235,9 +231,6 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 		isFullscreen = active
 
 		actions().setIsFullscreen( active )
-		classTarget?.classList.remove( 'fullscreen' )
-		classTarget = active ? getFullscreenTarget() : null
-		classTarget?.classList.add( 'fullscreen' )
 
 		emitter.fire( 'fullscreen:change', { active }, event )
 	}

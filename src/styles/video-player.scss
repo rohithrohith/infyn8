@@ -393,11 +393,11 @@
     transform: translate(-50%, -50%);
   }
 
-  &.scrubbing .hover-pointer {
+  [data-seeking] & .hover-pointer {
     display: block;
   }
 
-  &.scrubbing .infyn8__timeline-preview {
+  [data-seeking] & .infyn8__timeline-preview {
     display: flex;
   }
 

@@ -31,3 +31,41 @@ The stylesheet declares defaults for these on `:root`. To change the defaults fo
 player, override them on `:root`; to change one player, set them on that player's root
 (for example through `classes.root`). A value the viewer picks in the menu always wins,
 because it is set inline on the player root.
+
+## State attributes
+
+The player root (`.infyn8`) carries a data attribute for each piece of media state. An
+attribute is **present while its state is true and absent otherwise**, so select on presence
+(`[data-paused]`), not on a value. Each player sets its own attributes, so two players on one
+page style independently. These attributes are part of the public styling API.
+
+| Attribute | Present when |
+| --- | --- |
+| `data-paused` | Playback is paused, including before the first play. |
+| `data-playing` | Playback has started and is not paused. |
+| `data-buffering` | The player is waiting for data: from load until it can play, and from a `waiting` event until playback resumes. |
+| `data-ended` | Playback reached the end. Removed when playback restarts or the viewer seeks back. |
+| `data-seeking` | The viewer is scrubbing the timeline or dragging a timeline event. |
+| `data-fullscreen` | This player is in fullscreen. |
+| `data-pip` | The video is in picture-in-picture. |
+| `data-captions` | Captions are turned on. |
+| `data-error` | The media failed to load or play. |
+| `data-touch` | The device is touch-primary (`(hover: none) and (pointer: coarse)`). |
+| `data-narrow` | The controls are narrower than the `narrowBreakpoint` prop. |
+
+```css
+/* Dim the video while paused, but not once it has ended. */
+.infyn8[data-paused]:not([data-ended]) video {
+  filter: brightness(0.7);
+}
+
+/* A thicker timeline while the viewer scrubs. */
+.infyn8[data-seeking] .infyn8__timeline {
+  height: 8px;
+}
+
+/* Outline a player whose media failed. */
+.infyn8[data-error] {
+  outline: 2px solid crimson;
+}
+```

@@ -1,5 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react"
 import Hls from "hls.js"
+import { useShallow } from 'zustand/react/shallow'
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
 
@@ -9,6 +10,8 @@ import { bindEventHandlerProps, isEventHandlerProp } from '../../video-player/bi
 import { bindKeyboardScope } from '../../video-player/keyboard/scope'
 import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
 import { getPlayerConfig } from '../playerConfig'
+import { useIsNarrowPlayer } from '../useIsNarrowPlayer'
+import { useIsTouchDevice } from '../useIsTouchDevice'
 
 import Controls from '../../components/video-player/control-areas/Controls'
 import ShortcutsOverlay from '../../components/video-player/overlays/ShortcutsOverlay'
@@ -91,6 +94,21 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const videoElement = useStore( state => state.videoElement )
     const containerElement = useStore( state => state.videoContainerRef )
     const captionCssVars = useStore( state => state.captionCssVars )
+
+    // Public styling API: present = true, absent = false. Dragging a timeline event scrubs too, so it counts as seeking.
+    const mediaState = useStore( useShallow( ( state ) => ( {
+        paused: state.isPaused,
+        playing: state.isPlaying,
+        buffering: state.isBuffering,
+        ended: state.showReplayBtn,
+        seeking: state.isSeeking || state.draggingTime !== null,
+        fullscreen: state.isInFullscreenMode,
+        pip: state.isPiPActive,
+        captions: state.areCaptionsEnabled,
+        error: Boolean( state.error ),
+    } ) ) )
+    const isTouch = useIsTouchDevice()
+    const isNarrow = useIsNarrowPlayer()
 
     // <track> ids must be unique on the page, so they come from useId rather than the consumer's track data.
     const trackIdPrefix = useId()
@@ -232,7 +250,23 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     }, [videoElement, src, tracks] )
 
     return (
-        <div className={classes?.root} ref={setContainerElement} tabIndex={0} style={captionCssVars as CSSProperties}>
+        <div
+            className={classes?.root}
+            ref={setContainerElement}
+            tabIndex={0}
+            style={captionCssVars as CSSProperties}
+            data-paused={mediaState.paused || undefined}
+            data-playing={mediaState.playing || undefined}
+            data-buffering={mediaState.buffering || undefined}
+            data-ended={mediaState.ended || undefined}
+            data-seeking={mediaState.seeking || undefined}
+            data-fullscreen={mediaState.fullscreen || undefined}
+            data-pip={mediaState.pip || undefined}
+            data-captions={mediaState.captions || undefined}
+            data-error={mediaState.error || undefined}
+            data-touch={isTouch || undefined}
+            data-narrow={isNarrow || undefined}
+        >
 
             <div className={classes?.videoPlayerWrapper} style={{ position: "relative", minWidth: 0 }}>
 

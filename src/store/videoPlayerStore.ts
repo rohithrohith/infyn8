@@ -696,8 +696,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					if ( emitter.fire( 'before:seek', { from, to: guardedTargetTime, requestedTo: targetTime, source } ).defaultPrevented ) return
 
-					timelineContainerRef.classList.toggle( 'scrubbing', isSeeking )
-					controlsContainerRef.classList.toggle( 'scrubbing', isSeeking )
 					let currentVideoPausedState = videoElement.paused
 					let storedVideoPausedState = wasPaused
 
@@ -744,12 +742,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			endSeeking: async () => {
-				const { actions, controlsContainerRef, wasPaused, isSeeking, timelineContainerRef } = get()
+				const { actions, wasPaused, isSeeking } = get()
 				if ( isSeeking ) {
 					logger.debug( 'Ending scrubbing' )
 
-					controlsContainerRef?.classList.toggle( 'scrubbing', false )
-					timelineContainerRef?.classList.toggle( 'scrubbing', false )
 					actions.setSeeking( false )
 					if ( wasPaused ) {
 						set( { wasPaused: false } )
@@ -792,7 +788,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				set( { seekFlash: { side, amount }, seekFlashTimeoutId: timeoutId } )
 			},
-			// `isInFullscreenMode` and the `fullscreen` class are set by the fullscreenchange binding, not here.
+			// `isInFullscreenMode` is set by the fullscreenchange binding, not here.
 			toggleFullScreen: async () => {
 				const { fullscreenElement, videoContainerRef } = get()
 				const container: PrefixedFullscreenElement | null = fullscreenElement || videoContainerRef
@@ -862,17 +858,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				// Within the first seconds of a chapter, go to the one before it; later, restart the current one.
 				const previous = timelineChapters.filter( ( chapter ) => chapter.playable !== false && chapter.startTime < time - CHAPTER_RESTART_THRESHOLD ).at( -1 )
 				return previous ? actions.seekTo( previous.startTime, source ) : 0
-			},
-			handleFullScreenChange: () => {
-				const { videoContainerRef } = get()
-				if ( !videoContainerRef ) return
-				if ( document.fullscreenElement ) {
-					set( { isInFullscreenMode: true } )
-					videoContainerRef.classList.add( 'fullscreen' )
-				} else {
-					set( { isInFullscreenMode: false } )
-					videoContainerRef.classList.remove( 'fullscreen' )
-				}
 			},
 			setActiveTrack: ( trackId, source ) => {
 
@@ -1356,7 +1341,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.setDraggingEventId( eventId + '' )
 			},
 			handleEventDrag: ( event ) => {
-				const { draggingEventId, timelineContainerRef, controlsContainerRef, videoElement, duration, editableEvents, actions } = get()
+				const { draggingEventId, timelineContainerRef, videoElement, duration, editableEvents, actions } = get()
 				if ( !draggingEventId || !timelineContainerRef || !videoElement ) return
 				const boundary = timelineContainerRef!.getBoundingClientRect()
 				const offsetX = Math.min( Math.max( 0, getClientX( event ) - boundary.left ), boundary.width )
@@ -1365,8 +1350,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.setDraggingTime( time )
 				videoElement!.currentTime = time
 				timelineContainerRef!.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${percent}` )
-				timelineContainerRef.classList.add( 'scrubbing' )
-				controlsContainerRef?.classList.add( 'scrubbing' )
 				const updated = editableEvents.map( ( item ) => (
 					item.id === draggingEventId
 						? { ...item, startTime: time, endTime: time + ( ( item.endTime ?? item.startTime ) - item.startTime ) }
@@ -1375,12 +1358,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				actions.updateEventList( updated )
 			},
 			handleEventDragStop: () => {
-				const { draggingEventId, timelineContainerRef, controlsContainerRef, videoContainerRef, actions } = get()
+				const { draggingEventId, videoContainerRef, actions } = get()
 				const draggedId = draggingEventId
 				actions.setDraggingEventId( null )
 				actions.setDraggingTime( null )
-				timelineContainerRef?.classList.remove( 'scrubbing' )
-				controlsContainerRef?.classList.remove( 'scrubbing' )
 				if ( draggedId && videoContainerRef ) {
 					// Only this player's elements; event ids are not unique across players.
 					const element = Array.from( videoContainerRef.querySelectorAll<HTMLElement>( '[data-event-id]' ) )
@@ -1397,14 +1378,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				if ( !boundary || !timelineContainerRef ) return
 				const { timelinePercent = 0 } = mousePositionOnTimeline || {}
 				timelineContainerRef?.style.setProperty( '--infyn8-preview-position', `${timelinePercent!}` )
-				// if ( isSeeking ) {
-				// 	event.preventDefault()
-				// 	timelineContainerRef?.classList.add( 'scrubbing' )
-				// 	actions.setIsSeeking( true )
-				// 	if ( scrubVideoOnMove && videoElement ) {
-				// 		videoElement.currentTime = percent * videoElement.duration || 0
-				// 	}
-				// }
 			},
 
 			// Reset
