@@ -88,7 +88,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setVideoContainerRef: setContainerElement,
         setVideoPlayerRef: setVideoElement,
         setControlsContainerRef,
-        eventHandlers: { syncVideoTracks, handlePointerEnter, handlePointerLeave },
+        eventHandlers: { syncVideoTracks, handlePointerEnter, handlePointerLeave, handleControlsFocus },
         initHls,
         destroyHls,
         loadChaptersFromArray,
@@ -279,6 +279,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                         onPointerEnter={controls ? undefined : handlePointerEnter}
                         onPointerMove={controls ? undefined : handlePointerEnter}
                         onPointerLeave={controls ? undefined : handlePointerLeave}
+                        onFocus={controls ? undefined : handleControlsFocus}
                     >
                         {overlayChildren}
                     </div>

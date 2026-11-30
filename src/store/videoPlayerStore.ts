@@ -100,9 +100,9 @@ const getSafePosition = ( time: number, duration: number ) => {
 type GetVideoPlayerState = () => VideoPlayerStoreState
 type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
 
-// Shared by handlePointerEnter, handlePointerLeave, and handleInteractionAreaTap -
-// all three need to cancel whatever auto-hide timer is already pending before
-// deciding what happens next.
+// Shared by handlePointerEnter, handlePointerLeave, handleInteractionAreaTap, and
+// handleControlsFocus - all need to cancel whatever auto-hide timer is already
+// pending before deciding what happens next.
 function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
 	const { controlsVisibilityTimeoutId } = get()
 	if ( controlsVisibilityTimeoutId ) {
@@ -111,9 +111,19 @@ function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPla
 	}
 }
 
-// Shared by the same three handlers - arms the `controlsHideDelay` timer that
-// hides the controls again. While a popper (settings/chapters menu, etc.) is
-// open, the viewer is seeking, or playback is paused, it waits another delay
+// Keyboard focus on a control keeps the controls up. A click focuses too, so only
+// :focus-visible counts - and never the video area, which takes focus on click
+// and turns :focus-visible after a key press on it.
+function hasKeyboardFocusInControls ( get: GetVideoPlayerState ): boolean {
+	const { controlsContainerRef } = get()
+	const focused = controlsContainerRef?.ownerDocument.activeElement
+	return !!controlsContainerRef && !!focused && controlsContainerRef.contains( focused )
+		&& !focused.closest( `[${INTERACTION_AREA_ATTRIBUTE}]` ) && focused.matches( ':focus-visible' )
+}
+
+// Shared by the same handlers - arms the `controlsHideDelay` timer that hides
+// the controls again. While a popper (settings/chapters menu, etc.) is open, the
+// viewer is seeking, or a control has keyboard focus, it waits another delay
 // instead. A delay of 0 never hides them.
 function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
 	const { controlsHideDelay } = get()
@@ -122,8 +132,8 @@ function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlaye
 	const timeoutId = window.setTimeout( () => {
 		set( { controlsVisibilityTimeoutId: null } )
 
-		const { openPopperCount, isSeeking, draggingTime, isPaused } = get()
-		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || isPaused ) {
+		const { openPopperCount, isSeeking, draggingTime } = get()
+		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || hasKeyboardFocusInControls( get ) ) {
 			armControlsAutoHideTimer( get, set )
 			return
 		}
@@ -1117,6 +1127,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					}
 
 					set( { controlsVisible: true } )
+					armControlsAutoHideTimer( get, set )
+				},
+
+				// Keyboard focus moving onto a control (e.g. Tab) reveals hidden controls.
+				handleControlsFocus: () => {
+					if ( !hasKeyboardFocusInControls( get ) ) return
+
+					clearControlsAutoHideTimer( get, set )
+					if ( !get().controlsVisible ) set( { controlsVisible: true } )
 					armControlsAutoHideTimer( get, set )
 				},
 

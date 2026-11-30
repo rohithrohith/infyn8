@@ -654,15 +654,60 @@ describe( '<VideoPlayer>', () => {
 			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
 		} )
 
-		it( 'stay while paused, then hide once playback resumes', () => {
-			const { video, player } = renderPlayer()
+		// jsdom never matches :focus-visible; this stands in for the browser's keyboard-focus heuristic.
+		const stubFocusVisible = () => {
+			const matches = Element.prototype.matches
+			vi.spyOn( Element.prototype, 'matches' ).mockImplementation( function ( this: Element, selector: string ) {
+				return selector === ':focus-visible' ? this === document.activeElement : matches.call( this, selector )
+			} )
+		}
+
+		it( 'hide after the delay while paused too, and come back on pointer move', () => {
+			const { player } = renderPlayer()
 			const root = rootOf( player() )
 
 			hover( root )
+			wait( 4999 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+			wait( 1 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+
+			hover( root )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'keyboard focus on a control reveals them and keeps them until it leaves', () => {
+			stubFocusVisible()
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'play' )
+			const settings = screen.getByRole( 'button', { name: 'Settings' } )
+
+			act( () => settings.focus() )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
 			wait( 20000 )
 			expect( root ).toHaveAttribute( 'data-controls-visible' )
 
+			act( () => settings.blur() )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'focus from a click, or on the video area, does not keep them', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
 			fire( video, 'play' )
+
+			// A clicked button is focused but not :focus-visible.
+			hover( root )
+			act( () => screen.getByRole( 'button', { name: 'Settings' } ).focus() )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+
+			// The video area turns :focus-visible after a key press on it, yet it is the video, not a control.
+			stubFocusVisible()
+			hover( root )
+			act( () => partOf( root, `[${INTERACTION_AREA_ATTRIBUTE}]` ).focus() )
 			wait( 5000 )
 			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
 		} )

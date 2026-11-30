@@ -449,10 +449,11 @@ Two elements inside the player carry their own state attribute:
 
 ### Controls auto-hide
 
-Moving the pointer over the player, or tapping the video on a touch device, shows the
-controls and sets `data-controls-visible`. After `controlsHideDelay` milliseconds without
-activity they hide again (default `5000`). They stay shown while playback is paused, while
-the viewer is seeking, and while a menu is open; on touch, another tap hides them right away.
+Moving the pointer over the player, tapping the video on a touch device, or moving keyboard
+focus onto a control shows the controls and sets `data-controls-visible`. After
+`controlsHideDelay` milliseconds without activity they hide again (default `5000`), whether
+the video is playing or paused. They stay shown while the viewer is seeking, while a menu is
+open, and while a control has keyboard focus; on touch, another tap hides them right away.
 
 ```tsx
 // Every player
