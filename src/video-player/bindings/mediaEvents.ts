@@ -53,6 +53,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	onVideo( 'emptied', () => {
 		hasMetadata = false
 		isReady = false
+		setState( { isReady: false, hasStarted: false } )
 		actions().setError( null )
 	} )
 
@@ -68,8 +69,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 		const { timelineContainerRef } = getState()
 		const duration = finiteOrZero( video.duration )
 		if ( timelineContainerRef && duration ) {
-			timelineContainerRef.style.setProperty( '--infyn8-videoplayer-buffer-seconds', `${bufferedEnd}` )
-			timelineContainerRef.style.setProperty( '--infyn8-videoplayer-buffer-ratio', `${bufferedEnd / duration}` )
+			timelineContainerRef.style.setProperty( '--infyn8-internal-buffer-seconds', `${bufferedEnd}` )
 		}
 		setState( { buffered: bufferedEnd } )
 	}
@@ -95,6 +95,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 
 		if ( hasMetadata && !isReady ) {
 			isReady = true
+			setState( { isReady: true } )
 			emitter.fire( 'ready', undefined, event )
 		}
 	} )
@@ -103,7 +104,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 		const { setIsPaused, setShowReplayBtn } = actions()
 		setIsPaused( false )
 		setShowReplayBtn( false )
-		setState( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PLAYING, isPlaying: true } )
+		setState( { videoPlayerStatus: VIDEO_PLAYER_STATUS.PLAYING, isPlaying: true, hasStarted: true } )
 
 		emitter.fire( 'play', undefined, event )
 	} )
@@ -144,9 +145,8 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 		const safeDuration = finiteOrZero( duration ) || 1
 
 		if ( timelineContainerRef ) {
-			timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${currentTime}` )
-			timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( currentTime / safeDuration ) * 100}%` )
-			timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${currentTime / safeDuration}` )
+			timelineContainerRef.style.setProperty( '--infyn8-internal-progress-seconds', `${currentTime}` )
+			timelineContainerRef.style.setProperty( '--infyn8-internal-progress-percentage', `${( currentTime / safeDuration ) * 100}%` )
 		}
 
 		setState( {

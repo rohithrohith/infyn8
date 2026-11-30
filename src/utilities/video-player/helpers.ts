@@ -3,7 +3,6 @@
 import { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { CSSProperties } from 'react'
-import type { ControlPosition, RightControlId } from '../../types/video-player/components.types'
 
 
 export const captionSettingsToCssVarsMap = {
@@ -245,18 +244,4 @@ export const stripCueMarkup = ( html: string ): string => {
     }
 
     return new DOMParser().parseFromString( html, 'text/html' ).body.textContent ?? ''
-}
-
-// Positions only apply below the breakpoint; a wide player keeps every control in the bottom bar.
-export const splitRightControls = <T extends { id: RightControlId }> (
-    items: T[],
-    positions: Record<RightControlId, ControlPosition>,
-    isNarrow: boolean
-): { bottom: T[], top: T[] } => {
-    if ( !isNarrow ) return { bottom: items, top: [] }
-
-    return {
-        bottom: items.filter( item => positions[item.id] !== 'top' ),
-        top: items.filter( item => positions[item.id] === 'top' ),
-    }
 }

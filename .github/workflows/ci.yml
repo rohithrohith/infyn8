@@ -58,8 +58,13 @@ jobs:
           ' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build package
+        id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
+
+      - name: Check public types
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run check:types-public
 
       - name: Build docs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

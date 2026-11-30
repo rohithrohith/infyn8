@@ -1,10 +1,11 @@
 import { createStore } from 'zustand/vanilla'
 import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
-import { ICONS } from '../constants/icons'
+import { createIcons } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
 import { getPlayerConfig, type ResolvedPlayerConfig } from '../core/playerConfig'
-import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
+import { mergeClasses } from '../utilities/mergers'
+import { DEFAULT_STRINGS, mergeStrings } from '../video-player/strings'
 import { isStructurallyEqual } from '../shared/utils/equal'
 import { isTouchDevice } from '../core/useIsTouchDevice'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
@@ -13,9 +14,13 @@ import { handleKeyboardEvent } from '../video-player/keyboard/dispatcher'
 import { createLogger, type LoggerOptions } from '../shared/logger'
 import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
-import { createVideoPlayerInstance, type VideoPlayerInstance } from '../video-player/instance'
+import type { VideoPlayerInstance } from '../video-player/instance'
+import { createVideoPlayerInstance } from '../video-player/internal/createInstance'
+import { createPublicStateReader } from '../video-player/state'
 import { DEFAULT_SEEK_RESOLVERS, forwardSeekRestriction, resolveSeekTarget, type SeekRequest, type SeekResolution } from '../video-player/seekResolvers'
 import { attachHls } from '../video-player/hls/attachHls'
+import { findLayoutProblems, layerLayouts } from '../video-player/layout'
+import { layerComponents } from '../video-player/components'
 // loadingStatus is a boolean now
 
 export const VIDEO_PLAYER_STATUS = {
@@ -136,10 +141,16 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	const hlsLogger = logger.child( 'hls' )
 	// Not store state - detaches the current source's hls.js instance, or discards one still loading.
 	let detachHls: ( () => void ) | null = null
+	// Not store state - the source retry() reloads, and the pending resume of the last retry.
+	let currentSrc: string | null = null
+	let resumeAfterRetry: AbortController | null = null
 	const keyboardLogger = logger.child( 'keyboard' )
 	const fullscreenLogger = logger.child( 'fullscreen' )
 	const pipLogger = logger.child( 'pip' )
 	const seekLogger = logger.child( 'seek' )
+	const layoutLogger = logger.child( 'layout' )
+	// Not store state - layout problems already logged, so re-syncing props doesn't repeat them.
+	const reportedLayoutProblems = new Set<string>()
 
 	// Not store state - one emitter per instance. `instance` is assigned below, before anything can fire.
 	const emitter = createEmitter<VideoPlayerEventMap, VideoPlayerInstance>( { getPlayer: () => instance, logger } )
@@ -206,6 +217,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		isPaused: true,
 		controls: true,
 		error: null,
+		isReady: false,
+		hasStarted: false,
 		isMuted: false,
 
 		// Data (internal)
@@ -236,10 +249,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		captionCssVars: {},
 		highlightedEventId: null,
 		captionStyles: {
-			fontFamily: { label: "Sans", value: "Sans Serif" },
+			// The menus show each style by its value, in the player's strings; these labels are the English defaults.
+			fontFamily: { label: DEFAULT_STRINGS.fontSansSerif, value: "sans-serif" },
 			fontSize: { label: "100%", value: "100%" },
-			color: { label: "White", value: "#ffffff" },
-			bgColor: { label: "Black", value: "#000000" },
+			color: { label: DEFAULT_STRINGS.colorWhite, value: "#ffffff" },
+			bgColor: { label: DEFAULT_STRINGS.colorBlack, value: "#000000" },
 			bgOpacity: { label: "75%", value: 0.75 },
 			captionOpacity: { label: "100%", value: 1 },
 		},
@@ -267,24 +281,25 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		editOptions: playerConfig.editOptions,
 		keyboard: resolveKeyboardOptions( [playerConfig.keyboard], logger ),
 		seekStep: playerConfig.seekStep,
-		controlPositions: playerConfig.controlPositions,
-		narrowBreakpoint: playerConfig.narrowBreakpoint,
 		controlsHideDelay: playerConfig.controlsHideDelay,
 		castEnabled: initial.cast ?? playerConfig.cast,
 		previewConfig: null,
-		layout: {},
+		layout: playerConfig.layout,
 		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 
 		// Defaults, user values mergables
 		classes: playerConfig.classes,
-		icons: ICONS,
+		icons: createIcons( playerConfig.classes.icon, playerConfig.icons ),
+		strings: playerConfig.strings,
+		components: playerConfig.components,
 
 		actions: {
 
 			// HLS: the one place a source is attached; see attachHls for the native / lazy hls.js split.
 			initHls: ( videoElement, src ) => {
 				get().actions.destroyHls()
+				currentSrc = src
 
 				detachHls = attachHls( {
 					video: videoElement,
@@ -307,6 +322,22 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					} ),
 					onFatalError: () => get().actions.destroyHls(),
 				} )
+			},
+
+			retry: () => {
+				const { videoElement, currentTime, actions } = get()
+				if ( !videoElement || currentSrc === null ) return
+
+				resumeAfterRetry?.abort()
+				const controller = new AbortController()
+				resumeAfterRetry = controller
+				// After loadDefaults (bound earlier on the same event), so the resume point wins over `defaults.start`.
+				if ( currentTime > 0 ) videoElement.addEventListener( 'loadedmetadata', () => {
+					videoElement.currentTime = currentTime
+					controller.abort()
+				}, { signal: controller.signal } )
+
+				actions.initHls( videoElement, currentSrc )
 			},
 
 			setQuality: ( qualityIndex: number ) => {
@@ -357,18 +388,25 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const keyboardChanged = !previous || previous.config.keyboard !== config.keyboard || previous.props.keyboard !== props.keyboard
 
 				const { chapters, events } = props.timelineData ?? {}
+				const classes = mergeClasses( config.classes, props.classes )
+				const layout = layerLayouts( config.layout, props.layout )
+				for ( const problem of findLayoutProblems( layout ) ) {
+					if ( reportedLayoutProblems.has( problem ) ) continue
+					reportedLayoutProblems.add( problem )
+					layoutLogger.warn( problem )
+				}
 				const next: Partial<VideoPlayerStoreState> = {
-					classes: mergeVideoPlayerCssClasses( props.classes, config.classes ),
+					classes,
+					strings: mergeStrings( config.strings, props.strings ),
+					components: layerComponents( config.components, props.components ),
 					options: { ...config.options, ...props.options },
 					editOptions: { ...config.editOptions, ...props.editOptions },
 					defaults: { ...config.defaults, ...props.defaults },
 					seekStep: props.seekStep ?? config.seekStep,
-					controlPositions: { ...config.controlPositions, ...props.controlPositions },
-					narrowBreakpoint: props.narrowBreakpoint ?? config.narrowBreakpoint,
 					controlsHideDelay: props.controlsHideDelay ?? config.controlsHideDelay,
 					castEnabled: props.cast ?? config.cast,
 					previewConfig: props.preview ?? null,
-					layout: props.layout ?? {},
+					layout,
 					playbackRateOptions: config.playbackRateOptions,
 					_timelineChapters: Array.isArray( chapters ) ? chapters : EMPTY_ARRAY,
 					_timelineEvents: Array.isArray( events ) ? events : EMPTY_ARRAY,
@@ -377,6 +415,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				// Equal values keep their old reference, so their subscribers don't re-render.
 				const state = get()
+				// Elements only compare by identity, so rebuild only when an icon input changed.
+				const iconsChanged = previous
+					? previous.config.icons !== config.icons || previous.props.icons !== props.icons
+					: config.icons !== playerConfig.icons || props.icons !== undefined
+				if ( iconsChanged || classes.icon !== state.classes.icon ) next.icons = createIcons( classes.icon, config.icons, props.icons )
 				set( Object.fromEntries( Object.entries( next ).filter( ( [key, value] ) => !isStructurallyEqual( state[key as keyof VideoPlayerStoreState], value ) ) ) )
 			},
 
@@ -591,6 +634,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				}
 				set( { volume: videoElement.volume, isMuted: videoElement.muted } )
 			},
+			setMuted: ( muted ) => {
+				const { videoElement, actions } = get()
+				if ( !videoElement ) return
+				if ( ( videoElement.muted || videoElement.volume === 0 ) !== muted ) actions.toggleMute()
+			},
 			stepVolume: ( delta ) => {
 				const { videoElement, volume, actions } = get()
 				const current = videoElement?.volume ?? volume
@@ -689,9 +737,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					if ( resolvedBy === forwardSeekRestriction.name ) {
 						videoElement.currentTime = guardedTargetTime
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${guardedTargetTime}` )
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${( guardedTargetTime / videoElement.duration )}` )
+						timelineContainerRef.style.setProperty( '--infyn8-internal-progress-seconds', `${guardedTargetTime}` )
+						timelineContainerRef.style.setProperty( '--infyn8-internal-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
 						percent = ( guardedTargetTime / videoElement.duration ) * 100
 						set( {
 							mousePositionOnTimeline: {
@@ -708,9 +755,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 							}
 						} )
 						videoElement.currentTime = guardedTargetTime
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-seconds', `${guardedTargetTime}` )
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
-						timelineContainerRef.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${( guardedTargetTime / videoElement.duration )}` )
+						timelineContainerRef.style.setProperty( '--infyn8-internal-progress-seconds', `${guardedTargetTime}` )
+						timelineContainerRef.style.setProperty( '--infyn8-internal-progress-percentage', `${( guardedTargetTime / videoElement.duration ) * 100}%` )
 						actions.updateTimelineCssVars()
 					}
 					set( { wasPaused: storedVideoPausedState } )
@@ -865,6 +911,16 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					{ enabled: trackId !== null, track: selectedTrackDetails },
 				)
 			},
+			selectCaptions: ( index ) => {
+				const { videoElement, actions } = get()
+				if ( !videoElement ) return
+				if ( index === null ) return actions.setActiveTrack( null )
+
+				const track = Array.from( videoElement.textTracks )[index]
+				if ( !track || ( track.kind !== 'subtitles' && track.kind !== 'captions' ) ) return
+				// setActiveTrack and the transcript sync match tracks by id, label or language.
+				actions.setActiveTrack( track.id || track.label || track.language || index )
+			},
 			toggleCaptions: ( state?: boolean ) => {
 				const { videoElement, selectedTrack, activeTrack, areCaptionsEnabled, actions } = get()
 				if ( !videoElement ) return
@@ -1003,7 +1059,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					let percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
 
-					timelineContainerRef.style.setProperty( "--infyn8-videoplayer-preview-ratio", `${percent}` )
+					timelineContainerRef.style.setProperty( "--infyn8-internal-preview-ratio", `${percent}` )
 
 					const hoveredTime = duration * percent
 
@@ -1316,7 +1372,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const time = percent * duration
 				actions.setDraggingTime( time )
 				videoElement!.currentTime = time
-				timelineContainerRef!.style.setProperty( '--infyn8-videoplayer-progress-ratio', `${percent}` )
 				const updated = editableEvents.map( ( item ) => (
 					item.id === draggingEventId
 						? { ...item, startTime: time, endTime: time + ( ( item.endTime ?? item.startTime ) - item.startTime ) }
@@ -1344,7 +1399,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const boundary = timelineContainerRef?.getBoundingClientRect()
 				if ( !boundary || !timelineContainerRef ) return
 				const { timelinePercent = 0 } = mousePositionOnTimeline || {}
-				timelineContainerRef?.style.setProperty( '--infyn8-preview-position', `${timelinePercent!}` )
+				timelineContainerRef?.style.setProperty( '--infyn8-internal-preview-position', `${timelinePercent!}` )
 			},
 
 			// Reset
@@ -1369,6 +1424,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					isPaused: true,
 					controls: true,
 					error: null,
+					isReady: false,
+					hasStarted: false,
 					controlsVisible: false,
 					controlsVisibilityTimeoutId: null,
 					seekFlash: null,
@@ -1395,7 +1452,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		}
 	} ) )
 
-	const instance = createVideoPlayerInstance( store, emitter )
+	// Shared by instance.state and useVideoPlayerState, so both hand out the same object.
+	const getPublicState = createPublicStateReader( store.getState )
+	const instance = createVideoPlayerInstance( store, emitter, getPublicState )
 
-	return Object.assign( store, { logger, emitter, instance } )
+	return Object.assign( store, { logger, emitter, instance, getPublicState } )
 }

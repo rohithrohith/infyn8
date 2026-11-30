@@ -1,12 +1,15 @@
 import { ignoresShift, parseBinding, type KeyBinding, type KeyboardPlatform, type ParsedBinding } from './binding'
 import type { KeyboardAction } from './defaults'
 import type { ResolvedBinding, ResolvedKeyboard } from './types'
+import { DEFAULT_STRINGS, type VideoPlayerStrings } from '../strings'
 
 /** A built-in action, or the name of a custom action from `keyboard.actions`. */
 export type ShortcutAction = KeyboardAction | ( string & {} )
 
+/** The strings shortcut labels take their key names from. */
+export type KeyNameStrings = Pick<VideoPlayerStrings, 'keySpace' | 'keyCtrl' | 'keyAlt' | 'keyShift' | 'keyMeta'>
+
 const KEY_LABELS: Record<string, string> = {
-	' ': 'Space',
 	ArrowUp: '↑',
 	ArrowDown: '↓',
 	ArrowLeft: '←',
@@ -45,17 +48,17 @@ function keyName ( { key, matchBy }: ParsedBinding ): string {
 const toParsed = ( binding: KeyBinding | ParsedBinding ): ParsedBinding => typeof binding === 'string' ? parseBinding( binding ) : binding
 
 /**
- * The text to show for `binding`: `'⇧→'` / `'⌘K'` on macOS, `'Shift+→'` / `'Ctrl+K'` elsewhere.
+ * The text to show for `binding`: `'⇧→'` / `'⌘K'` on macOS, `'Shift+→'` / `'Ctrl+K'` elsewhere. `Space` and the
+ * modifier names outside macOS come from `keyNames`, e.g. the player's `strings`.
  * Throws for an invalid binding string, such as `'Ctrl+'` or `'Foo+k'`.
  */
-export function formatBinding ( binding: KeyBinding | ParsedBinding, platform: KeyboardPlatform ): string {
+export function formatBinding ( binding: KeyBinding | ParsedBinding, platform: KeyboardPlatform, keyNames: KeyNameStrings = DEFAULT_STRINGS ): string {
 	const parsed = toParsed( binding )
 	const { ctrl, alt, shift, meta } = modifiersOf( parsed, platform )
-	const name = keyName( parsed )
-	const key = KEY_LABELS[parsed.key] ?? name
+	const key = parsed.key === ' ' ? keyNames.keySpace : KEY_LABELS[parsed.key] ?? keyName( parsed )
 
 	if ( platform === 'mac' ) return [ctrl && '⌃', alt && '⌥', shift && '⇧', meta && '⌘', key].filter( Boolean ).join( '' )
-	return [ctrl && 'Ctrl', alt && 'Alt', shift && 'Shift', meta && 'Meta', key].filter( Boolean ).join( '+' )
+	return [ctrl && keyNames.keyCtrl, alt && keyNames.keyAlt, shift && keyNames.keyShift, meta && keyNames.keyMeta, key].filter( Boolean ).join( '+' )
 }
 
 /** `binding` as an `aria-keyshortcuts` value, e.g. `'Shift+ArrowRight'`, `'Control+K'`, `'Space'`. */
@@ -73,9 +76,9 @@ export function getActionBindings ( keyboard: ResolvedKeyboard, action: Shortcut
 }
 
 /** The label of `action`'s first binding, or `null` when it has none or shortcuts are disabled. */
-export function getShortcutLabel ( keyboard: ResolvedKeyboard, action: ShortcutAction, platform: KeyboardPlatform ): string | null {
+export function getShortcutLabel ( keyboard: ResolvedKeyboard, action: ShortcutAction, platform: KeyboardPlatform, keyNames?: KeyNameStrings ): string | null {
 	const [first] = keyboard.enabled ? getActionBindings( keyboard, action ) : []
-	return first ? formatBinding( first.parsed, platform ) : null
+	return first ? formatBinding( first.parsed, platform, keyNames ) : null
 }
 
 /** Every binding of `action` as one `aria-keyshortcuts` value, or `undefined` when it has none or shortcuts are disabled. */

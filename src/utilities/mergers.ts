@@ -1,93 +1,32 @@
-import { DEFAULT_VIDEO_PLAYER_CLASSES } from "../constants/defaults"
-import { VideoPlayerClasses } from '../types/video-player/defaults.types'
+import type { ClassOverrides } from '../types/video-player/defaults.types'
 
-export function mergeVideoPlayerCssClasses (
-    userClasses?: Partial<VideoPlayerClasses>,
-    baseClasses: VideoPlayerClasses = DEFAULT_VIDEO_PLAYER_CLASSES
-): Required<VideoPlayerClasses> {
-    const merged = JSON.parse( JSON.stringify( baseClasses ) )
+type ClassTree = { [key: string]: string | ClassTree }
 
-    if ( !userClasses ) return merged;
+/**
+ * Adds each layer's classes to `base`, key by key at any depth. Only `base`'s keys are kept;
+ * a class that is already there isn't repeated, so merging an already-merged tree is a no-op.
+ */
+export function mergeClasses<T extends object> ( base: T, ...layers: Array<ClassOverrides<T> | null | undefined> ): T {
+    return mergeTree( base as ClassTree, layers as Array<ClassTree | null | undefined> ) as T
+}
 
-    ( Object.keys( merged ) as Array<keyof VideoPlayerClasses> ).forEach( ( key ) => {
-        const defaultVal = merged[key]
-        const userVal = userClasses[key]
+function mergeTree ( base: ClassTree, layers: Array<ClassTree | null | undefined> ): ClassTree {
+    const merged: ClassTree = {}
 
-        if ( !userVal ) return
+    for ( const key of Object.keys( base ) ) {
+        const baseValue = base[key]
+        const values = layers.map( ( layer ) => layer?.[key] )
 
-        if ( typeof defaultVal === "string" && typeof userVal === "string" ) {
-            merged[key] = `${defaultVal} ${userVal}`.trim() as any
-        }
-        else if (
-            defaultVal &&
-            typeof defaultVal === "object" &&
-            userVal &&
-            typeof userVal === "object"
-        ) {
-            Object.keys( defaultVal ).forEach( ( subKey ) => {
-                const defaultSubVal = ( defaultVal as any )[subKey]
-                const userSubVal = ( userVal as any )[subKey]
-
-                if ( typeof defaultSubVal === "string" && typeof userSubVal === "string" ) {
-                    ( merged[key] as any )[subKey] = `${defaultSubVal} ${userSubVal}`.trim()
-                } else if ( userSubVal && typeof defaultSubVal === "string" ) {
-                    ( merged[key] as any )[subKey] = userSubVal
-                }
-            } )
-
-            Object.keys( userVal ).forEach( ( subKey ) => {
-                if ( !( subKey in defaultVal ) ) {
-                    ( merged[key] as any )[subKey] = ( userVal as any )[subKey]
-                }
-            } )
-        }
-    } )
+        merged[key] = typeof baseValue === 'string'
+            ? uniqueClasses( baseValue, ...values.filter( ( value ): value is string => typeof value === 'string' ) )
+            : mergeTree( baseValue, values.filter( ( value ): value is ClassTree => typeof value === 'object' && value !== null ) )
+    }
 
     return merged
 }
 
-export function mergeCssClasses<T extends Record<string, any>> (
-    userClasses: Partial<T> | null | undefined = {},
-    defaultClasses: T
-): T {
-    const merged: T = JSON.parse( JSON.stringify( defaultClasses ) )
-
-    if ( !userClasses ) return merged;
-
-    ( Object.keys( merged ) as Array<keyof T> ).forEach( ( key ) => {
-        const defaultVal = merged[key]
-        const userVal = userClasses[key]
-
-        if ( !userVal ) return
-
-        if ( typeof defaultVal === "string" && typeof userVal === "string" ) {
-            merged[key] = `${defaultVal} ${userVal}`.trim() as any
-        }
-        else if (
-            defaultVal &&
-            typeof defaultVal === "object" &&
-            typeof userVal === "object"
-        ) {
-            Object.keys( defaultVal ).forEach( ( subKey ) => {
-                const defaultSubVal = ( defaultVal as Record<string, any> )[subKey]
-                const userSubVal = ( userVal as Record<string, any> )[subKey]
-
-                if ( typeof defaultSubVal === "string" && typeof userSubVal === "string" ) {
-                    ( merged[key] as Record<string, any> )[subKey] = `${defaultSubVal} ${userSubVal}`.trim()
-                } else if ( userSubVal && typeof defaultSubVal === "string" ) {
-                    ( merged[key] as Record<string, any> )[subKey] = userSubVal
-                }
-            } )
-
-            Object.keys( userVal ).forEach( ( subKey ) => {
-                if ( !( subKey in defaultVal ) ) {
-                    ( merged[key] as Record<string, any> )[subKey] = ( userVal as Record<string, any> )[subKey]
-                }
-            } )
-        }
-    } )
-
-    return merged
+function uniqueClasses ( ...classLists: string[] ): string {
+    return [...new Set( classLists.join( ' ' ).split( /\s+/ ).filter( Boolean ) )].join( ' ' )
 }
 
 type ClassValue = string | number | boolean | null | undefined

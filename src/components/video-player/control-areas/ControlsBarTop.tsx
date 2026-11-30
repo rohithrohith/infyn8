@@ -1,30 +1,22 @@
-import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
-import LayoutGroupRenderer from './LayoutGroupRenderer'
+import { useLayoutGroupRenderer, useLayoutGroups } from './useLayoutGroupRenderer'
 
-// No built-in content lives here - renders strictly nothing until a consumer
-// supplies layout.controlsBarTop.left/right.components.
+// Empty by default: renders nothing until layout.controlsBarTop has a control that applies.
 const ControlsBarTop = () => {
-    const { classes, controlsBarTop } = useVideoPlayerStore( useShallow( ( state ) => ( {
-        classes: state.classes,
-        controlsBarTop: state.layout.controlsBarTop,
-    } ) ) )
+    const classes = useVideoPlayerStore( ( state ) => state.classes )
+    const enabled = useVideoPlayerStore( ( state ) => state.layout.controlsBarTop?.enabled !== false )
+    const { controlsBarTop } = useLayoutGroups()
+    const renderGroup = useLayoutGroupRenderer()
 
-    if ( !controlsBarTop || controlsBarTop.enabled === false ) return null
+    const left = renderGroup( controlsBarTop.left )
+    const right = renderGroup( controlsBarTop.right )
 
-    const leftComponents = controlsBarTop.left?.enabled !== false ? controlsBarTop.left?.components : undefined
-    const rightComponents = controlsBarTop.right?.enabled !== false ? controlsBarTop.right?.components : undefined
-
-    if ( !leftComponents?.length && !rightComponents?.length ) return null
+    if ( !enabled || ( !left.length && !right.length ) ) return null
 
     return (
-        <div className={classes.controlBarTop}>
-            <div className={classes.controlsTopLeft}>
-                {leftComponents && <LayoutGroupRenderer components={leftComponents} />}
-            </div>
-            <div className={classes.controlsTopRight}>
-                {rightComponents && <LayoutGroupRenderer components={rightComponents} />}
-            </div>
+        <div className={classes.controlBarTop.root}>
+            <div className={classes.controlBarTop.left}>{left}</div>
+            <div className={classes.controlBarTop.right}>{right}</div>
         </div>
     )
 }

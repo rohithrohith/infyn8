@@ -1,29 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { VideoPlayer, useVideoPlayerEvent, useVideoPlayerInstance, type VideoPlayerInstance } from './video-player'
-import { TimelineData, TimelineEvent, TrackProps, VideoPlayerComponentsLayout } from './types/video-player/player.types'
+import { PlayButton, Timeline, VideoPlayer, VideoPlayerButton, useVideoPlayerEvent, useVideoPlayerInstance, type VideoPlayerInstance, type VideoPlayerLayout } from './video-player'
+import { TimelineData, TimelineEvent, TrackProps } from './types/video-player/player.types'
 
-// Every region/slot flagged on, as a switchboard for manually checking 12b-12e: once a region is
-// wired to read `layout`, flipping its `enabled` to false here is the check for that region.
-const layout: VideoPlayerComponentsLayout = {
-	controlsBarTop: {
-		enabled: true,
-		left: { enabled: true },
-		right: { enabled: true },
-	},
-	controlsBar: {
-		enabled: true,
-		left: { enabled: true },
-		right: { enabled: true },
-	},
+// Every region flagged on, as a switchboard for manually checking the layout: flip an `enabled`
+// to false, or edit a group, to see that region change.
+const layout: VideoPlayerLayout = {
+	controlsBarTop: { enabled: true },
+	controlsBar: { enabled: true },
+	topRight: { enabled: true },
 	timeline: { enabled: true },
 	interactionArea: {
 		enabled: true,
 		playPause: { enabled: true },
-		leftSeekBlock: { enabled: true },
-		rightSeekBlock: { enabled: true },
 		bufferLoader: { enabled: true },
 		seekFlash: { enabled: true },
-		captionsOverlay: { enabled: true },
+		captions: { enabled: true },
 	},
 }
 
@@ -85,6 +76,20 @@ function HookListeners () {
 	useVideoPlayerEvent( 'chapter:change', ( e ) => console.log( '[hook] chapter:change', e.detail.index, e.detail.chapter?.title ) )
 	useVideoPlayerEvent( 'pause', () => console.log( '[hook] pause at', player.state.currentTime.toFixed( 2 ) ) )
 	return null
+}
+
+// A custom bar for `controls={false}`: exported controls plus a button that drives the instance from context.
+function CustomControlsBar () {
+	const player = useVideoPlayerInstance()
+	return (
+		<div style={{ position: 'absolute', inset: 'auto 0 0 0', padding: '4px 12px', background: 'linear-gradient(transparent, rgba(0, 0, 0, 0.7))' }}>
+			<Timeline />
+			<div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+				<PlayButton />
+				<VideoPlayerButton contentType="text" label="Skip intro" onClick={() => player.seekTo( 30 )} />
+			</div>
+		</div>
+	)
 }
 
 interface EventLogEntry {
@@ -167,6 +172,11 @@ function App () {
 			{/* TYPE: Normal (second player on the page, for instance isolation) */}
 			<VideoPlayer src='./test-files/video/Elephants Dream/ed_1024.mp4'>
 				<track kind="subtitles" src="/test-files/video/Elephants Dream/subtitles/en.vtt" srcLang="en" label="English" />
+			</VideoPlayer>
+
+			{/* TYPE: Custom controls (controls={false} + building blocks) */}
+			<VideoPlayer src='./test-files/video/Elephants Dream/ed_1024.mp4' controls={false}>
+				<CustomControlsBar />
 			</VideoPlayer>
 
 			<section style={{ marginTop: 16 }}>

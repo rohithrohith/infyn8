@@ -90,4 +90,26 @@ describe( '<VideoPlayer> HLS', () => {
 
 		expect( second.destroy ).toHaveBeenCalledOnce()
 	} )
+
+	it( 'setQuality locks a level or returns to auto, and state tracks the playing level', async () => {
+		const { ref } = renderPlayer( 'https://example.com/a.m3u8' )
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+		const [hls] = FakeHls.instances
+		const player = ref.current
+		if ( !player ) throw new Error( 'VideoPlayer ref is not attached' )
+
+		act( () => {
+			hls.emit( FakeHls.Events.MANIFEST_PARSED, { levels: manifestLevels } )
+			hls.emit( FakeHls.Events.LEVEL_SWITCHED, { level: 0 } )
+		} )
+		expect( player.state ).toMatchObject( { quality: 'auto', activeQuality: 0 } )
+
+		act( () => player.setQuality( 1 ) )
+		expect( hls.currentLevel ).toBe( 1 )
+		expect( player.state.quality ).toBe( 1 )
+
+		act( () => player.setQuality( 'auto' ) )
+		expect( hls.currentLevel ).toBe( -1 )
+		expect( player.state.quality ).toBe( 'auto' )
+	} )
 } )

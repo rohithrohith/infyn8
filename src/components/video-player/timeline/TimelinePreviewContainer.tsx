@@ -24,6 +24,7 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
 
     const timelinePointerMetadata = useVideoPlayerStore( ( state ) => state.timelinePointerMetadata )
     const duration = useVideoPlayerStore( ( state ) => state.duration ) || 1
+    const classes = useVideoPlayerStore( ( state ) => state.classes.timeline )
 
     // Grab state values safely
     const time = timelinePointerMetadata?.time ?? 0
@@ -50,17 +51,17 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
 
     return (
         <div
-            className="infyn8__timeline-preview"
+            className={classes.preview}
             style={{
-                ['--infyn8-thumb-width' as any]: `${thumbWidth}px`,
-                ['--infyn8-thumb-height' as any]: `${thumbHeight}px`,
+                ['--infyn8-internal-preview-width' as any]: `${thumbWidth}px`,
+                ['--infyn8-internal-preview-height' as any]: `${thumbHeight}px`,
             }}
         >
             {/* No thumbnail without a source: an empty src makes browsers re-request the page. */}
-            {src && <div className="infyn8__timeline-preview-card">
+            {src && <div className={classes.previewCard}>
                 {variant === 'spritesheet' ? (
                     <div
-                        className="infyn8__timeline-preview-sprite"
+                        className={classes.previewSprite}
                         style={{
                             backgroundImage: `url("${src}")`,
                             backgroundPosition: `${backgroundPositionX} ${backgroundPositionY}`,
@@ -75,11 +76,11 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                         ref={( ref ) => {
                             if ( ref ) ref.currentTime = time
                         }}
-                        className="infyn8__timeline-preview-video"
+                        className={classes.previewVideo}
                     />
                 )}
             </div>}
-            <div className="infyn8__timeline-preview-time">
+            <div className={classes.previewTime}>
                 {formatDuration( time )}
             </div>
         </div>

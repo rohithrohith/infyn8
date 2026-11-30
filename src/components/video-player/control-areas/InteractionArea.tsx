@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore, useVideoPlayerComponents, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { useIsTouchDevice } from '../../../core/useIsTouchDevice'
 import CustomCaptionRenderer from '../captions/CustomCaptionRenderer'
-import LayoutGroupRenderer from './LayoutGroupRenderer'
-import { DEFAULT_STRINGS as strings } from '../../../video-player/strings'
+import DefaultSpinner from '../defaults/Spinner'
+import DefaultSeekFlash from '../defaults/SeekFlash'
+import DefaultCenterPlayButton from '../defaults/CenterPlayButton'
 import { getClientX, isDoubleTap, resolveTapSide, TapRecord, TapSide } from '../../../utilities/video-player/helpers'
 
 // Gap allowed between two taps on the same side to count as one double-tap.
@@ -13,6 +14,10 @@ const STREAK_WINDOW_MS = 1000
 // Ceiling on the streak multiplier (3x seekStep), matching the mobile double-tap convention this mirrors.
 const STREAK_MULTIPLIER_CAP = 3
 
+// Layout-neutral wrapper for the centered button: a click on it must not also reach the area's own click handler.
+const CONTENTS = { display: 'contents' } as const
+const stopPropagation = ( event: React.MouseEvent ) => event.stopPropagation()
+
 interface SeekStreak {
     side: TapSide
     multiplier: number
@@ -21,9 +26,14 @@ interface SeekStreak {
 
 const InteractionArea = () => {
 
+    const {
+        Spinner = DefaultSpinner,
+        SeekFlash = DefaultSeekFlash,
+        CenterPlayButton = DefaultCenterPlayButton,
+    } = useVideoPlayerComponents()
+    const strings = useVideoPlayerStrings()
     const isBuffering = useVideoPlayerStore( ( state ) => state.isBuffering )
     const isPlaying = useVideoPlayerStore( ( state ) => state.isPlaying )
-    const icons = useVideoPlayerStore( ( state ) => state.icons )
     const classes = useVideoPlayerStore( ( state ) => state.classes )
     const interactionAreaLayout = useVideoPlayerStore( ( state ) => state.layout.interactionArea )
     const seekFlash = useVideoPlayerStore( ( state ) => state.seekFlash )
@@ -31,25 +41,14 @@ const InteractionArea = () => {
     const actions = useVideoPlayerStore( ( state ) => state.actions )
     const { toggleFullScreen, togglePlay, seekPlusTen, seekMinusTen, triggerSeekFlash, eventHandlers: { handleInteractionAreaTap } } = actions
 
-    // See current-feature.md's inheritance table: bufferLoader/seekFlash are transient and
-    // keep their built-in trigger even when overridden; playPause/captionsOverlay don't.
-    const bufferLoaderSlot = interactionAreaLayout?.bufferLoader
-    const seekFlashSlot = interactionAreaLayout?.seekFlash
-    const playPauseSlot = interactionAreaLayout?.playPause
-    const captionsOverlaySlot = interactionAreaLayout?.captionsOverlay
-    const leftSeekBlockSlot = interactionAreaLayout?.leftSeekBlock
-    const rightSeekBlockSlot = interactionAreaLayout?.rightSeekBlock
-
-    const bufferLoaderVisible = isBuffering && bufferLoaderSlot?.enabled !== false
-    const captionsOverlayVisible = captionsOverlaySlot?.enabled !== false
-    const leftSeekBlockVisible = !!leftSeekBlockSlot?.component && leftSeekBlockSlot.enabled !== false
-    const rightSeekBlockVisible = !!rightSeekBlockSlot?.component && rightSeekBlockSlot.enabled !== false
+    const bufferLoaderVisible = isBuffering && interactionAreaLayout?.bufferLoader?.enabled !== false
+    const captionsVisible = interactionAreaLayout?.captions?.enabled !== false
 
     // device detector for interaction flow management
     const isTouchDevice = useIsTouchDevice()
 
-    // A custom playPause.component bypasses the touch-only
-    const playPauseVisible = playPauseSlot?.enabled !== false && ( playPauseSlot?.component ? true : isTouchDevice )
+    // The centered button is touch-only: desktop clicks the area itself.
+    const playPauseVisible = isTouchDevice && interactionAreaLayout?.playPause?.enabled !== false
 
     // long-press pointerType tracking.
     const lastPointerTypeRef = useRef<string | null>( null )
@@ -62,7 +61,7 @@ const InteractionArea = () => {
     const streakRef = useRef<SeekStreak | null>( null )
     const pendingTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>( undefined )
 
-    const seekFlashVisible = seekFlash !== null && seekFlashSlot?.enabled !== false
+    const seekFlashVisible = seekFlash !== null && interactionAreaLayout?.seekFlash?.enabled !== false
 
     const handleDoubleClickOnInteractiveArea = ( event: React.MouseEvent ) => {
         if ( lastPointerTypeRef.current !== 'touch' ) {
@@ -132,59 +131,20 @@ const InteractionArea = () => {
             }}
             onDoubleClick={handleDoubleClickOnInteractiveArea}
             onClick={handleClickOnInteractiveArea}
-            className={classes.defaultInteractionArea}
+            className={classes.interactionArea.root}
         >
 
-            {bufferLoaderVisible && ( bufferLoaderSlot?.component
-                ? <LayoutGroupRenderer components={[bufferLoaderSlot.component]} />
-                : <div className={classes.bufferLoader}></div> )}
+            {bufferLoaderVisible && <Spinner />}
 
-            {seekFlashVisible && seekFlash && ( seekFlashSlot?.component
-                ? <LayoutGroupRenderer components={[seekFlashSlot.component]} />
-                : (
-                    <div
-                        className={`${classes.seekFlash.root} ${seekFlash.side === 'left' ? classes.seekFlash.left : classes.seekFlash.right}`}
-                        aria-hidden="true"
-                    >
-                        <span className={classes.seekFlash.icon}>
-                            {seekFlash.side === 'left' ? icons.seekBackward : icons.seekForward}
-                        </span>
-                        <span className={classes.seekFlash.label}>
-                            {seekFlash.side === 'left' ? '-' : '+'}{seekFlash.amount}s
-                        </span>
-                    </div>
-                ) )}
+            {seekFlashVisible && seekFlash && <SeekFlash side={seekFlash.side} amount={seekFlash.amount} />}
 
-            {leftSeekBlockVisible && leftSeekBlockSlot?.component && (
-                <div className={classes.seekBlockLeft}>
-                    <LayoutGroupRenderer components={[leftSeekBlockSlot.component]} />
+            {!bufferLoaderVisible && playPauseVisible && (
+                <div style={CONTENTS} onClick={stopPropagation}>
+                    <CenterPlayButton playing={isPlaying} togglePlay={togglePlay} />
                 </div>
             )}
 
-            {rightSeekBlockVisible && rightSeekBlockSlot?.component && (
-                <div className={classes.seekBlockRight}>
-                    <LayoutGroupRenderer components={[rightSeekBlockSlot.component]} />
-                </div>
-            )}
-
-            {!bufferLoaderVisible && playPauseVisible && ( playPauseSlot?.component
-                ? <LayoutGroupRenderer components={[playPauseSlot.component]} />
-                : (
-                    <button
-                        aria-label={isPlaying ? strings.pause : strings.play}
-                        className={classes.buttons.centeredPlayPauseBtn}
-                        onClick={( event ) => {
-                            event.stopPropagation()
-                            togglePlay()
-                        }}
-                    >
-                        {isPlaying ? icons.pause : icons.play}
-                    </button>
-                ) )}
-
-            {captionsOverlayVisible && ( captionsOverlaySlot?.component
-                ? <LayoutGroupRenderer components={[captionsOverlaySlot.component]} />
-                : <CustomCaptionRenderer /> )}
+            {captionsVisible && <CustomCaptionRenderer />}
         </div>
     )
 }

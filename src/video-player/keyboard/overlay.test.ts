@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createLogger } from '../../shared/logger'
 import { getShortcutsOverlayGroups } from './overlay'
+import { DEFAULT_STRINGS } from '../strings'
 import { resolveKeyboardOptions } from './resolve'
 import type { KeyboardLayer } from './types'
 
@@ -34,5 +35,21 @@ describe( 'getShortcutsOverlayGroups', () => {
 
 		expect( groups.find( ( g ) => g.title === 'Playback' )?.items.at( -1 ) ).toEqual( { action: 'loop', description: 'Loop', keys: ['⇧L'] } )
 		expect( groups.at( -1 ) ).toEqual( { title: 'Custom', items: [{ action: 'bookmark', description: 'Bookmark', keys: ['B'] }] } )
+	} )
+
+	it( 'takes titles, descriptions and key names from the given strings', () => {
+		const strings = { ...DEFAULT_STRINGS, shortcutsGroupPlayback: 'प्लेबैक', shortcutTogglePlay: 'चलाएँ / रोकें', keySpace: 'स्पेस', shortcutsGroupCustom: 'अन्य' }
+		const groups = getShortcutsOverlayGroups( resolve( {
+			actions: {
+				bookmark: { keys: 'b', handler, label: 'बुकमार्क' },
+				loop: { keys: 'l', handler, label: 'लूप', group: 'Playback' },
+			},
+		} ), 'other', strings )
+
+		expect( groups[0].title ).toBe( 'प्लेबैक' )
+		expect( groups[0].items[0] ).toEqual( { action: 'togglePlay', description: 'चलाएँ / रोकें', keys: ['स्पेस', 'K'] } )
+		// The English group name still joins the built-in group once it is translated.
+		expect( groups[0].items.at( -1 )?.action ).toBe( 'loop' )
+		expect( groups.at( -1 )?.title ).toBe( 'अन्य' )
 	} )
 } )

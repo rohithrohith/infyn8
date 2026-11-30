@@ -1,9 +1,10 @@
 import React from 'react'
 import { MenuItem } from '../../types/video-player/components.types'
-import { DEFAULT_VIDEO_PLAYER_CLASSES as classes } from '../../constants/defaults'
-import { ICONS } from '../../constants/icons'
+import { useVideoPlayerStore, useVideoPlayerIcons } from '../../contexts/VideoPlayerContext'
 
 export default function MenuButton ( { item, selected, onClick }: { onClick?: ( value: any, event: any ) => void, item: any | MenuItem, selected?: boolean | undefined | null } ) {
+    const icons = useVideoPlayerIcons()
+    const classes = useVideoPlayerStore( ( state ) => state.classes )
     const itemValue = typeof item === 'object' ? item.value : item
     const displayValue = typeof item === 'object' ? item.displayValue ?? "" : ""
     const itemLabel = typeof item === 'object' ? item.label : item
@@ -24,13 +25,13 @@ export default function MenuButton ( { item, selected, onClick }: { onClick?: ( 
             onClick={( event ) => onClick?.( itemValue, event )}
         >
             {itemIcon && !selectedSpecified && <span className={classes.menuList.menuItemIcon}>{itemIcon}</span>}
-            {!itemIcon && selectedSpecified && <span className={classes.menuList.menuItemSelectedCheck}>{selected && ICONS.checkIcon}</span>}
+            {!itemIcon && selectedSpecified && <span className={classes.menuList.menuItemSelectedCheck}>{selected && icons.checkIcon}</span>}
             <div>
                 <span className={classes.menuList.menuButtonLabel}>{itemLabel}</span>
                 {itemSubtext && <span className={classes.menuList.menuButtonSubtext}>{itemSubtext}</span>}
             </div>
             {displayValue && <span className={classes.menuList.menuDisplayedValue}>{displayValue}</span>}
-            {itemIcon && selected && <span className={classes.menuList.menuItemSelectedCheck}>{selected && ICONS.checkIcon}</span>}
+            {itemIcon && selected && <span className={classes.menuList.menuItemSelectedCheck}>{selected && icons.checkIcon}</span>}
             {itemEndIcon && <span className={classes.menuList.menuItemSelectedCheck}>{itemEndIcon}</span>}
         </button>
     )

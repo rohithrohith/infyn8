@@ -2,6 +2,7 @@ import type Hls from 'hls.js'
 import type { ErrorData } from 'hls.js'
 import type { Logger } from '../../shared/logger'
 import type { QualityLevel } from '../../types/video-player/player.types'
+import { levelLabel } from './quality'
 
 export const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
 
@@ -41,7 +42,8 @@ const toQualityLevel = ( level: { height: number, width: number, bitrate: number
 	height: level.height,
 	width: level.width,
 	bitrate: level.bitrate,
-	label: level.height ? `${level.height}p` : `${Math.round( level.bitrate / 1000 )} kbps`,
+	// The default English label; the menus format their own with the player's strings.
+	label: levelLabel( level ),
 } )
 
 function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls {

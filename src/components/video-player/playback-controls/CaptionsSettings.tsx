@@ -1,33 +1,40 @@
 import { useState } from 'react'
-import { ICONS } from '../../../constants/icons'
 import { MenuItem } from '../../../types/video-player/components.types'
 import MenuList from '../../common/MenuList'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useShallow } from 'zustand/react/shallow'
-import { useVideoPlayerStore, useVideoPlayerStoreInstance } from '../../../contexts/VideoPlayerContext'
-import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
+import { useVideoPlayerStore, useVideoPlayerStoreInstance, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
+import { formatPlayerString, type VideoPlayerStrings } from '../../../video-player/strings'
 
-// Menu ids double as the header shown while each menu is open.
-const MENU_TITLES: Record<string, string> = {
-    'Captions': strings.captions,
-    'Settings': strings.captionStyleSettings,
-    'Font Family': strings.fontFamily,
-    'Text Color': strings.fontColor,
-    'Opacity': strings.opacity,
-    'Background': strings.backgroundColor,
-    'Background Opacity': strings.backgroundOpacity,
+type CaptionsMenu = 'tracks' | 'styles' | 'fontFamily' | 'color' | 'opacity' | 'bgColor' | 'bgOpacity'
+
+// The header shown while each menu is open.
+const MENU_TITLES: Record<CaptionsMenu, keyof VideoPlayerStrings> = {
+    tracks: 'captions',
+    styles: 'captionStyleSettings',
+    fontFamily: 'fontFamily',
+    color: 'fontColor',
+    opacity: 'opacity',
+    bgColor: 'backgroundColor',
+    bgOpacity: 'backgroundOpacity',
 }
+
+interface StyleOption<T> { id: string, label: string, value: T }
+
+// Shown by the option's label, so a stored style keeps showing in the player's language.
+const labelOf = <T,>( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
 
 const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], onNavigateBack: () => void } ) => {
 
-    const [currentMenu, setCurrentMenu] = useState( 'Captions' )
+    const icons = useVideoPlayerIcons()
+    const strings = useVideoPlayerStrings()
+    const [currentMenu, setCurrentMenu] = useState<CaptionsMenu>( 'tracks' )
 
-    const { actions, captionStyles, areCaptionsEnabled, classes, icons, activeTrack } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    const { actions, captionStyles, areCaptionsEnabled, classes, activeTrack } = useVideoPlayerStore( useShallow( ( state ) => ( {
         actions: state.actions,
         activeTrack: state.activeTrack,
         classes: state.classes,
         captionStyles: state.captionStyles,
-        icons: state.icons,
         areCaptionsEnabled: state.areCaptionsEnabled,
     } ) ) )
 
@@ -35,45 +42,42 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
 
     const { setActiveTrack, setCaptionStyles } = actions
 
-    // 1. Definition for Style Option Sub-menus
+    const fontFamilies: StyleOption<string>[] = [
+        { id: 'sans-serif', label: strings.fontSansSerif, value: 'sans-serif' },
+        { id: 'serif', label: strings.fontSerif, value: 'serif' },
+        { id: 'monospace', label: strings.fontMonospace, value: 'monospace' }
+    ]
+
+    const colors: StyleOption<string>[] = [
+        { id: '#ffffff', label: strings.colorWhite, value: '#ffffff' },
+        { id: '#ffff00', label: strings.colorYellow, value: '#ffff00' },
+        { id: '#0000ff', label: strings.colorBlue, value: '#0000ff' },
+        { id: '#000000', label: strings.colorBlack, value: '#000000' }
+    ]
+
+    const opacities: StyleOption<number>[] = [1, 0.75, 0.5, 0].map( ( value ) => (
+        { id: String( value ), label: formatPlayerString( strings, 'opacityValue', { percent: value * 100 } ), value }
+    ) )
+
     const styleMainMenuItems: MenuItem[] = [
-        { value: 'Font Family', endIcon: icons.chevronRight, label: strings.fontFamily, displayValue: String( captionStyles.fontFamily?.label || "" ) },
-        { value: 'Text Color', endIcon: icons.chevronRight, label: strings.fontColor, displayValue: String( captionStyles.color?.label || "" ) },
-        { value: 'Opacity', endIcon: icons.chevronRight, label: strings.opacity, displayValue: String( captionStyles.captionOpacity?.label || "" ) },
-        { value: 'Background', endIcon: icons.chevronRight, label: strings.backgroundColor, displayValue: String( captionStyles.bgColor?.label || "" ) },
-        { value: 'Background Opacity', endIcon: icons.chevronRight, label: strings.backgroundOpacity, displayValue: String( captionStyles.bgOpacity?.label || "" ) },
+        { value: 'fontFamily', endIcon: icons.chevronRight, label: strings.fontFamily, displayValue: labelOf( fontFamilies, captionStyles.fontFamily?.value ) },
+        { value: 'color', endIcon: icons.chevronRight, label: strings.fontColor, displayValue: labelOf( colors, captionStyles.color?.value ) },
+        { value: 'opacity', endIcon: icons.chevronRight, label: strings.opacity, displayValue: labelOf( opacities, captionStyles.captionOpacity?.value ) },
+        { value: 'bgColor', endIcon: icons.chevronRight, label: strings.backgroundColor, displayValue: labelOf( colors, captionStyles.bgColor?.value ) },
+        { value: 'bgOpacity', endIcon: icons.chevronRight, label: strings.backgroundOpacity, displayValue: labelOf( opacities, captionStyles.bgOpacity?.value ) },
     ]
 
-    // 2. Mock configurations for style attributes
-    const fontFamilies = [
-        { id: 'sans-serif', label: 'Sans-Serif', value: 'sans-serif' },
-        { id: 'serif', label: 'Serif', value: 'serif' },
-        { id: 'monospace', label: 'Monospace', value: 'monospace' }
-    ]
-
-    const colors = [
-        { id: '#ffffff', label: 'White', value: '#ffffff' },
-        { id: '#ffff00', label: 'Yellow', value: '#ffff00' },
-        { id: '#0000ff', label: 'Blue', value: '#0000ff' },
-        { id: '#000000', label: 'Black', value: '#000000' }
-    ]
-
-    const opacities = [
-        { id: '1', label: '100%', value: 1 },
-        { id: '0.75', label: '75%', value: 0.7 },
-        { id: '0.5', label: '50%', value: 0.5 },
-        { id: '0', label: '0%', value: 0 }
-    ]
+    const menuTitle = strings[MENU_TITLES[currentMenu]]
 
     // Dynamic step-back routing based on the active menu level
     const handleBackToMainMenu = () => {
-        if ( currentMenu === 'Captions' ) {
+        if ( currentMenu === 'tracks' ) {
             onNavigateBack?.()
-        } else if ( currentMenu === 'Settings' ) {
+        } else if ( currentMenu === 'styles' ) {
             storeInstance.setState( { isEditingCaptionStyles: true } )
-            setCurrentMenu( 'Captions' )
+            setCurrentMenu( 'tracks' )
         } else {
-            setCurrentMenu( 'Settings' )
+            setCurrentMenu( 'styles' )
         }
     }
 
@@ -82,22 +86,22 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
             <div className={classes.settings.menuHeader}>
                 <VideoPlayerButton
                     onClick={handleBackToMainMenu}
-                    className="infyn8__popper-back-button"
-                    aria-label={formatString( strings.backFromMenu, { menu: MENU_TITLES[currentMenu] ?? currentMenu } )}
+                    className={classes.settings.backButton}
+                    aria-label={formatPlayerString( strings, 'backFromMenu', { menu: menuTitle } )}
                 >
                     <div>
-                        {ICONS.arrowBack}
-                        {MENU_TITLES[currentMenu] ?? currentMenu}
+                        {icons.arrowBack}
+                        {menuTitle}
                     </div>
                 </VideoPlayerButton>
 
-                {currentMenu === 'Captions' && (
+                {currentMenu === 'tracks' && (
                     <VideoPlayerButton
                         onClick={() => {
-                            setCurrentMenu( 'Settings' )
+                            setCurrentMenu( 'styles' )
                             storeInstance.setState( { isEditingCaptionStyles: true } )
                         }}
-                        icon={ICONS.settings}
+                        icon={icons.settings}
                         aria-label={strings.captionStyleSettings}
                         tooltip={strings.captionStyleSettings}
                         style={{ fontSize: "12px" }}
@@ -106,44 +110,44 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
             </div>
 
             {/* Base Tracks Selection */}
-            {currentMenu === "Captions" && <MenuList
+            {currentMenu === "tracks" && <MenuList
                 value={!areCaptionsEnabled ? "off" : activeTrack || "off"}
                 onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )}
                 items={options as MenuItem[]}
             />}
 
             {/* Style Layer Main Menu */}
-            {currentMenu === "Settings" && <MenuList
-                onChange={( newSetting ) => setCurrentMenu( String( newSetting ) )}
+            {currentMenu === "styles" && <MenuList
+                onChange={( newSetting ) => setCurrentMenu( newSetting as CaptionsMenu )}
                 items={styleMainMenuItems}
             />}
 
             {/* Sub-menus for Customizing Text Styling */}
-            {currentMenu === "Font Family" && <MenuList
+            {currentMenu === "fontFamily" && <MenuList
                 value={captionStyles.fontFamily?.value || ""}
                 onChange={( val ) => setCaptionStyles( { fontFamily: fontFamilies.find( f => f.value === val ) } )}
                 items={fontFamilies as unknown as MenuItem[]}
             />}
 
-            {currentMenu === "Text Color" && <MenuList
+            {currentMenu === "color" && <MenuList
                 value={captionStyles.color?.value || ""}
                 onChange={( val ) => setCaptionStyles( { color: colors.find( c => c.value === val ) } )}
                 items={colors as unknown as MenuItem[]}
             />}
 
-            {currentMenu === "Opacity" && <MenuList
+            {currentMenu === "opacity" && <MenuList
                 value={captionStyles.captionOpacity?.value || ""}
                 onChange={( val ) => setCaptionStyles( { captionOpacity: opacities.find( o => o.value === val ) } )}
                 items={opacities as unknown as MenuItem[]}
             />}
 
-            {currentMenu === "Background" && <MenuList
+            {currentMenu === "bgColor" && <MenuList
                 value={captionStyles.bgColor?.value || ""}
                 onChange={( val ) => setCaptionStyles( { bgColor: colors.find( c => c.value === val ) } )}
                 items={colors as unknown as MenuItem[]}
             />}
 
-            {currentMenu === "Background Opacity" && <MenuList
+            {currentMenu === "bgOpacity" && <MenuList
                 value={captionStyles.bgOpacity?.value || ""}
                 onChange={( val ) => setCaptionStyles( { bgOpacity: opacities.find( o => o.value === val ) } )}
                 items={opacities as unknown as MenuItem[]}

@@ -1,7 +1,7 @@
-import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../../../constants/defaults'
-import { VideoPlayerClasses } from '../../../types/video-player/defaults.types'
+import { DEFAULT_CHAPTERS_LIST_CLASSES } from '../../../constants/defaults'
+import type { ChaptersListClasses, ClassOverrides } from '../../../types/video-player/defaults.types'
 import { TimelineChapter } from '../../../types/video-player/player.types'
-import { combineClasses, mergeCssClasses } from '../../../utilities/mergers'
+import { combineClasses, mergeClasses } from '../../../utilities/mergers'
 import { formatDuration, getSpritesheetThumbnailStyle } from '../../../utilities/video-player/helpers'
 import type { TimelinePreviewProps } from '../timeline/TimelinePreviewContainer'
 
@@ -9,13 +9,14 @@ export interface ChaptersListProps {
     chapters: TimelineChapter[]
     currentChapterIndex?: number
     onChapterSelect?: ( chapter: TimelineChapter, index: number ) => void
-    classes?: Partial<VideoPlayerClasses['chaptersList']>
+    /** Extra classes per element, added to the defaults. */
+    classes?: ClassOverrides<ChaptersListClasses>
     previewConfig?: Partial<TimelinePreviewProps> | null
 }
 
 export default function ChaptersList ( { chapters, currentChapterIndex, onChapterSelect, classes: userClasses, previewConfig }: ChaptersListProps ) {
 
-    const classes = mergeCssClasses( userClasses, DEFAULT_VIDEO_PLAYER_CLASSES.chaptersList )
+    const classes = mergeClasses( DEFAULT_CHAPTERS_LIST_CLASSES, userClasses )
 
     return (
         <div className={classes.root}>

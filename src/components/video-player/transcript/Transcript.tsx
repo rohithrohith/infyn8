@@ -1,19 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../../../constants/defaults'
-import { VideoPlayerClasses } from '../../../types/video-player/defaults.types'
+import { DEFAULT_TRANSCRIPT_CLASSES } from '../../../constants/defaults'
+import type { ClassOverrides, TranscriptClasses } from '../../../types/video-player/defaults.types'
 import { TranscriptCue } from '../../../types/video-player/player.types'
-import { combineClasses, mergeCssClasses } from '../../../utilities/mergers'
+import { combineClasses, mergeClasses } from '../../../utilities/mergers'
 import { formatDuration } from '../../../utilities/video-player/helpers'
 
 export interface TranscriptProps {
     cues: TranscriptCue[]
     currentCueIndex?: number
     onSegmentSelect?: ( cue: TranscriptCue, index: number ) => void
-    classes?: Partial<VideoPlayerClasses['transcript']>
+    /** Extra classes per element, added to the defaults. */
+    classes?: ClassOverrides<TranscriptClasses>
 }
 
 export default function Transcript ( { cues, currentCueIndex, onSegmentSelect, classes: userClasses }: TranscriptProps ) {
-    const classes = mergeCssClasses( userClasses, DEFAULT_VIDEO_PLAYER_CLASSES.transcript )
+    const classes = mergeClasses( DEFAULT_TRANSCRIPT_CLASSES, userClasses )
     const activeItemRef = useRef<HTMLDivElement | null>( null )
 
     useEffect( () => {

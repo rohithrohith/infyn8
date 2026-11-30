@@ -1,0 +1,178 @@
+---
+title: Build your own controls
+---
+
+import CustomControlsExample from '@site/src/components/CustomControlsExample'
+
+# Build your own controls
+
+Turn the built-in controls off with `controls={false}` and build your own bar from the same pieces
+the player uses. Every built-in control is exported, along with the button they're made of and the
+hooks that read and drive the player.
+
+```tsx
+import {
+	VideoPlayer,
+	PlayButton,
+	Timeline,
+	FullscreenButton,
+	VideoPlayerButton,
+	useVideoPlayerInstance,
+} from '@infyn8/react/video-player'
+
+function SkipIntroButton () {
+	const player = useVideoPlayerInstance()
+	return <VideoPlayerButton contentType="text" label="Skip intro" onClick={() => player.seekTo( 30 )} />
+}
+
+function MyControls () {
+	return (
+		<div className="my-controls">
+			<Timeline />
+			<PlayButton />
+			<SkipIntroButton />
+			<FullscreenButton />
+		</div>
+	)
+}
+
+<VideoPlayer src="/video.mp4" controls={false}>
+	<MyControls />
+</VideoPlayer>
+```
+
+<CustomControlsExample />
+
+## Where custom controls render
+
+The player's `children` render in an overlay over the video, inside the player root. That root is
+what goes fullscreen, so your controls stay visible there. `<track>` and `<source>` children still go
+into the `<video>` element, so you can mix them:
+
+```tsx
+<VideoPlayer src="/video.mp4" controls={false}>
+	<track kind="subtitles" src="/en.vtt" srcLang="en" label="English" />
+	<MyControls />
+</VideoPlayer>
+```
+
+The overlay fills the video area (class `infyn8__overlay`, the [`overlay` class key](./theming.mdx#keys)).
+Position your bar inside it, usually at the bottom:
+
+```css
+.my-controls {
+	position: absolute;
+	inset: auto 0 0 0;
+}
+```
+
+With `controls={false}` the overlay takes over the built-in controls' job:
+
+- menus (playback speed, quality, settings, chapters) open inside it,
+- the narrow layout (for example `TimeDisplay` showing only the current time) follows its width,
+- hovering it shows the controls and starts the auto-hide timer, like the built-in bar.
+
+With the built-in controls on, `children` still render in the overlay, which lets clicks through
+everywhere except on your own elements. Use it for badges or extra buttons over the video.
+
+### Showing and hiding
+
+The player root carries [state data attributes](./theming.mdx#state-attributes). Use `data-controls-visible` to show
+your bar the way the built-in one shows: on hover, and for `controlsHideDelay` after the pointer stops.
+
+```css
+.my-controls {
+	opacity: 0;
+	transition: opacity 200ms ease;
+}
+
+[data-controls-visible] .my-controls,
+[data-paused] .my-controls,
+[data-popper-open] .my-controls {
+	opacity: 1;
+}
+```
+
+## Built-in controls
+
+Each one takes no props (except `SeekButton`) and reads everything from the player it's in: icons,
+strings, classes, tooltips and keyboard shortcuts follow the player's options.
+
+| Component | What it does |
+| --- | --- |
+| `PlayButton` | Plays or pauses. |
+| `SeekButton` | Seeks `seekStep` seconds; `direction="forward"` or `"backward"`. |
+| `VolumeControl` | Mute button with a slider that opens on hover or focus. |
+| `TimeDisplay` | Current time and duration; click to switch to the remaining time. |
+| `Timeline` | The seek bar, with chapters, timeline events and the hover preview. Fills its container's width. |
+| `ChaptersMenu` | The current chapter's title; opens the chapters list. Nothing while there's no chapter. |
+| `CaptionsButton` | Turns captions on or off. Nothing while the video has no caption tracks. |
+| `PlaybackRateMenu` | Opens the playback speed menu. |
+| `QualityMenu` | Opens the quality menu. Nothing until an HLS source lists its levels. |
+| `PiPButton` | Picture-in-picture. Nothing where the browser doesn't support it. |
+| `CastButton` | Starts a Cast session. Nothing unless `cast` is enabled ([Casting](./casting.md)). |
+| `SettingsMenu` | Playback speed, captions and their style, and quality, in one menu. |
+| `FullscreenButton` | Enters or leaves fullscreen. |
+
+To keep the built-in bar and only add or reorder controls, use [`layout`](./layout.md) instead.
+
+## Custom controls
+
+`VideoPlayerButton` is the button the built-in controls are made of. It gives yours the same classes
+and tooltip (including a replaced `components.Tooltip`). Pass `shortcutAction` to show that action's
+key in the tooltip and set `aria-keyshortcuts`:
+
+```tsx
+function NextChapterButton () {
+	const player = useVideoPlayerInstance()
+	return (
+		<VideoPlayerButton
+			contentType="text"
+			label="Next chapter"
+			tooltip="Next chapter"
+			shortcutAction="nextChapter"
+			onClick={() => player.nextChapter()}
+		/>
+	)
+}
+```
+
+| Prop | Description |
+| --- | --- |
+| `icon` | Content of an icon button. Give it an `aria-label`. |
+| `label` | Text content, used when there's no `icon`. |
+| `contentType` | `'icon'` (default) or `'text'`; picks the button class. |
+| `variant` | Icon buttons: `'rounded'` (default) or `'stretched'`. |
+| `tooltip` | Wraps the button in the player's tooltip. |
+| `tooltipPlacement` | Default `'top'`. |
+| `shortcutAction` | A built-in or custom keyboard action. |
+
+Any other `<button>` attribute passes through.
+
+## Hooks
+
+| Hook | Returns |
+| --- | --- |
+| `useVideoPlayerInstance()` | The [player instance](./player-instance.md): `play()`, `seekTo()`, `setVolume()`, `state`, ... |
+| `useVideoPlayerState( selector )` | A slice of the [player state](./player-state.md); re-renders when it changes. |
+| `useVideoPlayerEvent( type, handler )` | Listens for a [player event](./events.md) while mounted. |
+| `useShortcutLabel( action )` | The action's first key, e.g. `'Space'`, for your own tooltips ([Keyboard shortcuts](./keyboard-shortcuts.md)). |
+
+```tsx
+function Remaining () {
+	const remaining = useVideoPlayerState( ( s ) => Math.max( 0, s.duration - s.currentTime ) )
+	return <span>-{Math.ceil( remaining )}s</span>
+}
+```
+
+## Outside a player
+
+The controls and hooks find their player through React context, so they only work inside a
+`<VideoPlayer>`: in its `children`, its `panel`, or any component those render. Anywhere else they
+throw:
+
+```text
+[infyn8] useVideoPlayerInstance was used outside a <VideoPlayer>. Render it inside the player: ...
+```
+
+To control a player from outside its tree, use its [`ref`](./player-instance.md) instead.

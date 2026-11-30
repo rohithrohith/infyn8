@@ -1,7 +1,8 @@
 // src/components/video-player/Popper.tsx
 import React, { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../../constants/defaults'
+import { useVideoPlayerStore } from '../../contexts/VideoPlayerContext'
+import { combineClasses } from '../../utilities/mergers'
 
 type PopperPlacement =
     | 'top' | 'top-start' | 'top-end'
@@ -30,6 +31,7 @@ interface PopperProps {
 export default function Popper ( { preventPropagation = true, isOpen, onClose, anchorRef, className, children, placement = "top-start", container, offset = 10, position, label }: PopperProps ) {
     const popperRef = useRef<HTMLDivElement | null>( null )
     const [coords, setCoords] = useState<CSSPositions>( { top: 0, left: 0 } )
+    const classes = useVideoPlayerStore( ( state ) => state.classes.popper )
 
 
     useLayoutEffect( () => {
@@ -152,7 +154,7 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
 
 
     return createPortal(
-        <div className={DEFAULT_VIDEO_PLAYER_CLASSES.popper.root} >
+        <div className={classes.root} >
             <div
                 ref={popperRef}
                 role="dialog"
@@ -164,7 +166,7 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
                     right: coords.right ? typeof coords.right === 'number' ? `${coords.right}px` : coords.right : undefined,
                     bottom: coords.bottom ? typeof coords.bottom === 'number' ? `${coords.bottom}px` : coords.bottom : undefined,
                 }}
-                className={`${DEFAULT_VIDEO_PLAYER_CLASSES.popper.wrapper} ${className}`}
+                className={combineClasses( classes.wrapper, className )}
             >
                 {children}
             </div>

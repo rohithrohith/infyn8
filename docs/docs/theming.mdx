@@ -1,0 +1,463 @@
+---
+title: Theming
+---
+
+import LivePlayer, { HLS_TEST_STREAM } from '@site/src/components/LivePlayer'
+
+# Theming
+
+The player's look comes from **theme tokens**. Each token is one CSS custom property
+(`--infyn8-*`). You can set them in two ways:
+
+- the typed `theme` option, through `configurePlayer()` or the `theme` prop, or
+- plain CSS that overrides the variables.
+
+## The `theme` option
+
+```tsx
+import { configurePlayer } from '@infyn8/react'
+import { VideoPlayer } from '@infyn8/react/video-player'
+
+// Every player
+configurePlayer( { theme: { accent: '#e11d48', radius: '6px' } } )
+
+// One player; overrides configurePlayer() token by token, so this one keeps radius: '6px'.
+<VideoPlayer src="/video.mp4" theme={{ accent: '#22c55e', controlsBlur: '8px' }} />
+```
+
+`theme` takes a partial `VideoPlayerTheme`. The prop merges over `configurePlayer()` token by
+token, like the other [object settings](./configuration.md). The player writes only the tokens
+you set, as inline custom properties on **its own root** (`.infyn8`), so two players on one page
+can have different themes. Tokens you don't set come from the stylesheet.
+
+Values are plain CSS strings (`'8px'`, `'#e11d48'`, `'rgba(0, 0, 0, 0.6)'`). Unknown keys are
+ignored and logged at `debug` level (see [Logging](./logging.md)).
+
+## Live example
+
+The accent recolors the timeline progress and playhead and the volume slider fill and thumb:
+
+<LivePlayer
+	src={HLS_TEST_STREAM}
+	theme={{ accent: '#e11d48', controlsBg: 'rgba(225, 29, 72, 0.25)', controlsBlur: '8px', radius: '4px' }}
+/>
+
+```tsx
+<VideoPlayer
+	src={src}
+	theme={{ accent: '#e11d48', controlsBg: 'rgba(225, 29, 72, 0.25)', controlsBlur: '8px', radius: '4px' }}
+/>
+```
+
+## Plain CSS
+
+The same variables work in a stylesheet:
+
+```css
+/* Every player */
+:root {
+  --infyn8-accent: #e11d48;
+  --infyn8-radius: 6px;
+}
+
+/* Players inside .dark-cards only */
+.dark-cards .infyn8 {
+  --infyn8-surface-bg: rgba(15, 23, 42, 0.9);
+  --infyn8-text-muted: #94a3b8;
+}
+```
+
+A token set through `theme` is an inline style on the player root, so it beats your
+stylesheet for that player. Leave a token out of `theme` when you want CSS to control it, or
+use `!important`.
+
+## Tokens
+
+| Token | Variable | Default | Affects |
+| --- | --- | --- | --- |
+| `accent` | `--infyn8-accent` | unset | Fallback colour for `timelineProgress`, `timelineThumb`, `sliderFill` and `sliderThumb` |
+| `text` | `--infyn8-text` | `#fff` | Text and icons in the controls, menus, chapters, transcript and the shortcuts dialog |
+| `textMuted` | `--infyn8-text-muted` | `rgb(200, 200, 200)` | Menu values and sub-labels, shortcut group titles |
+| `controlsBg` | `--infyn8-controls-bg` | `rgba(0, 0, 0, 0.4)` | Control button groups |
+| `controlsBlur` | `--infyn8-controls-blur` | unset (no blur) | `backdrop-filter: blur()` behind the control button groups |
+| `surfaceBg` | `--infyn8-surface-bg` | `rgba(0, 0, 0, 0.7)` | Menus: settings, captions, quality, chapters |
+| `hoverBg` | `--infyn8-hover-bg` | `rgba(200, 200, 200, 0.2)` | Button, menu item and volume control hover |
+| `divider` | `--infyn8-divider` | `#fff7` | Divider lines in menus and the shortcuts dialog |
+| `backdrop` | `--infyn8-backdrop` | `rgba(0, 0, 0, 0.5)` | Backdrop behind the shortcuts dialog |
+| `radius` | `--infyn8-radius` | `10px` | Menus and the shortcuts dialog. Smaller corners scale with it: the speed menu (0.8×), chapter and transcript rows (0.6×), menu items (0.5×), and keys, the timeline and preview cards (0.4×) |
+| `radiusPill` | `--infyn8-radius-pill` | `20px` | Buttons, button groups, the volume control |
+| `fontFamily` | `--infyn8-font-family` | unset (inherited) | The player root. Native `<button>`s keep the browser's button font |
+| `iconSize` | `--infyn8-icon-size` | `20px` | Control icons (`15px` on screens narrower than 600px) |
+| `touchTargetSize` | `--infyn8-touch-target-size` | `44px` | Minimum button and menu row size on touch devices |
+| `controlsPaddingX` | `--infyn8-controls-padding-x` | `10px` | Horizontal padding of the controls |
+| `controlsPaddingY` | `--infyn8-controls-padding-y` | `5px` | Vertical padding of the controls |
+| `timelineHeight` | `--infyn8-timeline-height` | `4px` | Timeline bar at rest |
+| `timelineHoverHeight` | `--infyn8-timeline-hover-height` | `10px` | Timeline bar under the pointer, and the timeline's hit area |
+| `timelineBg` | `--infyn8-timeline-bg` | `rgba(28, 28, 28, 0.6)` | Timeline track |
+| `timelineBuffered` | `--infyn8-timeline-buffered` | `rgba(92, 92, 92, 0.4)` | Buffered range |
+| `timelineProgress` | `--infyn8-timeline-progress` | `accent`, else `linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(218, 218, 218) 100%)` | Played range and the scrub line |
+| `timelineThumb` | `--infyn8-timeline-thumb` | `accent`, else `rgb(255, 255, 255)` | Playhead |
+| `timelineLocked` | `--infyn8-timeline-locked` | `rgba(120, 30, 30, 0.75)` | Locked chapters |
+| `timelineMarker` | `--infyn8-timeline-marker` | `#ffc700` | Timeline event markers |
+| `chapterGap` | `--infyn8-timeline-chapter-gap` | `4px` | Gap between chapter segments |
+| `sliderTrack` | `--infyn8-slider-track` | `grey` | Volume slider track |
+| `sliderFill` | `--infyn8-slider-fill` | `accent`, else `#fff` (`#3b82f6` for Firefox's native fill) | Volume slider fill |
+| `sliderThumb` | `--infyn8-slider-thumb` | `accent`, else `#ffffff` | Volume slider thumb |
+| `sliderHeight` | `--infyn8-slider-height` | `3px` (`4px` on touch) | Volume slider track height |
+| `sliderThumbSize` | `--infyn8-slider-thumb-size` | `10px` (`20px` on touch) | Volume slider thumb |
+
+The defaults are also exported as `DEFAULT_THEME`, and the token → variable map as
+`THEME_CSS_VARS`, both from `@infyn8/react/video-player`.
+
+Things to know:
+
+- **Accent followers.** `timelineProgress`, `timelineThumb`, `sliderFill` and `sliderThumb` are
+  not declared by the stylesheet, so they follow `accent` until you set them yourself.
+- **Touch sizes.** The stylesheet raises `sliderHeight` and `sliderThumbSize` on touch devices
+  through `:root`. A value set through `theme` applies on every device.
+- **Tooltips** render in `document.body`, outside the player root. Tokens don't style them, and
+  the root's inline theme doesn't reach them.
+- Variables named `--infyn8-internal-*` are implementation details and can change in any release.
+
+## Class names
+
+Every element the player renders has a default class (`infyn8`, `infyn8__*`). The `classes`
+option adds your own classes to them, for styling with your CSS or a utility framework:
+
+```tsx
+import { configurePlayer } from '@infyn8/react'
+import { VideoPlayer } from '@infyn8/react/video-player'
+
+// Every player
+configurePlayer( { classes: { root: 'rounded-xl', timeline: { progress: 'bg-rose-600' } } } )
+
+// One player; adds to configurePlayer()'s classes.
+<VideoPlayer src="/video.mp4" classes={{ root: 'shadow-lg', controlBar: { root: 'px-4' } }} />
+// root renders as class="infyn8 rounded-xl shadow-lg"
+```
+
+How classes resolve:
+
+- **Added, never replaced.** An element gets its default class, then the `configurePlayer()`
+  classes, then the prop's. The built-in styles keep working, and a class that's already there
+  isn't repeated.
+- **Any subset, at any depth.** `classes` takes a `VideoPlayerClassOverrides`: any keys of
+  `VideoPlayerClasses`, nested groups included. Unknown keys are ignored.
+- **Repeated `configurePlayer()` calls replace per key.** Calling it with
+  `classes: { timeline: { root: 'b' } }` after `{ timeline: { root: 'a' } }` leaves `b`, not `a b`.
+- **Live.** Changing the prop or calling `configurePlayer()` after mount updates the classes
+  without a remount; removing the prop falls back to the `configurePlayer()` classes.
+- Default classes are part of the public styling API. They're exported as
+  `DEFAULT_VIDEO_PLAYER_CLASSES` from `@infyn8/react/video-player`. Some defaults hold two classes
+  (`infyn8__popper infyn8__settings-popper`) so related elements share styles.
+
+Tooltips render in `document.body`, outside the player root, so select them by their own
+classes (`tooltip.*`) rather than through `.infyn8`.
+
+### Keys
+
+Top-level keys:
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `root` | `infyn8` | Player root. |
+| `videoPlayerWrapper` | `infyn8__wrapper` | Wraps the `<video>` and its overlays. |
+| `video` | `infyn8__video` | The `<video>` element. |
+| `icon` | `infyn8__icon` | Every built-in icon (`<svg>`). |
+| `overlay` | `infyn8__overlay` | Holds the player's children (except `<track>`/`<source>`) over the video. See [Build your own controls](./custom-controls.mdx). |
+
+**`controls`**: The controls layer over the video.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `controls.container` | `infyn8__controls-container` | The controls overlay. |
+| `controls.timelineAndControlBar` | `infyn8__timeline-and-control-bar` | Wraps the timeline and the bottom control bar. |
+| `controls.buttonGroup` | `infyn8__control-btns-group` | Each group of control buttons. |
+| `controls.topRight` | `infyn8__top-right-controls` | Row the 'top' controls move to while the player is narrow. |
+
+**`controlBar`**: Bottom control bar.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `controlBar.root` | `infyn8__control-bar` | The bar. |
+| `controlBar.narrow` | `infyn8__control-bar--narrow` | Added while the player is narrow. |
+| `controlBar.left` | `infyn8__controls--left` | Left group. |
+| `controlBar.right` | `infyn8__controls--right` | Right group. |
+
+**`controlBarTop`**: Top control bar; only rendered when [`layout.controlsBarTop`](./layout.md) has controls.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `controlBarTop.root` | `infyn8__control-bar-top` | The bar. |
+| `controlBarTop.left` | `infyn8__controls-top--left` | Left group. |
+| `controlBarTop.right` | `infyn8__controls-top--right` | Right group. |
+
+**`interactionArea`**: The area over the video that takes clicks, taps and double-taps.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `interactionArea.root` | `infyn8__interactive-area` | The area. |
+| `interactionArea.bufferLoader` | `infyn8__buffering` | Buffering spinner. |
+
+**`seekFlash`**: Seek amount shown after a double-tap or keyboard seek.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `seekFlash.root` | `infyn8__seek-flash` | The flash. |
+| `seekFlash.left` | `infyn8__seek-flash--left` | Added when it shows on the left. |
+| `seekFlash.right` | `infyn8__seek-flash--right` | Added when it shows on the right. |
+| `seekFlash.icon` | `infyn8__seek-flash-icon` | Seek direction icon. |
+| `seekFlash.label` | `infyn8__seek-flash-label` | Seek amount text. |
+
+**`shortcutsOverlay`**: Keyboard shortcuts dialog (`?`).
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `shortcutsOverlay.root` | `infyn8__shortcuts-overlay` | Backdrop. |
+| `shortcutsOverlay.dialog` | `infyn8__shortcuts-dialog` | The dialog. |
+| `shortcutsOverlay.header` | `infyn8__shortcuts-header` | Title row. |
+| `shortcutsOverlay.title` | `infyn8__shortcuts-title` | Dialog title (`<h2>`). |
+| `shortcutsOverlay.closeButton` | `infyn8__shortcuts-close-btn` | Close button. |
+| `shortcutsOverlay.body` | `infyn8__shortcuts-body` | Scrollable list of groups. |
+| `shortcutsOverlay.group` | `infyn8__shortcuts-group` | Each shortcut group. |
+| `shortcutsOverlay.groupTitle` | `infyn8__shortcuts-group-title` | Group title (`<h3>`). |
+| `shortcutsOverlay.list` | `infyn8__shortcuts-list` | A group's shortcuts (`<dl>`). |
+| `shortcutsOverlay.item` | `infyn8__shortcuts-item` | Each shortcut row. |
+| `shortcutsOverlay.description` | `infyn8__shortcuts-description` | What the shortcut does (`<dt>`). |
+| `shortcutsOverlay.keys` | `infyn8__shortcuts-keys` | The shortcut's keys (`<dd>`). |
+| `shortcutsOverlay.key` | `infyn8__shortcuts-key` | Each key (`<kbd>`). |
+
+**`errorOverlay`**: Shown over the video after a media error.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `errorOverlay.root` | `infyn8__error-overlay` | The overlay. |
+| `errorOverlay.message` | `infyn8__error-message` | Error text. |
+| `errorOverlay.retryButton` | `infyn8__button infyn8__button--text infyn8__error-retry-btn` | Retry button. |
+
+**`buttons`**: Built-in buttons.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `buttons.centeredPlayPauseBtn` | `infyn8__button infyn8__centered-play-pause-btn` | Big play/pause button over the video. |
+| `buttons.iconButton` | `infyn8__button infyn8__button--icon` | Round icon button. |
+| `buttons.stretchedIconButton` | `infyn8__button infyn8__button--stretched` | Icon button that stretches to its content. |
+| `buttons.button` | `infyn8__button infyn8__button--text infyn8__button--stretched` | Text button. |
+
+**`volumeController`**: Volume control.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `volumeController.root` | `infyn8__volume-controller` | Mute button and slider. |
+| `volumeController.sliderInputContainer` | `infyn8__volume-controller-slider` | Wraps the slider. |
+
+**`sliderInput`**: The volume slider.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `sliderInput.sliderWrapper` | `infyn8__slider-input-wrapper` | The slider. |
+| `sliderInput.virtualSliderTrack` | `infyn8__virtual-slider-input-track` | Visible track and fill. |
+| `sliderInput.slider` | `infyn8__slider-input` | The `<input type="range">`. |
+
+**`playbackController`**: Playback speed, quality and captions buttons.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `playbackController.root` | `infyn8__playback-controller` | Wraps the button. |
+| `playbackController.popper` | `infyn8__playback-controller-popper` | Content of the quality and captions menus. |
+
+**`settings`**: Settings menu; `popper` is also the playback speed menu's content.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `settings.root` | `infyn8__settings-root` | Wraps the settings button. |
+| `settings.popper` | `infyn8__popper infyn8__settings-popper` | Menu content. |
+| `settings.menuHeader` | `infyn8__settings-menu-header` | Header of a sub-menu. |
+| `settings.backButton` | `infyn8__popper-back-button` | Back button in a sub-menu header. |
+| `settings.subMenu` | `infyn8__settings-submenu` | Sub-menu body. |
+
+**`menuList`**: Menu lists (settings, speed, quality, captions).
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `menuList.root` | `infyn8__menu-list` | The list. |
+| `menuList.menuButton` | `infyn8__menu-button` | Each item (`<button>`). |
+| `menuList.menuItemIcon` | `infyn8__menu-button-icon` | Item icon. |
+| `menuList.menuButtonLabel` | `infyn8__menu-button-label` | Item label. |
+| `menuList.menuButtonSubtext` | `infyn8__menu-button-subtext` | Item sub-label. |
+| `menuList.menuDisplayedValue` | `infyn8__menu-button-value` | Current value at the item's end. |
+| `menuList.menuItemSelectedCheck` | `infyn8__menu-button-check-icon` | Check mark or end icon. |
+
+**`popper`**: Shell every menu renders in.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `popper.root` | `infyn8__popper` | Positioning layer. |
+| `popper.wrapper` | `infyn8__popper-wrapper` | The dialog box. |
+
+**`tooltip`**: Tooltips; rendered in `document.body`.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `tooltip.triggerWrapper` | `infyn8__tooltip-trigger` | Wraps the element the tooltip belongs to. |
+| `tooltip.root` | `infyn8__tooltip` | The tooltip. |
+| `tooltip.content` | `infyn8__tooltip-content` | Tooltip text. |
+| `tooltip.shortcutsGroup` | `infyn8__tooltip-shortcuts` | Shortcut keys block. |
+| `tooltip.separator` | `infyn8__tooltip-separator` | "or" between key combos. |
+| `tooltip.shortcutKeyCombo` | `infyn8__tooltip-key-combo` | One key combo (`<kbd>`). |
+| `tooltip.keyBadge` | `infyn8__tooltip-key` | One key. |
+| `tooltip.top` | `infyn8__tooltip--top` | Added when shown above the trigger. |
+| `tooltip.bottom` | `infyn8__tooltip--bottom` | Added when shown below the trigger. |
+| `tooltip.left` | `infyn8__tooltip--left` | Added when shown left of the trigger. |
+| `tooltip.right` | `infyn8__tooltip--right` | Added when shown right of the trigger. |
+
+**`timeline`**: Seek timeline.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `timeline.root` | `infyn8__timeline` | Timeline area, taller than the bar so it's easy to hit. |
+| `timeline.wrapper` | `infyn8__timeline-wrapper` | The seek slider (`role="slider"`). |
+| `timeline.timelineChapters` | `infyn8__timeline-chapters` | Wraps the chapter segments. |
+| `timeline.chapterContainer` | `infyn8__timeline-chapter-container` | Each chapter segment. |
+| `timeline.chapterSeparator` | `infyn8__timeline-chapter-seperator` | Gap after a chapter segment. |
+| `timeline.chapterBlock` | `infyn8__timeline-chapter-block` | A segment's bar. |
+| `timeline.chapterLocked` | `infyn8__timeline-chapter-locked` | Added to a locked chapter's bar. |
+| `timeline.buffer` | `infyn8__timeline-buffer` | Buffered range. |
+| `timeline.progress` | `infyn8__timeline-progress` | Played range. |
+| `timeline.currentTimeMarker` | `infyn8__timeline-marker` | Playhead. |
+| `timeline.eventMarker` | `infyn8__timeline-event-marker` | Each timeline event marker. |
+| `timeline.preview` | `infyn8__timeline-preview` | Hover preview. |
+| `timeline.previewCard` | `infyn8__timeline-preview-card` | Preview thumbnail card. |
+| `timeline.previewSprite` | `infyn8__timeline-preview-sprite` | Spritesheet thumbnail. |
+| `timeline.previewVideo` | `infyn8__timeline-preview-video` | Video thumbnail. |
+| `timeline.previewTime` | `infyn8__timeline-preview-time` | Preview time. |
+
+**`captions`**: Captions overlay.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `captions.root` | `infyn8__captions-root` | The overlay. |
+| `captions.captionsContainer` | `infyn8__captions-container` | The draggable caption box. |
+| `captions.captionsText` | `infyn8__captions-text` | Each caption line. |
+
+**`chaptersList`**: Chapters button, its menu, and the chapter list inside it.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `chaptersList.root` | `infyn8__chapters-list` | List container. |
+| `chaptersList.item` | `infyn8__chapters-list-item` | Each chapter row. |
+| `chaptersList.itemLocked` | `infyn8__chapters-list-item-locked` | Added to a row whose chapter isn't playable. |
+| `chaptersList.itemActive` | `infyn8__chapters-list-item-active` | Added to the current chapter's row. |
+| `chaptersList.itemThumbnail` | `infyn8__chapters-list-item-thumbnail` | Row thumbnail (`<img>`, or a sprite `<div>`). |
+| `chaptersList.itemContent` | `infyn8__chapters-list-item-content` | Wraps a row's title, time and description. |
+| `chaptersList.itemTitle` | `infyn8__chapters-list-item-title` | Chapter title. |
+| `chaptersList.itemTime` | `infyn8__chapters-list-item-time` | Chapter start - end time. |
+| `chaptersList.itemDescription` | `infyn8__chapters-list-item-description` | Chapter description. |
+| `chaptersList.button` | `infyn8__chapters-button` | Wraps the chapters button. |
+| `chaptersList.popper` | `infyn8__popper infyn8__chapters-popper` | Menu content. |
+| `chaptersList.overlayHeader` | `infyn8__chapters-overlay-header` | Menu title row. |
+| `chaptersList.overlayTitle` | `infyn8__chapters-overlay-title` | Menu title. |
+| `chaptersList.closeButton` | `infyn8__chapters-overlay-close` | Close button. |
+
+### Standalone components
+
+`ChaptersList` and `Transcript` take their own `classes` prop, merged the same way over their
+defaults (`DEFAULT_CHAPTERS_LIST_CLASSES`, `DEFAULT_TRANSCRIPT_CLASSES`). `ChaptersList` uses the
+`chaptersList` keys from `root` to `itemDescription` above. `Transcript` uses:
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `root` | `infyn8__transcript` | List container. |
+| `item` | `infyn8__transcript-item` | Each cue row. |
+| `itemActive` | `infyn8__transcript-item-active` | Added to the active cue's row. |
+| `itemTime` | `infyn8__transcript-item-time` | Cue start time. |
+| `itemText` | `infyn8__transcript-item-text` | Cue text. |
+
+## Caption variables are per player
+
+Caption styles are CSS custom properties. When a viewer changes caption settings in a
+player's menu, the player writes the new values as inline custom properties on **its own root
+element** (`.infyn8`), never on `:root`. Two players on the same page therefore keep separate
+caption styles.
+
+| Variable | Caption setting |
+| --- | --- |
+| `--infyn8-caption-font-family` | Font family |
+| `--infyn8-caption-size` | Font size |
+| `--infyn8-caption-padding` | Padding |
+| `--infyn8-caption-color` | Text color |
+| `--infyn8-caption-bg` | Background color |
+| `--infyn8-caption-bg-opacity` | Background opacity |
+| `--infyn8-caption-opacity` | Text opacity |
+
+The stylesheet declares defaults for these on `:root`. To change the defaults for every
+player, override them on `:root`; to change one player, set them on that player's root
+(for example through `classes.root`). A value the viewer picks in the menu always wins,
+because it is set inline on the player root.
+
+## State attributes
+
+The player root (`.infyn8`) carries a data attribute for each piece of media state. An
+attribute is **present while its state is true and absent otherwise**, so select on presence
+(`[data-paused]`), not on a value. Each player sets its own attributes, so two players on one
+page style independently. These attributes are part of the public styling API.
+
+| Attribute | Present when |
+| --- | --- |
+| `data-paused` | Playback is paused, including before the first play. |
+| `data-playing` | Playback has started and is not paused. |
+| `data-buffering` | The player is waiting for data: from load until it can play, and from a `waiting` event until playback resumes. |
+| `data-ended` | Playback reached the end. Removed when playback restarts or the viewer seeks back. |
+| `data-seeking` | The viewer is scrubbing the timeline or dragging a timeline event. Not set for keyboard or programmatic seeks. |
+| `data-fullscreen` | This player is in fullscreen. |
+| `data-pip` | The video is in picture-in-picture. |
+| `data-captions` | Captions are turned on. |
+| `data-controls-visible` | The controls are shown. See [Controls auto-hide](#controls-auto-hide). |
+| `data-popper-open` | A menu (settings, playback speed, chapters) is open. The built-in styles keep the controls shown while it is. |
+| `data-error` | The media failed to load or play. Removed when a new source starts loading. |
+| `data-touch` | The device is touch-primary (`(hover: none) and (pointer: coarse)`). |
+| `data-narrow` | The controls are narrower than [`layout.narrow.breakpoint`](./layout.md#narrow-players). |
+
+Two elements inside the player carry their own state attribute:
+
+| Element | Attribute | Present when |
+| --- | --- | --- |
+| `.infyn8__timeline-event-marker` | `data-highlighted` | Its event chip was just clicked (for 2 seconds). |
+| `.infyn8__captions-container` | `data-grabbing` | The viewer is dragging the caption box. |
+
+```css
+/* Dim the video while paused, but not once it has ended. */
+.infyn8[data-paused]:not([data-ended]) video {
+  filter: brightness(0.7);
+}
+
+/* A thicker timeline while the viewer scrubs. */
+.infyn8[data-seeking] .infyn8__timeline {
+  height: 8px;
+}
+
+/* Outline a player whose media failed. */
+.infyn8[data-error] {
+  outline: 2px solid crimson;
+}
+
+/* Hide the cursor along with the controls. */
+.infyn8[data-playing]:not([data-controls-visible]) {
+  cursor: none;
+}
+```
+
+### Controls auto-hide
+
+Moving the pointer over the player, or tapping the video on a touch device, shows the
+controls and sets `data-controls-visible`. After `controlsHideDelay` milliseconds without
+activity they hide again (default `5000`). They stay shown while playback is paused, while
+the viewer is seeking, and while a menu is open; on touch, another tap hides them right away.
+
+```tsx
+// Every player
+configurePlayer( { controlsHideDelay: 3000 } )
+
+// One player; overrides configurePlayer(). 0 never hides the controls.
+<VideoPlayer src="video.mp4" controlsHideDelay={0} />
+```

@@ -4,16 +4,21 @@
   --infyn8-controls-padding-y: 5px;
   --infyn8-controls-padding-x: 10px;
 
-  --infyn8-timeline-chapter-bg: rgba(28, 28, 28, 0.6);
-  --infyn8-timeline-buffer-bg: rgba(92, 92, 92, 0.4);
-  --infyn8-timeline-progress-bg: linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(218, 218, 218) 100%);
-  --infyn8-timeline-progress-thumb: rgb(255, 255, 255);
-  --infyn8-timeline-chapters-seperator-gap: 4px;
-  --infyn8-timeline-hovered-height: 10px;
-  --infyn8-timeline-timeline-focused-height: 6px;
-  --infyn8-timeline-default-height: 4px;
-  --infyn8-timeline-chapter-locked-bg: rgba(120, 30, 30, 0.75);
-  --infyn8-event-marker-color: #ffc700;
+  --infyn8-backdrop: rgba(0, 0, 0, 0.5);
+
+  --infyn8-timeline-height: 4px;
+  --infyn8-timeline-hover-height: 10px;
+  --infyn8-timeline-bg: rgba(28, 28, 28, 0.6);
+  --infyn8-timeline-buffered: rgba(92, 92, 92, 0.4);
+  --infyn8-timeline-locked: rgba(120, 30, 30, 0.75);
+  --infyn8-timeline-marker: #ffc700;
+  --infyn8-timeline-chapter-gap: 4px;
+
+  // Internal, not part of the theme.
+  --infyn8-internal-timeline-focused-height: 6px;
+  --infyn8-internal-shortcuts-bg: rgba(20, 20, 20, 0.92);
+  --infyn8-internal-shortcuts-key-bg: rgba(255, 255, 255, 0.12);
+  --infyn8-internal-shortcuts-key-border: rgba(255, 255, 255, 0.3);
 
   --infyn8-caption-bg: #000000;
   --infyn8-caption-color: #fff;
@@ -22,12 +27,15 @@
   --infyn8-caption-font-family: "'sans-serif'";
   --infyn8-caption-bg-opacity: 0.75;
   --infyn8-caption-opacity: 1;
+}
 
-  --infyn8-shortcuts-backdrop: rgba(0, 0, 0, 0.5);
-  --infyn8-shortcuts-bg: rgba(20, 20, 20, 0.92);
-  --infyn8-shortcuts-color: #fff;
-  --infyn8-shortcuts-key-bg: rgba(255, 255, 255, 0.12);
-  --infyn8-shortcuts-key-border: rgba(255, 255, 255, 0.3);
+// Not declared above: these follow --infyn8-accent when set, else keep their own default.
+$timeline-progress: var(--infyn8-timeline-progress, var(--infyn8-accent, linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(218, 218, 218) 100%)));
+$timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255, 255)));
+
+// Unset by default, so the declaration drops out and the font is inherited as before.
+.infyn8 {
+  font-family: var(--infyn8-font-family);
 }
 
 .infyn8__wrapper {
@@ -52,6 +60,31 @@
     }
   }
 
+  /* Error overlay - covers the video and its controls after a media error */
+  .infyn8__error-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--infyn8-backdrop);
+    color: var(--infyn8-text);
+    text-align: center;
+  }
+
+  .infyn8__error-message {
+    margin: 0;
+  }
+
+  .infyn8__error-retry-btn {
+    width: auto;
+    background: var(--infyn8-surface-bg);
+  }
+
   /* Keyboard shortcuts dialog - inside the wrapper, so it stays visible in fullscreen */
   .infyn8__shortcuts-overlay {
     position: absolute;
@@ -61,7 +94,7 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: var(--infyn8-shortcuts-backdrop);
+    background: var(--infyn8-backdrop);
   }
 
   .infyn8__shortcuts-dialog {
@@ -70,9 +103,9 @@
     width: 100%;
     max-width: 560px;
     max-height: 100%;
-    border-radius: 10px;
-    background: var(--infyn8-shortcuts-bg);
-    color: var(--infyn8-shortcuts-color);
+    border-radius: var(--infyn8-radius);
+    background: var(--infyn8-internal-shortcuts-bg);
+    color: var(--infyn8-text);
     user-select: text;
   }
 
@@ -105,7 +138,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--infyn8-sub-text);
+    color: var(--infyn8-text-muted);
   }
 
   .infyn8__shortcuts-list {
@@ -136,12 +169,28 @@
   .infyn8__shortcuts-key {
     min-width: 1.6em;
     padding: 1px 6px;
-    border: 1px solid var(--infyn8-shortcuts-key-border);
-    border-radius: 4px;
-    background: var(--infyn8-shortcuts-key-bg);
+    border: 1px solid var(--infyn8-internal-shortcuts-key-border);
+    border-radius: calc(var(--infyn8-radius) * 0.4);
+    background: var(--infyn8-internal-shortcuts-key-bg);
     font-family: inherit;
     font-size: 12px;
     text-align: center;
+  }
+
+  // Consumer children over the video. Only its own children take pointer events, so it never
+  // blocks the built-in controls; with controls={false} it is the controls layer and takes them all.
+  .infyn8__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    &[data-custom-controls] {
+      pointer-events: auto;
+    }
   }
 
   /* Controls */
@@ -162,23 +211,6 @@
       justify-content: center;
       outline: none;
 
-      .infyn8__seek-block--left,
-      .infyn8__seek-block--right {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 50%;
-        pointer-events: none;
-      }
-
-      .infyn8__seek-block--left {
-        left: 0;
-      }
-
-      .infyn8__seek-block--right {
-        right: 0;
-      }
-
       .infyn8__centered-play-pause-btn {
         opacity: 0;
         pointer-events: none;
@@ -198,7 +230,7 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
-        color: #fff;
+        color: var(--infyn8-text);
         pointer-events: none;
         background: rgba(0, 0, 0, 0.25);
         // Keep in sync with SEEK_FLASH_DISPLAY_MS in src/constants/defaults.ts
@@ -266,8 +298,8 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  max-height: var(--infyn8-timeline-hovered-height);
-  height: var(--infyn8-timeline-hovered-height);
+  max-height: var(--infyn8-timeline-hover-height);
+  height: var(--infyn8-timeline-hover-height);
   margin-bottom: 10px;
 
   &-wrapper {
@@ -292,7 +324,7 @@
     height: 100%;
     align-items: center;
     justify-content: flex-start;
-    border-radius: 4px;
+    border-radius: calc(var(--infyn8-radius) * 0.4);
     overflow: clip;
 
     .infyn8__timeline-chapter-block {
@@ -304,7 +336,7 @@
     }
 
     &:hover .infyn8__timeline-chapter-block {
-      max-height: var(--infyn8-timeline-timeline-focused-height);
+      max-height: var(--infyn8-internal-timeline-focused-height);
     }
   }
 
@@ -312,7 +344,7 @@
     height: 100%;
     display: flex;
     align-items: center;
-    margin-right: var(--infyn8-timeline-chapters-seperator-gap);
+    margin-right: var(--infyn8-timeline-chapter-gap);
 
     &:last-child {
       margin-right: 0;
@@ -324,9 +356,9 @@
   }
 
   &-chapter-block {
-    background: var(--infyn8-timeline-chapter-bg);
+    background: var(--infyn8-timeline-bg);
     overflow: hidden;
-    max-height: var(--infyn8-timeline-default-height);
+    max-height: var(--infyn8-timeline-height);
     flex-shrink: 0;
     flex-grow: 1;
     height: 100%;
@@ -334,14 +366,14 @@
   }
 
   &-chapter-locked {
-    background: var(--infyn8-timeline-chapter-locked-bg);
+    background: var(--infyn8-timeline-locked);
   }
 
   &-buffer {
     height: 100%;
-    background: var(--infyn8-timeline-buffer-bg);
-    background-size: var(--infyn8-videoplayer-width, 100%) 100%;
-    width: clamp(0%, calc((var(--infyn8-videoplayer-buffer-seconds, 0) - var(--infyn8-chapter-start-seconds, 0)) / (var(--infyn8-chapter-end-seconds, 1) - var(--infyn8-chapter-start-seconds, 0)) * 100%), 100%);
+    background: var(--infyn8-timeline-buffered);
+    background-size: 100% 100%;
+    width: clamp(0%, calc((var(--infyn8-internal-buffer-seconds, 0) - var(--infyn8-internal-chapter-start-seconds, 0)) / (var(--infyn8-internal-chapter-end-seconds, 1) - var(--infyn8-internal-chapter-start-seconds, 0)) * 100%), 100%);
     background-attachment: fixed;
     z-index: 2;
     position: absolute;
@@ -349,12 +381,12 @@
   }
 
   &-progress {
-    background: var(--infyn8-timeline-progress-bg);
+    background: $timeline-progress;
     height: 100%;
-    background-size: var(--infyn8-videoplayer-width, 100%) 100%;
-    width: clamp(0%, calc((var(--infyn8-videoplayer-progress-seconds, 0) - var(--infyn8-chapter-start-seconds, 0)) / (var(--infyn8-chapter-end-seconds, 1) - var(--infyn8-chapter-start-seconds, 0)) * 100%), 100%);
-    left: var(--infyn8-chapter-start-seconds);
-    right: var(--infyn8-chapter-end-seconds);
+    background-size: 100% 100%;
+    width: clamp(0%, calc((var(--infyn8-internal-progress-seconds, 0) - var(--infyn8-internal-chapter-start-seconds, 0)) / (var(--infyn8-internal-chapter-end-seconds, 1) - var(--infyn8-internal-chapter-start-seconds, 0)) * 100%), 100%);
+    left: var(--infyn8-internal-chapter-start-seconds);
+    right: var(--infyn8-internal-chapter-end-seconds);
     background-attachment: fixed;
     position: absolute;
     z-index: 20;
@@ -362,9 +394,9 @@
   }
 
   &-marker {
-    left: var(--infyn8-videoplayer-progress-percentage, 0%);
+    left: var(--infyn8-internal-progress-percentage, 0%);
     transform: translate(-50%, -50%) scale(1);
-    background: var(--infyn8-timeline-progress-thumb);
+    background: $timeline-thumb;
     pointer-events: none;
     border-radius: 50%;
     position: absolute;
@@ -382,12 +414,12 @@
   .hover-pointer {
     display: none;
     height: 200%;
-    left: calc(var(--infyn8-videoplayer-preview-ratio, 0) * 100%);
+    left: calc(var(--infyn8-internal-preview-ratio, 0) * 100%);
     z-index: 10;
     pointer-events: none;
     width: 2px;
     border-radius: 10px;
-    background: var(--infyn8-timeline-progress-bg);
+    background: $timeline-progress;
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
@@ -405,7 +437,7 @@
   .infyn8__timeline-event-marker {
     width: 4px;
     height: 4px;
-    background-color: var(--infyn8-event-marker-color);
+    background-color: var(--infyn8-timeline-marker);
     z-index: 50;
     box-shadow: 1px 1px 2px 1px rgba($color: #000000, $alpha: 0.2);
     transform: translate(-50%, -50%);
@@ -425,7 +457,7 @@
     position: absolute;
     bottom: calc(100% + 12px);
 
-    left: clamp(calc(var(--infyn8-thumb-width, 160px) / 2), calc(var(--infyn8-videoplayer-preview-ratio, 0) * 100%), calc(100% - (var(--infyn8-thumb-width, 160px) / 2)));
+    left: clamp(calc(var(--infyn8-internal-preview-width, 160px) / 2), calc(var(--infyn8-internal-preview-ratio, 0) * 100%), calc(100% - (var(--infyn8-internal-preview-width, 160px) / 2)));
 
     transform: translateX(-50%);
     display: none;
@@ -436,9 +468,9 @@
     z-index: 10;
 
     .infyn8__timeline-preview-card {
-      width: var(--infyn8-thumb-width, 160px);
-      height: var(--infyn8-thumb-height, 90px);
-      border-radius: 4px;
+      width: var(--infyn8-internal-preview-width, 160px);
+      height: var(--infyn8-internal-preview-height, 90px);
+      border-radius: calc(var(--infyn8-radius) * 0.4);
       overflow: hidden;
       background-color: #000;
       box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.6);
@@ -460,13 +492,13 @@
     }
 
     .infyn8__timeline-preview-time {
-      color: #fff;
+      color: var(--infyn8-text);
       font-size: 12px;
       font-family: inherit;
       font-weight: 500;
       background-color: rgba(0, 0, 0, 0.75);
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: calc(var(--infyn8-radius) * 0.4);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
     }
   }
@@ -488,7 +520,7 @@
   }
 
   .infyn8__chapters-overlay-title {
-    color: #fff;
+    color: var(--infyn8-text);
     font-size: 14px;
     font-weight: 600;
   }
@@ -510,9 +542,9 @@
     display: flex;
     gap: 10px;
     padding: 8px;
-    border-radius: 6px;
+    border-radius: calc(var(--infyn8-radius) * 0.6);
     cursor: pointer;
-    color: #fff;
+    color: var(--infyn8-text);
 
     &:hover {
       background: rgba(255, 255, 255, 0.1);
@@ -531,7 +563,7 @@
     width: 120px;
     height: 68px;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: calc(var(--infyn8-radius) * 0.4);
     flex-shrink: 0;
   }
 
@@ -549,12 +581,12 @@
 
   &-item-time {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--infyn8-text) 60%, transparent);
   }
 
   &-item-description {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.75);
+    color: color-mix(in srgb, var(--infyn8-text) 75%, transparent);
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -577,9 +609,9 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px;
-    border-radius: 6px;
+    border-radius: calc(var(--infyn8-radius) * 0.6);
     cursor: pointer;
-    color: #fff;
+    color: var(--infyn8-text);
 
     &:hover {
       background: rgba(255, 255, 255, 0.1);
@@ -592,7 +624,7 @@
 
   &-item-time {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--infyn8-text) 60%, transparent);
   }
 
   &-item-text {
@@ -653,50 +685,51 @@
     justify-content: flex-end;
     flex-shrink: 0;
   }
+}
 
-  .infyn8__chapters-button {
+// Not nested in .infyn8__control-bar, so these controls keep their look in a custom bar too.
+.infyn8__chapters-button {
+  max-width: 100%;
+
+  .infyn8__tooltip-trigger,
+  .infyn8__button {
+    min-width: 0;
     max-width: 100%;
-
-    .infyn8__tooltip-trigger,
-    .infyn8__button {
-      min-width: 0;
-      max-width: 100%;
-    }
-
-    .infyn8__button > span {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
   }
 
-  .infyn8__volume-controller {
+  .infyn8__button > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.infyn8__volume-controller {
+  display: flex;
+  align-items: center;
+  border-radius: var(--infyn8-radius-pill);
+  overflow: hidden;
+
+  .infyn8__volume-controller-slider {
+    transition: max-width 300ms ease, opacity 300ms ease, margin 300ms ease;
+    position: relative;
     display: flex;
     align-items: center;
-    border-radius: 20px;
-    overflow: hidden;
+    max-width: 0;
+    opacity: 0;
+    margin-top: -3px;
+  }
 
-    .infyn8__volume-controller-slider {
-      transition: max-width 300ms ease, opacity 300ms ease, margin 300ms ease;
-      position: relative;
-      display: flex;
-      align-items: center;
-      max-width: 0;
-      opacity: 0;
-      margin-top: -3px;
-    }
+  &:hover {
+    background-color: var(--infyn8-hover-bg);
+  }
 
-    &:hover {
-      background-color: var(--infyn8-button-hover);
-    }
-
-    &:hover .infyn8__volume-controller-slider,
-    &:focus-within .infyn8__volume-controller-slider {
-      margin-right: 5px;
-      max-width: 80px;
-      opacity: 1;
-    }
+  &:hover .infyn8__volume-controller-slider,
+  &:focus-within .infyn8__volume-controller-slider {
+    margin-right: 5px;
+    max-width: 80px;
+    opacity: 1;
   }
 }
 
@@ -706,11 +739,11 @@
 
 .infyn8__playback-controller-popper {
   background: rgba($color: #000000, $alpha: 0.6);
-  border-radius: 8px;
+  border-radius: calc(var(--infyn8-radius) * 0.8);
   padding: 8px 0;
   display: flex;
   flex-direction: column;
-  color: #fff;
+  color: var(--infyn8-text);
   width: 50vw;
   max-width: 200px;
   padding: 5px;

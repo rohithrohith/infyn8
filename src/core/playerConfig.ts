@@ -1,13 +1,24 @@
-import type { VideoPlayerClasses } from '../types/video-player/defaults.types'
+import type { VideoPlayerClasses, VideoPlayerClassOverrides } from '../types/video-player/defaults.types'
 import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
-import type { ControlPosition, RightControlId } from '../types/video-player/components.types'
+import { DEFAULT_LAYOUT, layerLayouts, type VideoPlayerLayout } from '../video-player/layout'
 import type { KeyboardOptions } from '../video-player/keyboard/types'
+import type { VideoPlayerTheme } from '../video-player/theme'
+import type { VideoPlayerIcons } from '../constants/icons'
+import { DEFAULT_STRINGS, mergeStrings, type VideoPlayerStrings } from '../video-player/strings'
+import { layerComponents, type VideoPlayerComponents } from '../video-player/components'
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
-import { mergeVideoPlayerCssClasses } from '../utilities/mergers'
+import { mergeClasses } from '../utilities/mergers'
 import { mergeKeyboardLayers } from '../video-player/keyboard/resolve'
 
 export interface ResolvedPlayerConfig {
 	classes: VideoPlayerClasses
+	/** Only the configured tokens; the rest come from the stylesheet. */
+	theme: Partial<VideoPlayerTheme>
+	/** Only the configured icons; each player builds the rest with its own icon class. */
+	icons: Partial<VideoPlayerIcons>
+	strings: VideoPlayerStrings
+	/** Only the configured components; each falls back to its own default. */
+	components: Partial<VideoPlayerComponents>
 	options: VideoPlayerOptions
 	editOptions: VideoPlayerEditOptions
 	defaults: VideoPlayerDefaults
@@ -16,14 +27,22 @@ export interface ResolvedPlayerConfig {
 	/** The configured keyboard layer, unresolved: each player resolves it with its own logger. */
 	keyboard: KeyboardOptions
 	behaviorFlags: Record<string, boolean>
-	controlPositions: Record<RightControlId, ControlPosition>
-	narrowBreakpoint: number
+	layout: VideoPlayerLayout
 	controlsHideDelay: number
 	cast: boolean
 }
 
 export interface PlayerConfig {
-	classes?: Partial<VideoPlayerClasses>
+	/** Extra classes for every player, added to the defaults. Repeated calls replace per key. */
+	classes?: VideoPlayerClassOverrides
+	/** Theme tokens for every player. Repeated calls merge per token. */
+	theme?: Partial<VideoPlayerTheme>
+	/** Replacement icons for every player, by name. Repeated calls merge per icon. */
+	icons?: Partial<VideoPlayerIcons>
+	/** Replacement text for every player, by key; e.g. a translation. Repeated calls merge per key. */
+	strings?: Partial<VideoPlayerStrings>
+	/** Replacement internal components for every player, by name. Repeated calls merge per component. */
+	components?: Partial<VideoPlayerComponents>
 	options?: VideoPlayerOptions
 	editOptions?: VideoPlayerEditOptions
 	defaults?: VideoPlayerDefaults
@@ -33,10 +52,8 @@ export interface PlayerConfig {
 	/** Keyboard shortcuts for every player. Repeated calls merge per action. `false` disables them. */
 	keyboard?: boolean | KeyboardOptions
 	behaviorFlags?: Record<string, boolean>
-	/** Right-group controls marked 'top' move to the top-right row while the player is narrow. */
-	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
-	/** Player width in px below which 'top' controls move to the top-right row. */
-	narrowBreakpoint?: number
+	/** Which controls render where, for every player. Repeated calls layer the way the prop layers over them. */
+	layout?: VideoPlayerLayout
 	/** Ms of inactivity before the controls hide. Default 5000; `0` never hides them. */
 	controlsHideDelay?: number
 	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default. */
@@ -68,17 +85,6 @@ const BUILT_IN_PLAYBACK_RATE_OPTIONS = [0.5, 0.75, 1, 1.5, 2]
 
 const BUILT_IN_SEEK_STEP = 10
 
-const BUILT_IN_CONTROL_POSITIONS: Record<RightControlId, ControlPosition> = {
-	captions: 'bottom',
-	pip: 'top',
-	playbackRate: 'top',
-	cast: 'top',
-	settings: 'bottom',
-	fullscreen: 'bottom',
-}
-
-const BUILT_IN_NARROW_BREAKPOINT = 600
-
 const BUILT_IN_CONTROLS_HIDE_DELAY = 5000
 
 let configuredPlayerConfig: PlayerConfig = {}
@@ -86,10 +92,11 @@ let configuredPlayerConfig: PlayerConfig = {}
 let resolvedPlayerConfig: ResolvedPlayerConfig | null = null
 const configListeners = new Set<() => void>()
 
-function mergePartialClasses (
-	a: Partial<VideoPlayerClasses> = {},
-	b: Partial<VideoPlayerClasses> = {}
-): Partial<VideoPlayerClasses> {
+// A later configurePlayer() call replaces the classes it names, key by key; it doesn't add to them.
+function layerClassOverrides (
+	a: VideoPlayerClassOverrides = {},
+	b: VideoPlayerClassOverrides = {}
+): VideoPlayerClassOverrides {
 	const merged: Record<string, unknown> = { ...a }
 	for ( const key of Object.keys( b ) ) {
 		const aVal = ( a as Record<string, unknown> )[key]
@@ -98,20 +105,24 @@ function mergePartialClasses (
 			? { ...aVal, ...bVal }
 			: bVal
 	}
-	return merged as Partial<VideoPlayerClasses>
+	return merged as VideoPlayerClassOverrides
 }
 
 export function configurePlayer ( config: PlayerConfig ): void {
 	configuredPlayerConfig = {
 		...configuredPlayerConfig,
 		...config,
-		classes: mergePartialClasses( configuredPlayerConfig.classes, config.classes ),
+		classes: layerClassOverrides( configuredPlayerConfig.classes, config.classes ),
+		theme: { ...configuredPlayerConfig.theme, ...config.theme },
+		icons: { ...configuredPlayerConfig.icons, ...config.icons },
+		strings: { ...configuredPlayerConfig.strings, ...config.strings },
+		components: layerComponents( configuredPlayerConfig.components, config.components ),
 		options: { ...configuredPlayerConfig.options, ...config.options },
 		editOptions: { ...configuredPlayerConfig.editOptions, ...config.editOptions },
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
 		keyboard: mergeKeyboardLayers( configuredPlayerConfig.keyboard, config.keyboard ),
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
-		controlPositions: { ...configuredPlayerConfig.controlPositions, ...config.controlPositions },
+		layout: layerLayouts( configuredPlayerConfig.layout, config.layout ),
 	}
 	resolvedPlayerConfig = null
 	configListeners.forEach( ( listener ) => listener() )
@@ -132,7 +143,11 @@ export function getPlayerConfig (): ResolvedPlayerConfig {
 
 function resolvePlayerConfig (): ResolvedPlayerConfig {
 	return {
-		classes: mergeVideoPlayerCssClasses( configuredPlayerConfig.classes, DEFAULT_VIDEO_PLAYER_CLASSES ),
+		classes: mergeClasses( DEFAULT_VIDEO_PLAYER_CLASSES, configuredPlayerConfig.classes ),
+		theme: configuredPlayerConfig.theme ?? {},
+		icons: configuredPlayerConfig.icons ?? {},
+		strings: mergeStrings( DEFAULT_STRINGS, configuredPlayerConfig.strings ),
+		components: configuredPlayerConfig.components ?? {},
 		options: { ...BUILT_IN_OPTIONS, ...configuredPlayerConfig.options },
 		editOptions: { ...BUILT_IN_EDIT_OPTIONS, ...configuredPlayerConfig.editOptions },
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
@@ -140,8 +155,7 @@ function resolvePlayerConfig (): ResolvedPlayerConfig {
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,
 		keyboard: mergeKeyboardLayers( undefined, configuredPlayerConfig.keyboard ),
 		behaviorFlags: configuredPlayerConfig.behaviorFlags ?? {},
-		controlPositions: { ...BUILT_IN_CONTROL_POSITIONS, ...configuredPlayerConfig.controlPositions },
-		narrowBreakpoint: configuredPlayerConfig.narrowBreakpoint ?? BUILT_IN_NARROW_BREAKPOINT,
+		layout: layerLayouts( DEFAULT_LAYOUT, configuredPlayerConfig.layout ),
 		controlsHideDelay: configuredPlayerConfig.controlsHideDelay ?? BUILT_IN_CONTROLS_HIDE_DELAY,
 		cast: configuredPlayerConfig.cast ?? false,
 	}

@@ -6,7 +6,7 @@ title: Accessibility
 
 Every built-in control has an accessible name, and the ones that change state say so. A screen reader user hears what a button will do and what state it is in, and can find controls by name (for example "Settings" or "Seek").
 
-All control text lives in one place in the package, `src/video-player/strings.ts`. A later release will let you replace it for translation or custom wording; there is no prop for it yet.
+All control text comes from one set of strings, which you can replace for translation or custom wording with the `strings` option (see [Translations](./translations.md)). The names below are the English defaults.
 
 ## Buttons
 
@@ -28,6 +28,7 @@ Icon-only buttons have an `aria-label`. Their icons have `aria-hidden="true"`, s
 | Centered play button (touch devices) | "Play" / "Pause" | label changes |
 | Chapters close button | "Close chapters" | - |
 | Menu back button | "Back from \{menu\}", e.g. "Back from Playback speed" | - |
+| Time display | "Time \{time\} of \{duration\}", e.g. "Time 01:23 of 05:00"; the button switches between elapsed and remaining time | - |
 
 Options inside menus (playback speed, quality, caption track, caption styles) are buttons named by their visible text. The selected one has `aria-pressed="true"`.
 
@@ -54,34 +55,8 @@ The chapters button shows the current chapter's title, and its name starts with 
 
 The timeline is focusable. While it has focus, the player's [keyboard shortcuts](./keyboard-shortcuts.md) apply, so the arrow keys seek.
 
-## Default strings
+## Strings
 
-| Key | Text |
-| --- | --- |
-| `play` / `pause` | Play / Pause |
-| `playVideo` / `pauseVideo` | Play video / Pause video |
-| `mute` / `unmute` | Mute / Unmute |
-| `volume` | Volume |
-| `volumeValue` | \{percent\}% |
-| `seekForward` / `seekBackward` | Seek forward \{seconds\} seconds / Seek backward \{seconds\} seconds |
-| `seekForwardShort` / `seekBackwardShort` | Forward \{seconds\}s / Back \{seconds\}s (menus and tooltips) |
-| `seekSlider` | Seek |
-| `seekSliderValue` | \{current\} of \{duration\} |
-| `enterFullscreen` / `exitFullscreen` | Enter fullscreen / Exit fullscreen |
-| `pictureInPicture` / `exitPictureInPicture` | Picture-in-picture / Exit picture-in-picture |
-| `captions` | Captions |
-| `captionStyleSettings` | Caption style settings |
-| `settings` | Settings |
-| `chapters` | Chapters |
-| `currentChapter` | Chapters: \{title\} |
-| `closeChapters` | Close chapters |
-| `playbackSpeed` | Playback speed |
-| `quality` | Quality |
-| `cast` | Cast |
-| `backFromMenu` | Back from \{menu\} |
-| `on` / `off` | On / Off |
-| `auto` / `adaptive` / `normal` | Auto / Adaptive / Normal |
-| `noCaptions` | No captions |
-| `fontFamily`, `fontColor`, `opacity`, `backgroundColor`, `backgroundOpacity` | Caption style menu titles |
+The full list of keys and their English text is in [Translations](./translations.md#all-string-keys).
 
 Tooltips use the same strings as the accessible names.

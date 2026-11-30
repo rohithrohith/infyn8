@@ -1,13 +1,14 @@
 import { useShallow } from 'zustand/react/shallow'
-import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
+import { useVideoPlayerStore, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { EMPTY_ARRAY } from '../../../constants/defaults'
 import { useEffect } from 'react'
 import TimelinePreviewContainer from './TimelinePreviewContainer'
 import { combineClasses } from '../../../utilities/mergers'
 import { formatClockTime } from '../../../utilities/video-player/helpers'
-import { DEFAULT_STRINGS as strings, formatString } from '../../../video-player/strings'
+import { formatPlayerString } from '../../../video-player/strings'
 
 const Timeline = () => {
+    const strings = useVideoPlayerStrings()
     const {
         classes,
         timelineEvents = EMPTY_ARRAY,
@@ -17,7 +18,7 @@ const Timeline = () => {
         highlightedEventId,
         previewConfig,
         actions
-    } = useVideoPlayerStore( useShallow( ( state ) => ( {
+    } =useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         timelineChapters: state.timelineChapters,
         timelineEvents: state.timelineEvents,
@@ -64,7 +65,7 @@ const Timeline = () => {
                 aria-valuemin={0}
                 aria-valuemax={knownDuration}
                 aria-valuenow={sliderValue}
-                aria-valuetext={formatString( strings.seekSliderValue, { current: formatClockTime( sliderValue ), duration: formatClockTime( knownDuration ) } )}
+                aria-valuetext={formatPlayerString( strings, 'seekSliderValue', { current: formatClockTime( sliderValue ), duration: formatClockTime( knownDuration ) } )}
                 onPointerDown={eventHandlers.handleMouseDownOnTimeline}
                 className={classes.timeline.wrapper}
             >
@@ -96,10 +97,10 @@ const Timeline = () => {
                                 style={{
                                     width: idx === 0
                                         ? `${chapterWidthPct}%`
-                                        : `calc(${chapterWidthPct}% - var(--infyn8-timeline-chapters-seperator-gap, 4px))`,
+                                        : `calc(${chapterWidthPct}% - var(--infyn8-timeline-chapter-gap, 4px))`,
                                     position: 'relative',
-                                    ['--infyn8-chapter-start-seconds' as any]: chapter.startTime ?? 0,
-                                    ['--infyn8-chapter-end-seconds' as any]: chapter.endTime || videoDuration,
+                                    ['--infyn8-internal-chapter-start-seconds' as any]: chapter.startTime ?? 0,
+                                    ['--infyn8-internal-chapter-end-seconds' as any]: chapter.endTime || videoDuration,
                                 }}
                             >
                                 <div className={combineClasses( classes.timeline.chapterBlock, chapter.playable === false && classes.timeline.chapterLocked )}>
@@ -116,8 +117,8 @@ const Timeline = () => {
                             style={{
                                 width: '100%',
                                 position: 'relative',
-                                ['--infyn8-chapter-start-seconds' as any]: 0,
-                                ['--infyn8-chapter-end-seconds' as any]: videoDuration,
+                                ['--infyn8-internal-chapter-start-seconds' as any]: 0,
+                                ['--infyn8-internal-chapter-end-seconds' as any]: videoDuration,
                             }}
                         >
                             <div className={classes.timeline.chapterBlock}>

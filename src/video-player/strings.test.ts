@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_STRINGS, formatString } from './strings'
+import { DEFAULT_STRINGS, formatPlayerString, formatString, mergeStrings, type VideoPlayerStrings } from './strings'
 import { formatClockTime } from '../utilities/video-player/helpers'
 
 describe( 'formatString', () => {
@@ -18,6 +18,37 @@ describe( 'formatString', () => {
 	it( 'formats the default seek templates', () => {
 		expect( formatString( DEFAULT_STRINGS.seekForward, { seconds: 10 } ) ).toBe( 'Seek forward 10 seconds' )
 		expect( formatString( DEFAULT_STRINGS.seekBackward, { seconds: 5 } ) ).toBe( 'Seek backward 5 seconds' )
+	} )
+} )
+
+describe( 'formatPlayerString', () => {
+	it( "fills the key's placeholders from the given strings", () => {
+		const strings = { ...DEFAULT_STRINGS, seekSliderValue: '{duration} में से {current}' }
+
+		expect( formatPlayerString( strings, 'seekSliderValue', { current: '0:10', duration: '1:00' } ) ).toBe( '1:00 में से 0:10' )
+	} )
+
+	it( 'requires a value for every placeholder of the key', () => {
+		// @ts-expect-error `duration` is missing.
+		formatPlayerString( DEFAULT_STRINGS, 'seekSliderValue', { current: '0:10' } )
+		// @ts-expect-error `percent` is not a placeholder of seekForward.
+		formatPlayerString( DEFAULT_STRINGS, 'seekForward', { percent: 5 } )
+	} )
+} )
+
+describe( 'mergeStrings', () => {
+	it( 'layers overrides key by key; later layers win', () => {
+		const merged = mergeStrings( DEFAULT_STRINGS, { play: 'चलाएँ', pause: 'रोकें' }, { pause: 'विराम' } )
+
+		expect( merged ).toMatchObject( { play: 'चलाएँ', pause: 'विराम', mute: 'Mute' } )
+	} )
+
+	it( 'keeps the base text for missing, undefined and non-string values, and drops unknown keys', () => {
+		const partial = { play: undefined, pause: 42, mute: '', nope: 'x' } as unknown as Partial<VideoPlayerStrings>
+		const merged = mergeStrings( DEFAULT_STRINGS, undefined, partial )
+
+		expect( merged ).toMatchObject( { play: 'Play', pause: 'Pause', mute: '', volume: 'Volume' } )
+		expect( merged ).not.toHaveProperty( 'nope' )
 	} )
 } )
 

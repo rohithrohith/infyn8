@@ -7,7 +7,7 @@ import type { TimelineChapter, TimelineEvent } from '../../types/video-player/pl
 import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
-import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
+import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps, type VideoPlayerTheme } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
 
@@ -145,7 +145,7 @@ describe( '<VideoPlayer>', () => {
 			act( () => setActiveCues( track, ['2'] ) )
 			act( () => setActiveCues( track, [] ) )
 
-			const timelineChapters = player().state.timelineChapters ?? []
+			const timelineChapters = player().state.chapters
 			expect( onChapterChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [
 				{ index: 1, previousIndex: -1, chapter: expect.objectContaining( { title: 'A', startTime: 10, endTime: 30 } ) },
 				{ index: 2, previousIndex: 1, chapter: expect.objectContaining( { title: 'B', startTime: 30, endTime: 60 } ) },
@@ -309,8 +309,8 @@ describe( '<VideoPlayer>', () => {
 			await act( () => a().play() )
 			timeUpdate( videoB, 50 )
 
-			expect( a().state ).toMatchObject( { isPlaying: true, currentTime: 0, duration: 100 } )
-			expect( b().state ).toMatchObject( { isPlaying: false, currentTime: 50, duration: 200 } )
+			expect( a().state ).toMatchObject( { playing: true, currentTime: 0, duration: 100 } )
+			expect( b().state ).toMatchObject( { playing: false, currentTime: 50, duration: 200 } )
 			expect( a().video ).toBe( videoA )
 			expect( b().video ).toBe( videoB )
 		} )
@@ -777,11 +777,11 @@ describe( '<VideoPlayer>', () => {
 			const { player } = renderPlayer( { onFullscreenChange } )
 
 			changeFullscreen( player().container )
-			expect( player().state.isInFullscreenMode ).toBe( true )
+			expect( player().state.fullscreen ).toBe( true )
 			expect( player().container ).toHaveAttribute( 'data-fullscreen' )
 
 			changeFullscreen( null )
-			expect( player().state.isInFullscreenMode ).toBe( false )
+			expect( player().state.fullscreen ).toBe( false )
 			expect( player().container ).not.toHaveAttribute( 'data-fullscreen' )
 
 			expect( onFullscreenChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ active: true }, { active: false }] )
@@ -796,7 +796,7 @@ describe( '<VideoPlayer>', () => {
 			changeFullscreen( other )
 
 			expect( onFullscreenChange ).not.toHaveBeenCalled()
-			expect( player().state.isInFullscreenMode ).toBe( false )
+			expect( player().state.fullscreen ).toBe( false )
 			other.remove()
 		} )
 
@@ -826,8 +826,8 @@ describe( '<VideoPlayer>', () => {
 
 			expect( onChangeA ).not.toHaveBeenCalled()
 			expect( onChangeB ).toHaveBeenCalledExactlyOnceWith( expect.objectContaining( { detail: { active: true } } ) )
-			expect( instanceOf( refA ).state.isInFullscreenMode ).toBe( false )
-			expect( instanceOf( refB ).state.isInFullscreenMode ).toBe( true )
+			expect( instanceOf( refA ).state.fullscreen ).toBe( false )
+			expect( instanceOf( refB ).state.fullscreen ).toBe( true )
 		} )
 
 		it( 'the fullscreen button is labelled for the action it will take', async () => {
@@ -1248,12 +1248,12 @@ describe( '<VideoPlayer>', () => {
 		it( 'an equal object on re-render does not reload chapters or add tracks', () => {
 			const { video, player, rerenderWith } = renderPlayer( { timelineData: { chapters: chapters() } } )
 			loadMedia( video )
-			const loaded = player().state.timelineChapters
+			const loaded = player().state.chapters
 			const trackCount = video.textTracks.length
 
 			for ( let i = 0; i < 10; i++ ) rerenderWith( { timelineData: { chapters: chapters() } } )
 
-			expect( player().state.timelineChapters ).toBe( loaded )
+			expect( player().state.chapters ).toBe( loaded )
 			expect( video.textTracks.length ).toBe( trackCount )
 		} )
 
@@ -1264,7 +1264,7 @@ describe( '<VideoPlayer>', () => {
 
 			rerenderWith( { timelineData: { chapters: chapters( 'Opening' ) } } )
 
-			expect( player().state.timelineChapters?.[0].title ).toBe( 'Opening' )
+			expect( player().state.chapters[0].title ).toBe( 'Opening' )
 			expect( Array.from( chaptersTrack( video ).cues ?? [] ).map( ( cue ) => ( cue as VTTCue ).text ) ).toEqual( ['Opening', 'Main'] )
 			expect( video.textTracks.length ).toBe( trackCount )
 		} )
@@ -1272,12 +1272,12 @@ describe( '<VideoPlayer>', () => {
 		it( 'changing src still reloads chapters', () => {
 			const { video, player, rerenderWith } = renderPlayer( { timelineData: { chapters: chapters() } } )
 			loadMedia( video )
-			const loaded = player().state.timelineChapters
+			const loaded = player().state.chapters
 
 			rerenderWith( { src: 'other.mp4', timelineData: { chapters: chapters() } } )
 
-			expect( player().state.timelineChapters ).not.toBe( loaded )
-			expect( player().state.timelineChapters?.[0].title ).toBe( 'Intro' )
+			expect( player().state.chapters ).not.toBe( loaded )
+			expect( player().state.chapters[0].title ).toBe( 'Intro' )
 		} )
 	} )
 
@@ -1312,12 +1312,15 @@ describe( '<VideoPlayer>', () => {
 
 	describe( 'prop syncing', () => {
 		it( 'an equal inline options object on every render keeps the same store value', () => {
-			const { player, rerenderWith } = renderPlayer( { options: { volume: false } } )
-			const options = player().state.options
+			const probe: { store?: PlayerStore } = {}
+			const panel = <StoreProbe onStore={( s ) => { probe.store = s }} />
+			const { rerenderWith } = renderPlayer( { options: { volume: false }, panel } )
+			const options = probe.store?.getState().options
+			expect( options ).toBeDefined()
 
-			rerenderWith( { options: { volume: false } } )
+			rerenderWith( { options: { volume: false }, panel } )
 
-			expect( player().state.options ).toBe( options )
+			expect( probe.store?.getState().options ).toBe( options )
 		} )
 
 		it( 'removing a prop falls back to the default', async () => {
@@ -1352,6 +1355,186 @@ describe( '<VideoPlayer>', () => {
 			act( () => configurePlayer( { seekStep: 30 } ) )
 
 			expect( await seekForwardBy( video ) ).toBe( 5 )
+		} )
+	} )
+
+	describe( 'theme', () => {
+		const rootOf = ( video: HTMLVideoElement ) => {
+			const root = video.closest<HTMLElement>( '.infyn8' )
+			if ( !root ) throw new Error( 'No player root' )
+			return root
+		}
+
+		afterEach( () => {
+			configurePlayer( { theme: { accent: undefined, radius: undefined } } )
+		} )
+
+		it( 'sets only the given tokens on the player root', () => {
+			const { video } = renderPlayer( { theme: { accent: '#e11d48' } } )
+			const root = rootOf( video )
+
+			expect( root.style.getPropertyValue( '--infyn8-accent' ) ).toBe( '#e11d48' )
+			expect( root.style.getPropertyValue( '--infyn8-radius' ) ).toBe( '' )
+		} )
+
+		it( 'the prop overrides configurePlayer() per token, live', () => {
+			configurePlayer( { theme: { accent: 'red', radius: '4px' } } )
+			const { video, rerenderWith } = renderPlayer( { theme: { accent: 'blue' } } )
+			const root = rootOf( video )
+
+			expect( root.style.getPropertyValue( '--infyn8-accent' ) ).toBe( 'blue' )
+			expect( root.style.getPropertyValue( '--infyn8-radius' ) ).toBe( '4px' )
+
+			rerenderWith( {} )
+			expect( root.style.getPropertyValue( '--infyn8-accent' ) ).toBe( 'red' )
+
+			act( () => configurePlayer( { theme: { radius: '0px' } } ) )
+			expect( root.style.getPropertyValue( '--infyn8-radius' ) ).toBe( '0px' )
+		} )
+
+		it( 'ignores unknown tokens with a debug log', () => {
+			const handler = vi.fn()
+			const { video } = renderPlayer( {
+				theme: { accentColour: 'blue' } as Partial<VideoPlayerTheme>,
+				logger: { level: 'debug', handler },
+			} )
+
+			expect( rootOf( video ).style.getPropertyValue( '--infyn8-accent-colour' ) ).toBe( '' )
+			expect( handler ).toHaveBeenCalledWith( expect.objectContaining( {
+				level: 'debug',
+				message: 'Ignoring unknown theme token "accentColour"',
+			} ) )
+		} )
+	} )
+
+	describe( 'classes', () => {
+		const classOf = ( container: HTMLElement, defaultClass: string ) => {
+			const element = container.querySelector( `.${defaultClass}` )
+			if ( !element ) throw new Error( `No .${defaultClass}` )
+			return element.className
+		}
+
+		afterEach( () => {
+			configurePlayer( { classes: { root: undefined, icon: undefined, timeline: undefined } } )
+		} )
+
+		it( 'adds configurePlayer() and prop classes to the defaults, key by key at any depth', () => {
+			configurePlayer( { classes: { root: 'cfg-root', timeline: { root: 'cfg-timeline' } } } )
+			const { container } = renderPlayer( { classes: { root: 'prop-root', timeline: { progress: 'prop-progress' } } } )
+
+			expect( classOf( container, 'infyn8' ) ).toBe( 'infyn8 cfg-root prop-root' )
+			expect( classOf( container, 'infyn8__timeline' ) ).toBe( 'infyn8__timeline cfg-timeline' )
+			expect( classOf( container, 'infyn8__timeline-progress' ) ).toBe( 'infyn8__timeline-progress prop-progress' )
+			expect( classOf( container, 'infyn8__video' ) ).toBe( 'infyn8__video' )
+		} )
+
+		it( 'applies changes live: a later configurePlayer() replaces its keys, a removed prop falls back', () => {
+			configurePlayer( { classes: { timeline: { root: 'old' } } } )
+			const { container, rerenderWith } = renderPlayer( { classes: { timeline: { root: 'prop' } } } )
+
+			act( () => configurePlayer( { classes: { timeline: { root: 'new' } } } ) )
+			expect( classOf( container, 'infyn8__timeline' ) ).toBe( 'infyn8__timeline new prop' )
+
+			rerenderWith( {} )
+			expect( classOf( container, 'infyn8__timeline' ) ).toBe( 'infyn8__timeline new' )
+		} )
+
+		it( 'reaches icons and the menus rendered outside the player', async () => {
+			const user = userEvent.setup()
+			const chapters: TimelineChapter[] = [{ id: 'intro', title: 'Intro', startTime: 0, endTime: 100 }]
+			configurePlayer( { classes: { icon: 'cfg-icon' } } )
+			const { video } = renderPlayer( {
+				timelineData: { chapters },
+				classes: { popper: { wrapper: 'my-menu' }, chaptersList: { item: 'my-chapter' } },
+			} )
+			loadMedia( video )
+
+			expect( screen.getByRole( 'button', { name: 'Mute' } ).querySelector( 'svg' ) ).toHaveClass( 'infyn8__icon', 'cfg-icon' )
+
+			await user.click( screen.getByRole( 'button', { name: /^Chapters/ } ) )
+
+			const dialog = screen.getByRole( 'dialog', { name: 'Chapters' } )
+			expect( dialog ).toHaveClass( 'infyn8__popper-wrapper', 'my-menu', 'infyn8__chapters-popper' )
+			expect( within( dialog ).getByText( 'Intro' ).closest( '.infyn8__chapters-list-item' ) ).toHaveClass( 'my-chapter' )
+		} )
+	} )
+
+	describe( 'icons', () => {
+		afterEach( () => {
+			configurePlayer( { icons: { enterFullscreen: undefined, settings: undefined } } )
+		} )
+
+		it( 'renders a prop icon in place of the built-in one, hidden from assistive technology', () => {
+			renderPlayer( { icons: { enterFullscreen: <svg data-testid="my-fullscreen" /> } } )
+
+			const button = screen.getByRole( 'button', { name: 'Enter fullscreen' } )
+			const icon = within( button ).getByTestId( 'my-fullscreen' )
+			expect( icon.parentElement ).toHaveAttribute( 'aria-hidden', 'true' )
+			expect( icon.parentElement ).toHaveClass( 'infyn8__icon' )
+			expect( button.querySelectorAll( 'svg' ) ).toHaveLength( 1 )
+		} )
+
+		it( 'layers the prop over configurePlayer() per icon, and a removed prop falls back', () => {
+			configurePlayer( { icons: { enterFullscreen: <i data-testid="cfg-fullscreen" />, settings: <i data-testid="cfg-settings" /> } } )
+			const { rerenderWith } = renderPlayer( { icons: { enterFullscreen: <i data-testid="prop-fullscreen" /> } } )
+
+			expect( within( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) ).getByTestId( 'prop-fullscreen' ) ).toBeInTheDocument()
+			expect( within( screen.getByRole( 'button', { name: 'Settings' } ) ).getByTestId( 'cfg-settings' ) ).toBeInTheDocument()
+
+			rerenderWith( {} )
+			expect( within( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) ).getByTestId( 'cfg-fullscreen' ) ).toBeInTheDocument()
+		} )
+	} )
+
+	describe( 'strings', () => {
+		afterEach( () => {
+			configurePlayer( { strings: { mute: undefined, enterFullscreen: undefined } } )
+		} )
+
+		it( 'a prop string changes accessible names and visible text, with placeholders filled; other keys stay English', async () => {
+			const user = userEvent.setup()
+			const { video } = renderPlayer( {
+				strings: { enterFullscreen: 'पूर्ण स्क्रीन', timeDisplayLabel: '{duration} में से {time}', playbackSpeed: 'गति', playbackRateValue: '{rate} गुना' },
+			} )
+			loadMedia( video, 100 )
+
+			expect( screen.getByRole( 'button', { name: 'पूर्ण स्क्रीन' } ) ).toBeInTheDocument()
+			expect( screen.getByRole( 'button', { name: '01:40 में से 00:00' } ) ).toBeInTheDocument()
+			expect( screen.getByRole( 'button', { name: 'Mute' } ) ).toBeInTheDocument()
+
+			await user.click( screen.getByRole( 'button', { name: 'Settings' } ) )
+
+			const speed = screen.getByText( 'गति' ).closest( 'button' )
+			expect( speed ).toHaveTextContent( '1 गुना' )
+			expect( screen.getByText( 'Captions' ) ).toBeInTheDocument()
+		} )
+
+		it( 'layers the prop over configurePlayer() per key, live', () => {
+			configurePlayer( { strings: { mute: 'म्यूट', enterFullscreen: 'from config' } } )
+			const { rerenderWith } = renderPlayer( { strings: { enterFullscreen: 'from prop' } } )
+
+			expect( screen.getByRole( 'button', { name: 'म्यूट' } ) ).toBeInTheDocument()
+			expect( screen.getByRole( 'button', { name: 'from prop' } ) ).toBeInTheDocument()
+
+			act( () => configurePlayer( { strings: { mute: 'मौन' } } ) )
+			expect( screen.getByRole( 'button', { name: 'मौन' } ) ).toBeInTheDocument()
+
+			rerenderWith( {} )
+			expect( screen.getByRole( 'button', { name: 'from config' } ) ).toBeInTheDocument()
+		} )
+
+		it( 'translates the shortcuts overlay', async () => {
+			const user = userEvent.setup()
+			const { container } = renderPlayer( {
+				strings: { keyboardShortcuts: 'कीबोर्ड शॉर्टकट', shortcutsGroupPlayback: 'प्लेबैक', shortcutTogglePlay: 'चलाएँ / रोकें', keySpace: 'स्पेस' },
+			} )
+			act( () => ( container.firstElementChild as HTMLElement ).focus() )
+
+			await user.keyboard( '?' )
+
+			const dialog = screen.getByRole( 'dialog', { name: 'कीबोर्ड शॉर्टकट' } )
+			expect( within( dialog ).getAllByRole( 'heading', { level: 3 } )[0] ).toHaveTextContent( 'प्लेबैक' )
+			expect( within( dialog ).getByText( 'चलाएँ / रोकें' ).nextElementSibling ).toHaveTextContent( 'स्पेसK' )
 		} )
 	} )
 

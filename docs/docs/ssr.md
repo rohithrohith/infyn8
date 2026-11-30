@@ -39,7 +39,7 @@ There is no need for `next/dynamic` with `ssr: false`. The Pages Router works th
 
 - **Props** reach the player's state after mount. `keyboard`, `options`, `timelineData` and the other configuration props apply from the first client effect, so the server markup uses the defaults and the [`configurePlayer()`](./configuration.md) config.
 - **Shortcut labels** (`aria-keyshortcuts`, tooltips, the shortcuts dialog) render for a non-Mac platform on the server and while hydrating, then switch to `⌘` on macOS. This keeps the hydrated markup identical to the server's.
-- **Device state** such as [`data-touch` and `data-narrow`](./theming.md) is absent on the server and set after mount.
+- **Device state** such as [`data-touch` and `data-narrow`](./theming.mdx) is absent on the server and set after mount.
 - **Popups and tooltips** are portals and render nothing on the server; they open in the browser only.
 
 ## StrictMode

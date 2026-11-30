@@ -1,4 +1,4 @@
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties } from "react"
+import { Children, isValidElement, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
 import { useShallow } from 'zustand/react/shallow'
 
 import type { VideoPlayerProps } from "../../types/video-player/player.types"
@@ -7,16 +7,29 @@ import { useVideoPlayerStore as useStore, useVideoPlayerStoreInstance, VideoPlay
 import { bindMediaEvents } from '../../video-player/bindings/mediaEvents'
 import { bindEventHandlerProps, isEventHandlerProp } from '../../video-player/bindings/eventProps'
 import { bindKeyboardScope } from '../../video-player/keyboard/scope'
-import { mergeVideoPlayerCssClasses } from '../../utilities/mergers'
+import { mergeClasses } from '../../utilities/mergers'
+import { themeToCssVars } from '../../video-player/theme'
 import { getPlayerConfig, subscribePlayerConfig } from '../playerConfig'
 import { useIsNarrowPlayer } from '../useIsNarrowPlayer'
 import { useIsTouchDevice } from '../useIsTouchDevice'
 
 import Controls from '../../components/video-player/control-areas/Controls'
 import ShortcutsOverlay from '../../components/video-player/overlays/ShortcutsOverlay'
+import PlaybackOverlays from '../../components/video-player/overlays/PlaybackOverlays'
 import { EMPTY_ARRAY, EMPTY_OBJECT } from '../../constants/defaults'
 import { isStructurallyEqual } from '../../shared/utils/equal'
 import { useStableValue } from './useStableValue'
+
+/** `<track>`/`<source>` children belong in the `<video>`; the rest (custom controls, badges) render over it. */
+function splitChildren ( children: ReactNode ): { media: ReactNode[], overlay: ReactNode[] } {
+    const media: ReactNode[] = []
+    const overlay: ReactNode[] = []
+    Children.forEach( children, ( child ) => {
+        if ( isValidElement( child ) && ( child.type === 'track' || child.type === 'source' ) ) media.push( child )
+        else if ( child !== null && child !== undefined && typeof child !== 'boolean' ) overlay.push( child )
+    } )
+    return { media, overlay }
+}
 
 function VideoPlayerInner ( props: VideoPlayerProps ) {
 
@@ -24,6 +37,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         src,
         poster,
         classes: classesProp,
+        theme: themeProp,
+        icons: iconsProp,
+        strings: stringsProp,
+        components: componentsProp,
         controls = true,
         children,
         panel,
@@ -35,8 +52,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         keyboard: keyboardProp,
         seekStep,
         preview: previewProp,
-        controlPositions: controlPositionsProp,
-        narrowBreakpoint,
         controlsHideDelay,
         cast,
         layout: layoutProp,
@@ -50,18 +65,21 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const tracks = useStableValue( tracksProp, isStructurallyEqual )
     const keyboard = useStableValue( keyboardProp, isStructurallyEqual )
     const classesValue = useStableValue( classesProp, isStructurallyEqual )
+    const theme = useStableValue( themeProp, isStructurallyEqual )
+    const icons = useStableValue( iconsProp, isStructurallyEqual )
+    const strings = useStableValue( stringsProp, isStructurallyEqual )
+    const components = useStableValue( componentsProp, isStructurallyEqual )
     const options = useStableValue( optionsProp, isStructurallyEqual )
     const editOptions = useStableValue( editOptionsProp, isStructurallyEqual )
     const defaults = useStableValue( defaultsProp, isStructurallyEqual )
     const preview = useStableValue( previewProp, isStructurallyEqual )
-    const controlPositions = useStableValue( controlPositionsProp, isStructurallyEqual )
     const layout = useStableValue( layoutProp, isStructurallyEqual )
     const logger = useStableValue( loggerProp, isStructurallyEqual )
 
     // configurePlayer() after mount re-renders with the new config; props still win in syncProps.
     const config = useSyncExternalStore( subscribePlayerConfig, getPlayerConfig, getPlayerConfig )
     // The root's classes are needed on the first render, before syncProps has run.
-    const classes = useMemo( () => mergeVideoPlayerCssClasses( classesValue, config.classes ), [classesValue, config] )
+    const classes = useMemo( () => mergeClasses( config.classes, classesValue ), [classesValue, config] )
 
     // Event handler props (onTimeUpdate, onChapterChange, custom ones) go through the emitter, never onto <video>.
     const videoProps = Object.fromEntries( Object.entries( extraProps ).filter( ( [name] ) => !isEventHandlerProp( name ) ) )
@@ -69,7 +87,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const {
         setVideoContainerRef: setContainerElement,
         setVideoPlayerRef: setVideoElement,
-        eventHandlers: { syncVideoTracks },
+        setControlsContainerRef,
+        eventHandlers: { syncVideoTracks, handlePointerEnter, handlePointerLeave },
         initHls,
         destroyHls,
         loadChaptersFromArray,
@@ -92,6 +111,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const videoElement = useStore( state => state.videoElement )
     const containerElement = useStore( state => state.videoContainerRef )
     const captionCssVars = useStore( state => state.captionCssVars )
+    // Inline on the root, so it scopes to this player; tokens left unset stay with the stylesheet (and the consumer's CSS).
+    const mergedTheme = useMemo( () => ( { ...config.theme, ...theme } ), [config, theme] )
+    const rootStyle = useMemo( () => ( { ...themeToCssVars( mergedTheme ), ...captionCssVars } as CSSProperties ), [mergedTheme, captionCssVars] )
 
     // Public styling API: present = true, absent = false. Dragging a timeline event scrubs too, so it counts as seeking.
     const mediaState = useStore( useShallow( ( state ) => ( {
@@ -114,6 +136,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const trackIdPrefix = useId()
 
     const hasTracksProp = Array.isArray( tracks ) && tracks.length > 0
+    const { media: mediaChildren, overlay: overlayChildren } = splitChildren( children )
 
     useEffect( () => {
         if ( !videoElement || !src ) return
@@ -147,11 +170,16 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     // The one prop -> store sync. Every value is re-derived, so removing a prop falls back to configurePlayer().
     useEffect( () => {
         syncProps( config, {
-            classes: classesValue, options, editOptions, defaults, keyboard, seekStep, preview, controlPositions,
-            narrowBreakpoint, controlsHideDelay, cast, layout, logger, timelineData,
+            classes: classesValue, icons, strings, components, options, editOptions, defaults, keyboard, seekStep, preview,
+            controlsHideDelay, cast, layout, logger, timelineData,
         } )
-    }, [syncProps, config, classesValue, options, editOptions, defaults, keyboard, seekStep, preview, controlPositions,
-        narrowBreakpoint, controlsHideDelay, cast, layout, logger, timelineData] )
+    }, [syncProps, config, classesValue, icons, strings, components, options, editOptions, defaults, keyboard, seekStep, preview,
+        controlsHideDelay, cast, layout, logger, timelineData] )
+
+    // Only for its unknown-token logs; after syncProps, so they go through this player's `logger` prop.
+    useEffect( () => {
+        themeToCssVars( mergedTheme, store.logger )
+    }, [mergedTheme, store] )
 
     useEffect( () => clearTimers, [clearTimers] )
 
@@ -196,7 +224,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             className={classes?.root}
             ref={setContainerElement}
             tabIndex={0}
-            style={captionCssVars as CSSProperties}
+            style={rootStyle}
             data-paused={mediaState.paused || undefined}
             data-playing={mediaState.playing || undefined}
             data-buffering={mediaState.buffering || undefined}
@@ -236,11 +264,26 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                             />
                         ) )
                     ) : (
-                        children
+                        mediaChildren
                     )}
                 </video>
 
                 {controls && <Controls />}
+                {overlayChildren.length > 0 && (
+                    // With controls={false} this stands in for the controls container: menus portal into it,
+                    // the timeline and the narrow breakpoint measure it, and hovering it shows the controls.
+                    <div
+                        className={classes?.overlay}
+                        ref={controls ? undefined : setControlsContainerRef}
+                        data-custom-controls={!controls || undefined}
+                        onPointerEnter={controls ? undefined : handlePointerEnter}
+                        onPointerMove={controls ? undefined : handlePointerEnter}
+                        onPointerLeave={controls ? undefined : handlePointerLeave}
+                    >
+                        {overlayChildren}
+                    </div>
+                )}
+                <PlaybackOverlays poster={poster} />
                 <ShortcutsOverlay />
             </div>
 

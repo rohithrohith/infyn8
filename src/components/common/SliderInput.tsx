@@ -1,32 +1,21 @@
 import React from 'react'
-import { mergeCssClasses, mergeVideoPlayerCssClasses } from '../../utilities/mergers'
+import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../../constants/defaults'
+import type { VideoPlayerClasses } from '../../types/video-player/defaults.types'
 
 interface SliderInputProps extends Omit<React.ComponentPropsWithoutRef<'input'>, 'value' | 'onChange'> {
     value: number
     onChange: ( value: number ) => void
-    classes?: {
-        sliderWrapper?: string
-        virtualSliderTrack?: string
-        slider?: string
-    }
-}
-
-const defaultClasses = {
-    sliderWrapper: "infyn8__slider-input-wrapper",
-    virtualSliderTrack: "infyn8__virtual-slider-input-track",
-    slider: "infyn8__slider-input"
+    classes?: VideoPlayerClasses['sliderInput']
 }
 
 export default function SliderInput ( {
     value,
     onChange,
-    classes = defaultClasses,
+    classes = DEFAULT_VIDEO_PLAYER_CLASSES.sliderInput,
     min = 0,
     max = 100,
     ...rest
 }: SliderInputProps ) {
-
-    const normalizedClases = mergeCssClasses( classes, defaultClasses )
 
     const handleChange = ( event: React.ChangeEvent<HTMLInputElement> ) => {
         onChange( Number( event.target.value ) )
@@ -35,10 +24,10 @@ export default function SliderInput ( {
     const percentage = Math.ceil( ( ( value - Number( min ) ) / ( Number( max ) - Number( min ) ) ) * 100 )
 
     return (
-        <div className={normalizedClases.sliderWrapper}>
+        <div className={classes.sliderWrapper}>
             <div
-                className={normalizedClases.virtualSliderTrack}
-                style={{ '--infyn8-slider-level': `${percentage}%` } as React.CSSProperties}
+                className={classes.virtualSliderTrack}
+                style={{ '--infyn8-internal-slider-level': `${percentage}%` } as React.CSSProperties}
             />
 
             <input
@@ -47,7 +36,7 @@ export default function SliderInput ( {
                 onChange={handleChange}
                 min={min}
                 max={max}
-                className={normalizedClases.slider}
+                className={classes.slider}
                 {...rest}
             />
         </div>

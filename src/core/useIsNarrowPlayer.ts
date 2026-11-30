@@ -1,14 +1,15 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { useVideoPlayerStore } from '../contexts/VideoPlayerContext'
+import { DEFAULT_NARROW_BREAKPOINT } from '../video-player/layout'
 
 function getServerSnapshot () {
     return false
 }
 
-/** True while the player's controls container is narrower than the configured `narrowBreakpoint`. */
+/** True while the player's controls container is narrower than `layout.narrow.breakpoint`. */
 export function useIsNarrowPlayer (): boolean {
     const container = useVideoPlayerStore( ( state ) => state.controlsContainerRef )
-    const breakpoint = useVideoPlayerStore( ( state ) => state.narrowBreakpoint )
+    const breakpoint = useVideoPlayerStore( ( state ) => state.layout.narrow?.breakpoint ?? DEFAULT_NARROW_BREAKPOINT )
 
     // The container arrives through a callback ref, so it starts null and the observer
     // subscribes once it lands.

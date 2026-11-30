@@ -1,42 +1,22 @@
-import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
-import LayoutGroupRenderer from './LayoutGroupRenderer'
 import { ControlRowPlacementContext } from '../../../contexts/ControlRowPlacementContext'
-import { useRightControls } from './useRightControls'
+import { useLayoutGroupRenderer, useLayoutGroups } from './useLayoutGroupRenderer'
 
+// Empty by default while wide; a narrow player moves some of the bar's right group here.
 const TopRightControls = () => {
-    const { classes, topRight, controlsBar } = useVideoPlayerStore( useShallow( ( state ) => ( {
-        classes: state.classes,
-        topRight: state.layout.topRight,
-        controlsBar: state.layout.controlsBar,
-    } ) ) )
-    const { top } = useRightControls()
+    const className = useVideoPlayerStore( ( state ) => state.classes.controls.topRight )
+    const enabled = useVideoPlayerStore( ( state ) => state.layout.topRight?.enabled !== false )
+    const { topRight } = useLayoutGroups()
+    const renderGroup = useLayoutGroupRenderer()
 
-    // A custom or disabled right group means the consumer owns those controls, so the
-    // built-in 'top' ones don't resurface here. ControlBar already leaves them out of the
-    // bottom bar while narrow, which is what hides them when this row is off or overridden.
-    const builtInRightGroup = controlsBar?.enabled !== false
-        && controlsBar?.right?.enabled !== false
-        && !controlsBar?.right?.components
+    const controls = renderGroup( topRight.controls )
 
-    if ( topRight?.enabled === false ) return null
+    if ( !enabled || !controls.length ) return null
 
-    const customComponents = topRight?.components
-    if ( !customComponents && ( !builtInRightGroup || !top.length ) ) return null
-
+    // Controls here open their tooltips and menus downward, away from the player's top edge.
     return (
         <ControlRowPlacementContext.Provider value="top">
-            <div className={classes.topRightControls}>
-                <div className={classes.controlBtnsGroup}>
-                    {customComponents ? (
-                        <LayoutGroupRenderer components={customComponents} />
-                    ) : (
-                        top.map( item => (
-                            <span key={item.id} style={{ flexShrink: 0 }}>{item.render()}</span>
-                        ) )
-                    )}
-                </div>
-            </div>
+            <div className={className}>{controls}</div>
         </ControlRowPlacementContext.Provider>
     )
 }

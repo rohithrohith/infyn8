@@ -2,6 +2,7 @@ import type { KeyboardPlatform } from './binding'
 import type { KeyboardAction } from './defaults'
 import { formatBinding } from './labels'
 import type { ResolvedBinding, ResolvedKeyboard } from './types'
+import { DEFAULT_STRINGS, type VideoPlayerStrings } from '../strings'
 
 export interface ShortcutsOverlayItem {
 	/** A built-in action, or a custom action's name. */
@@ -16,66 +17,79 @@ export interface ShortcutsOverlayGroup {
 	items: ShortcutsOverlayItem[]
 }
 
-/** The group custom actions without a `group` are listed under. */
+/** The group custom actions without a `group` are listed under; shown as `strings.shortcutsGroupCustom`. */
 export const CUSTOM_SHORTCUTS_GROUP = 'Custom'
 
-const BUILT_IN_GROUPS: ReadonlyArray<{ title: string, actions: Readonly<Partial<Record<KeyboardAction, string>>> }> = [
+type StringKey = keyof VideoPlayerStrings
+
+const BUILT_IN_GROUPS: ReadonlyArray<{ title: StringKey, actions: Readonly<Partial<Record<KeyboardAction, StringKey>>> }> = [
 	{
-		title: 'Playback',
+		title: 'shortcutsGroupPlayback',
 		actions: {
-			togglePlay: 'Play / pause',
-			speedUp: 'Speed up',
-			speedDown: 'Slow down',
-			frameForward: 'Next frame (while paused)',
-			frameBackward: 'Previous frame (while paused)',
+			togglePlay: 'shortcutTogglePlay',
+			speedUp: 'shortcutSpeedUp',
+			speedDown: 'shortcutSpeedDown',
+			frameForward: 'shortcutFrameForward',
+			frameBackward: 'shortcutFrameBackward',
 		},
 	},
 	{
-		title: 'Seeking',
+		title: 'shortcutsGroupSeeking',
 		actions: {
-			seekForward: 'Seek forward',
-			seekBackward: 'Seek backward',
-			seekToPercent: 'Seek to 0–90%',
-			seekToStart: 'Go to start',
-			seekToEnd: 'Go to end',
+			seekForward: 'shortcutSeekForward',
+			seekBackward: 'shortcutSeekBackward',
+			seekToPercent: 'shortcutSeekToPercent',
+			seekToStart: 'shortcutSeekToStart',
+			seekToEnd: 'shortcutSeekToEnd',
 		},
 	},
 	{
-		title: 'Volume',
+		title: 'shortcutsGroupVolume',
 		actions: {
-			volumeUp: 'Volume up',
-			volumeDown: 'Volume down',
-			toggleMute: 'Mute / unmute',
+			volumeUp: 'shortcutVolumeUp',
+			volumeDown: 'shortcutVolumeDown',
+			toggleMute: 'shortcutToggleMute',
 		},
 	},
 	{
-		title: 'Display',
+		title: 'shortcutsGroupDisplay',
 		actions: {
-			toggleFullscreen: 'Fullscreen',
-			togglePiP: 'Picture-in-picture',
-			toggleCaptions: 'Captions',
-			showShortcuts: 'Keyboard shortcuts',
+			toggleFullscreen: 'shortcutToggleFullscreen',
+			togglePiP: 'shortcutTogglePiP',
+			toggleCaptions: 'shortcutToggleCaptions',
+			showShortcuts: 'shortcutShowShortcuts',
 		},
 	},
 	{
-		title: 'Chapters',
+		title: 'shortcutsGroupChapters',
 		actions: {
-			nextChapter: 'Next chapter',
-			prevChapter: 'Previous chapter',
+			nextChapter: 'shortcutNextChapter',
+			prevChapter: 'shortcutPrevChapter',
 		},
 	},
 ]
 
 // 'k' and 'KeyK' are both 'K', so list each label once.
-const labelsOf = ( bindings: ResolvedBinding[], platform: KeyboardPlatform ): string[] =>
-	[...new Set( bindings.map( ( { parsed } ) => formatBinding( parsed, platform ) ) )]
+const labelsOf = ( bindings: ResolvedBinding[], platform: KeyboardPlatform, strings: VideoPlayerStrings ): string[] =>
+	[...new Set( bindings.map( ( { parsed } ) => formatBinding( parsed, platform, strings ) ) )]
+
+// A custom `group` naming a built-in group in English joins it whatever the language; any other name is shown as given.
+function customGroupTitle ( group: string, strings: VideoPlayerStrings ): string {
+	if ( group === CUSTOM_SHORTCUTS_GROUP ) return strings.shortcutsGroupCustom
+	const builtIn = BUILT_IN_GROUPS.find( ( { title } ) => DEFAULT_STRINGS[title] === group )
+	return builtIn ? strings[builtIn.title] : group
+}
 
 /**
  * Every bound shortcut for the shortcuts overlay, grouped: Playback, Seeking, Volume, Display, Chapters, then custom
  * groups in the order they first appear. A custom action whose `group` names a built-in group joins it.
- * Unbound actions and empty groups are left out.
+ * Unbound actions and empty groups are left out. Titles, descriptions and key names come from `strings`.
  */
-export function getShortcutsOverlayGroups ( keyboard: ResolvedKeyboard, platform: KeyboardPlatform ): ShortcutsOverlayGroup[] {
+export function getShortcutsOverlayGroups (
+	keyboard: ResolvedKeyboard,
+	platform: KeyboardPlatform,
+	strings: VideoPlayerStrings = DEFAULT_STRINGS
+): ShortcutsOverlayGroup[] {
 	const groups = new Map<string, ShortcutsOverlayItem[]>()
 	const add = ( title: string, item: ShortcutsOverlayItem ) => {
 		if ( item.keys.length === 0 ) return
@@ -86,11 +100,11 @@ export function getShortcutsOverlayGroups ( keyboard: ResolvedKeyboard, platform
 
 	for ( const { title, actions } of BUILT_IN_GROUPS ) {
 		for ( const [action, description] of Object.entries( actions ) ) {
-			add( title, { action, description, keys: labelsOf( keyboard.bindings[action as KeyboardAction], platform ) } )
+			add( strings[title], { action, description: strings[description], keys: labelsOf( keyboard.bindings[action as KeyboardAction], platform, strings ) } )
 		}
 	}
 	for ( const { name, label, group, bindings } of keyboard.actions ) {
-		add( group, { action: name, description: label, keys: labelsOf( bindings, platform ) } )
+		add( customGroupTitle( group, strings ), { action: name, description: label, keys: labelsOf( bindings, platform, strings ) } )
 	}
 
 	return [...groups].map( ( [title, items] ) => ( { title, items } ) )

@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react'
-import { Icons, VideoPlayerClasses } from './defaults.types'
+import { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
+import type { VideoPlayerIcons } from '../../constants/icons'
+import type { VideoPlayerStrings } from '../../video-player/strings'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
-import type { ControlPosition, RightControlId } from './components.types'
+import type { VideoPlayerLayout } from '../../video-player/layout'
 import type { TapSide } from '../../utilities/video-player/helpers'
 import type { LoggerOptions } from '../../shared/logger'
 import type { SeekSource, VideoPlayerEventHandlerProps } from '../../video-player/events'
 import type { VideoPlayerInstance } from '../../video-player/instance'
 import type { KeyboardOptions, ResolvedKeyboard } from '../../video-player/keyboard/types'
+import type { VideoPlayerTheme } from '../../video-player/theme'
+import type { VideoPlayerComponents } from '../../video-player/components'
 import type Hls from 'hls.js'
 import type { ResolvedPlayerConfig } from '../../core/playerConfig'
 // loadingStatus is a boolean now (true = loading)
@@ -122,59 +126,27 @@ export interface VideoPlayerEditOptions {
 	canAddTimelineEvents?: boolean
 }
 
-/** A single swappable component (no built-in list to preserve, or a whole-region override). */
-export interface LayoutSlot {
-	enabled?: boolean
-	component?: Element | React.ReactElement
-}
-
-/** A swappable group of components (replaces a built-in descriptor list wholesale). */
-export interface LayoutGroupSlot {
-	enabled?: boolean
-	components?: ( Element | string | React.ReactElement )[]
-}
-
-/** A left/right-split bar, e.g. the control bars. `enabled: false` hides both halves. */
-export interface LayoutSplitBar {
-	enabled?: boolean
-	left?: LayoutGroupSlot
-	right?: LayoutGroupSlot
-}
-
-export interface VideoPlayerComponentsLayout {
-	/** Above the Timeline. Empty by default - nothing built-in renders here yet. */
-	controlsBarTop?: LayoutSplitBar
-
-	/** Below the Timeline. left: play/seek/volume/time/chapters. right: captions/pip/playbackRate/cast/settings/fullscreen. */
-	controlsBar?: LayoutSplitBar
-
-	/** Top-right corner row. By default holds the right-group controls positioned 'top' while the player is narrow. */
-	topRight?: LayoutGroupSlot
-
-	/** Whole-component override/hide for the scrub bar; no per-marker slotting. */
-	timeline?: LayoutSlot
-
-	interactionArea?: {
-		/** Whole-area override/hide. When set, nothing below is consulted. */
-		enabled?: boolean
-		component?: Element | React.ReactElement
-
-		playPause?: LayoutSlot
-		leftSeekBlock?: LayoutSlot
-		rightSeekBlock?: LayoutSlot
-		bufferLoader?: LayoutSlot
-		seekFlash?: LayoutSlot
-		captionsOverlay?: LayoutSlot
-	}
-}
-
 interface CustomVideoPlayerProps {
 	src: string
 	poster?: string
-	classes?: VideoPlayerClasses
+	/** Extra classes per element, added to the defaults and to configurePlayer()'s classes. */
+	classes?: VideoPlayerClassOverrides
+	/** Theme tokens, set as `--infyn8-*` variables on the player root; merged per token over configurePlayer(). */
+	theme?: Partial<VideoPlayerTheme>
+	/** Replacement icons by name, over configurePlayer()'s. Hoist the object: inline JSX is new every render. */
+	icons?: Partial<VideoPlayerIcons>
+	/** Replacement text by key, over configurePlayer()'s and the built-in English. Missing keys keep the default. */
+	strings?: Partial<VideoPlayerStrings>
+	/** Replacement internal components by name, over configurePlayer()'s. Hoist the object: inline components remount every render. */
+	components?: Partial<VideoPlayerComponents>
+	/** `false` hides the built-in controls, e.g. to build your own from the exported controls in `children`. Default `true`. */
 	controls?: boolean
 	fallback?: ReactNode
-	errorFallback?: ReactNode
+	/**
+	 * `<track>` and `<source>` elements go into the `<video>`. Everything else renders in an overlay over the
+	 * video (class `overlay`), inside the player, so it stays visible in fullscreen and can use the exported
+	 * controls and hooks.
+	 */
 	children?: ReactNode
 	// Extra content rendered inside the player wrapper, outside the native <video> element,
 	// so consumer components (e.g. Transcript) can reach the store via VideoPlayerContext.
@@ -196,13 +168,12 @@ interface CustomVideoPlayerProps {
 	keyboard?: boolean | KeyboardOptions
 	seekStep?: number
 	preview?: Partial<TimelinePreviewProps>
-	controlPositions?: Partial<Record<RightControlId, ControlPosition>>
-	narrowBreakpoint?: number
 	/** Ms of inactivity before the controls hide; overrides configurePlayer(). Default 5000, `0` never hides them. */
 	controlsHideDelay?: number
 	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default; overrides configurePlayer(). */
 	cast?: boolean
-	layout?: VideoPlayerComponentsLayout,
+	/** Which controls render where, including on narrow players; layered over configurePlayer(). */
+	layout?: VideoPlayerLayout
 	/** Overrides the global configureLogger() settings for this player instance only. */
 	logger?: LoggerOptions
 
@@ -218,12 +189,8 @@ export type VideoPlayerProps = CustomVideoPlayerProps & VideoPlayerEventHandlerP
 
 /** The props VideoPlayer layers over configurePlayer() through `syncProps`. */
 export type VideoPlayerSyncedProps = Pick<VideoPlayerProps,
-	'classes' | 'options' | 'editOptions' | 'defaults' | 'keyboard' | 'seekStep' | 'preview' | 'controlPositions'
-	| 'narrowBreakpoint' | 'controlsHideDelay' | 'cast' | 'layout' | 'logger' | 'timelineData'>
-
-export interface VideoPlayerControlsProps {
-	classes: VideoPlayerClasses
-}
+	'classes' | 'icons' | 'strings' | 'components' | 'options' | 'editOptions' | 'defaults' | 'keyboard' | 'seekStep' | 'preview'
+	| 'controlsHideDelay' | 'cast' | 'layout' | 'logger' | 'timelineData'>
 
 export interface VideoPlayerStoreState {
 
@@ -256,6 +223,10 @@ export interface VideoPlayerStoreState {
 	controls: boolean
 	isMuted: boolean
 	error: unknown
+	/** The current source fired 'ready' (first canplay after loadedmetadata); false again once 'emptied' fires. */
+	isReady: boolean
+	/** The current source has played; false again once 'emptied' fires. Hides the start overlay. */
+	hasStarted: boolean
 
 	// Data (internal)
 	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }
@@ -322,18 +293,20 @@ export interface VideoPlayerStoreState {
 	editOptions: VideoPlayerEditOptions
 	keyboard: ResolvedKeyboard
 	seekStep: number
-	controlPositions: Record<RightControlId, ControlPosition>
-	narrowBreakpoint: number
 	controlsHideDelay: number
 	castEnabled: boolean
 	previewConfig: Partial<TimelinePreviewProps> | null
-	layout: VideoPlayerComponentsLayout
+	/** Built-ins <- configurePlayer() <- prop, layered with layerLayouts(). */
+	layout: VideoPlayerLayout
 	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
 	// Defaults, user values mergables
 	classes: VideoPlayerClasses,
-	icons: Icons,
+	icons: VideoPlayerIcons,
+	strings: VideoPlayerStrings,
+	/** Only the overrides: configurePlayer() <- prop. Each component falls back to its own default. */
+	components: Partial<VideoPlayerComponents>,
 
 	actions: {
 
@@ -359,6 +332,8 @@ export interface VideoPlayerStoreState {
 
 		// Hsl
 		initHls: ( videoElement: HTMLVideoElement, src: string ) => void
+		/** Reloads the last source given to initHls and seeks back to where playback was. */
+		retry: () => void
 		destroyHls: () => void
 		setQuality: ( qualityIndex: number ) => void
 
@@ -419,6 +394,8 @@ export interface VideoPlayerStoreState {
 		setTracks: ( tracks: TrackProps[] ) => void
 		setActiveTrack: ( trackId: string | number | null, source?: string ) => void
 		toggleCaptions: ( newState?: boolean ) => void
+		/** Shows the subtitles/captions track at `index` in `video.textTracks`, or turns captions off for `null`. */
+		selectCaptions: ( index: number | null ) => void
 
 		// Video player controls
 		setCaptionStyles: ( updates: Partial<CaptionStyles> ) => void
@@ -458,6 +435,8 @@ export interface VideoPlayerStoreState {
 		seekPlusTen: ( multiplier?: number, source?: SeekSource ) => number
 		triggerSeekFlash: ( side: TapSide, amount: number ) => void
 		toggleMute: () => void
+		/** Mutes or unmutes, with toggleMute's rules; does nothing when already in that state. */
+		setMuted: ( muted: boolean ) => void
 
 		// Timeline event actions
 		handleClickOnEventChip: ( event: TimelineEvent ) => void

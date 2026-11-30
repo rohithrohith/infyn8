@@ -213,6 +213,8 @@ Key binding conflict: "k" is bound to both "togglePlay" and "toggleMute"; "toggl
 
 Control buttons show the first key of their action in the tooltip, and list every key in [`aria-keyshortcuts`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-keyshortcuts) so screen readers announce them. Both follow your bindings: rebind `togglePlay` and the play button's hint changes with it. An unbound action, or `keyboard={false}`, removes the hint and the attribute.
 
+The hint's key names (`Space`, and `Ctrl`, `Alt`, `Shift`, `Meta` outside macOS) come from the player's [strings](./translations.md), so they can be translated. `aria-keyshortcuts` always uses the spec names.
+
 | Control | Action |
 | --- | --- |
 | Play / Pause | `togglePlay` |
@@ -256,7 +258,7 @@ Outside React, `formatBinding( binding, platform )` and `toAriaKeyShortcuts( bin
 
 ## Shortcuts overlay
 
-Press <kbd>?</kbd> (the `showShortcuts` action) to open a dialog listing every bound shortcut with its platform [labels](#shortcut-labels--accessibility). It groups them as **Playback**, **Seeking**, **Volume**, **Display** and **Chapters**, followed by [custom actions](#custom-shortcuts) under their `group`. A custom `group` with a built-in group's name, such as `'Playback'`, joins that group. Unbound actions are left out, and so is a group left empty.
+Press <kbd>?</kbd> (the `showShortcuts` action) to open a dialog listing every bound shortcut with its platform [labels](#shortcut-labels--accessibility). It groups them as **Playback**, **Seeking**, **Volume**, **Display** and **Chapters**, followed by [custom actions](#custom-shortcuts) under their `group`. A custom `group` with a built-in group's English name, such as `'Playback'`, joins that group, even when the group titles are [translated](./translations.md). Unbound actions are left out, and so is a group left empty.
 
 The overlay renders inside the player, so it also works in fullscreen.
 
@@ -305,7 +307,7 @@ Add your own actions with `keyboard.actions`, in `configurePlayer()` or on `<Vid
 | `keys` | `KeyBinding \| KeyBinding[]` | | Keys that run the action. |
 | `handler` | `( { player, event, binding } ) => void` | | Runs on the key press. `binding` is the matched binding as written in `keys`. |
 | `label` | `string` | the action name | Text in the shortcuts overlay and tooltips. |
-| `group` | `string` | `'Custom'` | Shortcuts overlay group. |
+| `group` | `string` | `'Custom'` | Shortcuts overlay group. Without one, the action is listed under `strings.shortcutsGroupCustom`. |
 | `repeat` | `boolean` | `false` | Run again while the key is held. |
 | `preventDefault` | `boolean` | `true` | Call `preventDefault()` on the key event. |
 

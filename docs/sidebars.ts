@@ -11,7 +11,21 @@ const sidebars: SidebarsConfig = {
 			type: 'category',
 			label: 'Video player',
 			collapsed: false,
-			items: ['events', 'player-instance', 'keyboard-shortcuts', 'accessibility', 'casting', 'streaming', 'theming', 'layout-and-slots'],
+			items: [
+				'events',
+				'player-instance',
+				'player-state',
+				'keyboard-shortcuts',
+				'accessibility',
+				'casting',
+				'streaming',
+				{
+					type: 'category',
+					label: 'Customization',
+					link: { type: 'doc', id: 'customization' },
+					items: ['theming', 'icons', 'translations', 'layout', 'components', 'custom-controls'],
+				},
+			],
 		},
 		'logging',
 		{

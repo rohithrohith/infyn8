@@ -29,7 +29,10 @@ export interface EmitterOptions<TPlayer> {
 	logger: Logger
 }
 
-/** A typed, framework-free event emitter. Names not declared in `TMap` are allowed and carry `unknown` detail. */
+/**
+ * A typed, framework-free event emitter. Names not declared in `TMap` are allowed and carry `unknown` detail.
+ * @internal Not exported; it appears in the declarations only through `VideoPlayerInstance`'s `on`/`off`/`once`/`fire`.
+ */
 export interface Emitter<TMap, TPlayer> {
 	on<K extends keyof TMap & string>( type: K, handler: EventHandler<TMap, K, TPlayer>, opts?: ListenerOptions ): Dispose
 	on( type: '*', handler: WildcardHandler<TMap, TPlayer>, opts?: ListenerOptions ): Dispose

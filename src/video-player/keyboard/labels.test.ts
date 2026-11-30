@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createLogger } from '../../shared/logger'
+import { DEFAULT_STRINGS } from '../strings'
 import { formatBinding, getAriaKeyShortcuts, getShortcutLabel, toAriaKeyShortcuts } from './labels'
 import { resolveKeyboardOptions } from './resolve'
 import type { KeyboardLayer } from './types'
@@ -7,6 +8,14 @@ import type { KeyboardLayer } from './types'
 const resolve = ( ...layers: KeyboardLayer[] ) => resolveKeyboardOptions( layers, createLogger( () => ( { level: 'silent' } ) ) )
 
 describe( 'formatBinding', () => {
+	it( 'takes Space and the modifier names from the given strings; macOS keeps its symbols', () => {
+		const keyNames = { ...DEFAULT_STRINGS, keySpace: 'स्पेस', keyCtrl: 'कंट्रोल', keyShift: 'शिफ्ट' }
+
+		expect( formatBinding( 'Mod+Shift+k', 'other', keyNames ) ).toBe( 'कंट्रोल+शिफ्ट+K' )
+		expect( formatBinding( ' ', 'mac', keyNames ) ).toBe( 'स्पेस' )
+		expect( formatBinding( 'Mod+k', 'mac', keyNames ) ).toBe( '⌘K' )
+	} )
+
 	it( 'uses symbols without separators on macOS', () => {
 		expect( formatBinding( 'Mod+k', 'mac' ) ).toBe( '⌘K' )
 		expect( formatBinding( 'Ctrl+Alt+Shift+Meta+x', 'mac' ) ).toBe( '⌃⌥⇧⌘X' )

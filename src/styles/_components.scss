@@ -1,27 +1,19 @@
+// Theme tokens (public, mirrored by src/video-player/theme.ts). Only raw values are declared
+// here: a var() inside a :root declaration would resolve on :root and miss a player's inline theme.
 :root {
-  // Global Slider Colors & Theme
-  --infyn8-virtual-slider-track-value-bg: #fff;
-  --infyn8-virtual-slider-track-bg: grey;
-  --infyn8-slider-track-color: #e2e8f0;
-  --infyn8-slider-fill-color: #3b82f6;
-  --infyn8-slider-thumb-color: #ffffff;
-  --infyn8-slider-thumb-border: #3b82f6;
-
-  // Global Slider Dimensions
-  --infyn8-track-height: 3px;
-  --infyn8-thumb-size: 10px;
-
-  // Existing Popper vars
-  --infyn8-popper-bg: rgba(0, 0, 0, 0.7);
-  --infyn8-popper-color: rgba(255, 255, 255, 1);
-
-  --infyn8-button-hover: rgba(200, 200, 200, 0.2);
-  --infyn8-button-color: #fff;
-  --infyn8-button-bg: none;
-
+  --infyn8-text: #fff;
+  --infyn8-text-muted: rgb(200, 200, 200);
+  --infyn8-controls-bg: rgba(0, 0, 0, 0.4);
+  --infyn8-surface-bg: rgba(0, 0, 0, 0.7);
+  --infyn8-hover-bg: rgba(200, 200, 200, 0.2);
   --infyn8-divider: #fff7;
+  --infyn8-radius: 10px;
+  --infyn8-radius-pill: 20px;
+  --infyn8-icon-size: 20px;
 
-  --infyn8-sub-text: rgb(200, 200, 200);
+  --infyn8-slider-track: grey;
+  --infyn8-slider-height: 3px;
+  --infyn8-slider-thumb-size: 10px;
 
   // Minimum touch-primary tap target (applied under (hover: none) and
   // (pointer: coarse) - see that media query below and in video-player.scss).
@@ -30,13 +22,18 @@
   --infyn8-touch-target-size: 44px;
 }
 
+// Not declared above: these follow --infyn8-accent when set, else keep their own default.
+$slider-fill: var(--infyn8-slider-fill, var(--infyn8-accent, #fff));
+$slider-native-fill: var(--infyn8-slider-fill, var(--infyn8-accent, #3b82f6));
+$slider-thumb: var(--infyn8-slider-thumb, var(--infyn8-accent, #ffffff));
+
 @mixin native-slider-thumb-styles {
   -webkit-appearance: none;
   appearance: none;
-  width: var(--infyn8-thumb-size);
-  height: var(--infyn8-thumb-size);
+  width: var(--infyn8-slider-thumb-size);
+  height: var(--infyn8-slider-thumb-size);
   border-radius: 50%;
-  background: var(--infyn8-slider-thumb-color);
+  background: $slider-thumb;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: transform 0.1s ease, background-color 0.1s ease;
@@ -48,9 +45,9 @@
 
 @mixin native-slider-track-styles {
   width: 100%;
-  height: var(--infyn8-track-height);
+  height: var(--infyn8-slider-height);
   background: none;
-  border-radius: calc(var(--infyn8-track-height) / 2);
+  border-radius: calc(var(--infyn8-slider-height) / 2);
   border: none;
   margin-top: 2px;
 }
@@ -68,7 +65,7 @@
     min-height: 4px;
     height: 4px;
     border-radius: 2px;
-    background: var(--infyn8-virtual-slider-track-bg);
+    background: var(--infyn8-slider-track);
     position: absolute;
     width: calc(100% - 10px);
     left: 5px;
@@ -78,12 +75,12 @@
 
     &::after {
       content: "";
-      background: var(--infyn8-virtual-slider-track-value-bg);
+      background: $slider-fill;
       position: absolute;
       left: 0;
       top: 0;
       bottom: 0;
-      width: var(--infyn8-slider-level, 50%);
+      width: var(--infyn8-internal-slider-level, 50%);
     }
   }
 
@@ -107,7 +104,7 @@
 
     &::-webkit-slider-thumb {
       @include native-slider-thumb-styles;
-      margin-top: calc((var(--infyn8-track-height) / 2) - (var(--infyn8-thumb-size) / 2));
+      margin-top: calc((var(--infyn8-slider-height) / 2) - (var(--infyn8-slider-thumb-size) / 2));
     }
 
     &:focus-visible::-webkit-slider-thumb:not(:hover) {
@@ -123,9 +120,9 @@
     }
 
     &::-moz-range-progress {
-      background: var(--infyn8-slider-fill-color);
-      height: var(--infyn8-track-height);
-      border-radius: calc(var(--infyn8-track-height) / 2);
+      background: $slider-native-fill;
+      height: var(--infyn8-slider-height);
+      border-radius: calc(var(--infyn8-slider-height) / 2);
     }
   }
 }
@@ -168,10 +165,10 @@
   .infyn8__menu-button-subtext {
     font-size: 0.7rem;
     font-weight: 300;
-    color: var(--infyn8-sub-text);
+    color: var(--infyn8-text-muted);
   }
   .infyn8__menu-button-value {
-    color: var(--infyn8-sub-text);
+    color: var(--infyn8-text-muted);
     font-size: 0.75rem;
   }
 }
@@ -179,14 +176,14 @@
 .infyn8__menu-button {
   padding: 10px;
   width: 100%;
-  border-radius: 5px;
+  border-radius: calc(var(--infyn8-radius) * 0.5);
   display: flex;
   justify-content: flex-start;
   align-items: center;
   text-align: left;
   background: none;
   border: none;
-  color: var(--infyn8-button-color);
+  color: var(--infyn8-text);
   cursor: pointer;
   height: 40px;
 
@@ -200,20 +197,19 @@
   }
 
   .infyn8__menu-button--selected {
-    background: var(--infyn8-button-hover);
+    background: var(--infyn8-hover-bg);
   }
 
   &:hover {
-    background: var(--infyn8-button-hover);
+    background: var(--infyn8-hover-bg);
   }
 }
 
 // Popper
 .infyn8__popper {
-  background: var(--infyn8-popper-bg);
-  border-radius: 10px;
-  background: var(--infyn8-popper-bg);
-  color: var(--infyn8-popper-color);
+  border-radius: var(--infyn8-radius);
+  background: var(--infyn8-surface-bg);
+  color: var(--infyn8-text);
   width: 50vw;
   max-width: fit-content;
   min-width: 200px;
@@ -240,7 +236,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: white;
+    color: var(--infyn8-text);
 
     &:hover {
       background: none;
@@ -329,8 +325,10 @@
   justify-content: center;
   gap: 2px;
   flex-shrink: 0;
-  background: rgba($color: #000000, $alpha: 0.4);
-  border-radius: 20px;
+  background: var(--infyn8-controls-bg);
+  // Unset by default: the whole declaration drops out, leaving no backdrop-filter.
+  backdrop-filter: blur(var(--infyn8-controls-blur));
+  border-radius: var(--infyn8-radius-pill);
   padding: 2px;
   height: 34px;
 }
@@ -340,11 +338,11 @@
   background: none;
   font-size: 0.875rem;
   cursor: pointer;
-  border-radius: 20px;
+  border-radius: var(--infyn8-radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--infyn8-text);
   padding: 5px;
 }
 
@@ -360,12 +358,12 @@
 }
 
 .infyn8__button:hover {
-  background: rgba(200, 200, 200, 0.2);
+  background: var(--infyn8-hover-bg);
 }
 
 .infyn8__icon {
-  height: 20px;
-  width: 20px;
+  height: var(--infyn8-icon-size);
+  width: var(--infyn8-icon-size);
   stroke-width: 3px;
 }
 
@@ -373,12 +371,26 @@
   fill: currentColor;
 }
 
+// A custom icon (the `icons` option) sits in a span with the icon class; it fills that box.
+span.infyn8__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  > svg,
+  > img {
+    width: 100%;
+    height: 100%;
+  }
+}
+
 // Touch-primary devices: no hover state exists to reveal a hit area, so grow
 // tap targets toward the ~44px minimum instead of relying on mouse precision.
 @media (hover: none) and (pointer: coarse) {
   :root {
-    --infyn8-thumb-size: 20px;
-    --infyn8-track-height: 4px;
+    --infyn8-slider-thumb-size: 20px;
+    --infyn8-slider-height: 4px;
   }
 
   .infyn8__button {
