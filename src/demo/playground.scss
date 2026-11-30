@@ -1,0 +1,211 @@
+.qa {
+	font-family: system-ui, sans-serif;
+	font-size: 14px;
+	color: #18181b;
+	background: #fafafa;
+	min-height: 100vh;
+	padding: 12px;
+
+	h1 { font-size: 18px; }
+	h2 { font-size: 15px; margin-bottom: 8px; }
+	h3 { font-size: 13px; margin-bottom: 4px; }
+	small { font-weight: normal; color: #71717a; margin-left: 6px; }
+
+	button, select, input[type='number'], input[type='search'] {
+		font: inherit;
+		padding: 6px 10px;
+		border: 1px solid #d4d4d8;
+		border-radius: 6px;
+		background: #fff;
+		min-height: 36px;
+	}
+
+	button { cursor: pointer; }
+	button:disabled { opacity: 0.5; cursor: default; }
+}
+
+.qa-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px 12px;
+	margin-bottom: 12px;
+}
+
+.qa-muted { color: #71717a; }
+
+.qa-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 360px;
+	gap: 12px;
+	align-items: start;
+}
+
+.qa-main, .qa-side {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.qa-card {
+	background: #fff;
+	border: 1px solid #e4e4e7;
+	border-radius: 8px;
+	padding: 12px;
+}
+
+.qa-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.qa-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.qa-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+
+	> span:first-child { font-size: 12px; color: #52525b; }
+	select, input[type='number'] { width: 100%; }
+}
+
+.qa-toggles {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px 8px;
+	margin-bottom: 10px;
+}
+
+.qa-toggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+
+	input { width: 18px; height: 18px; flex-shrink: 0; }
+}
+
+.qa-players {
+	display: grid;
+	gap: 12px;
+
+	&--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.qa-player { min-width: 0; }
+
+.qa-player__label {
+	font-size: 12px;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.qa-log {
+	list-style: none;
+	max-height: 320px;
+	overflow-y: auto;
+	margin-top: 8px;
+	padding: 8px;
+	font: 12px/1.5 ui-monospace, monospace;
+	background: #f4f4f5;
+	border-radius: 6px;
+
+	li { padding: 2px 0; border-bottom: 1px solid #e4e4e7; overflow-wrap: anywhere; }
+}
+
+.qa-states {
+	display: grid;
+	gap: 8px;
+
+	&--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.qa-state {
+	max-height: 420px;
+	overflow: auto;
+	margin: 0;
+	padding: 8px;
+	font: 11px/1.4 ui-monospace, monospace;
+	background: #f4f4f5;
+	border-radius: 6px;
+}
+
+// Component overrides under test.
+.qa-spinner {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: rgba(124, 58, 237, 0.9);
+	color: #fff;
+	font-size: 13px;
+	pointer-events: none;
+}
+
+.qa-spinner__dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #fff;
+	animation: qa-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes qa-pulse {
+	from { opacity: 0.2; }
+	to { opacity: 1; }
+}
+
+.qa-error-overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 16px;
+	background: repeating-linear-gradient(45deg, #450a0a, #450a0a 12px, #7f1d1d 12px, #7f1d1d 24px);
+	color: #fff;
+	text-align: center;
+
+	button { color: #18181b; }
+}
+
+.qa-custom-bar {
+	position: absolute;
+	inset: auto 0 0 0;
+	padding: 4px 12px;
+	background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+}
+
+.qa-custom-bar__row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+@media (max-width: 900px) {
+	.qa { padding: 8px; }
+	.qa-layout { grid-template-columns: minmax(0, 1fr); }
+	// One column on a phone: players, then setup and state, then the event log.
+	.qa-main { display: contents; }
+	.qa-side { order: 1; }
+	.qa-main > .qa-card { order: 2; }
+}
+
+@media (max-width: 600px) {
+	.qa-players--two, .qa-states--two, .qa-grid, .qa-toggles { grid-template-columns: minmax(0, 1fr); }
+}

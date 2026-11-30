@@ -1,0 +1,71 @@
+import type { TimelineChapter } from '../types/video-player/player.types'
+
+const ED = '/test-files/video/Elephants Dream'
+
+export interface SourceTrack {
+	kind: 'subtitles' | 'chapters'
+	src: string
+	srcLang: string
+	label: string
+	default?: boolean
+}
+
+export interface SourcePreset {
+	id: string
+	label: string
+	src: string
+	/** `<track>` children. The chapters track is dropped while the locked-chapter toggle is on. */
+	tracks?: SourceTrack[]
+	/** Passed as `timelineData.chapters` while the locked-chapter toggle is on; the second chapter gets `playable: false`. */
+	chapters?: TimelineChapter[]
+	note?: string
+}
+
+export const SOURCE_PRESETS: readonly SourcePreset[] = [
+	{
+		id: 'mp4',
+		label: 'MP4 + captions + chapters VTT',
+		src: `${ED}/ed_1024.mp4`,
+		tracks: [
+			{ kind: 'subtitles', src: `${ED}/subtitles/en.vtt`, srcLang: 'en', label: 'English', default: true },
+			{ kind: 'subtitles', src: `${ED}/subtitles/fr.vtt`, srcLang: 'fr', label: 'French' },
+			{ kind: 'subtitles', src: `${ED}/subtitles/hi.vtt`, srcLang: 'hi', label: 'Hindi' },
+			{ kind: 'chapters', src: `${ED}/chapters/chapters.vtt`, srcLang: 'en', label: 'Chapters', default: true },
+		],
+		chapters: [
+			{ id: 'ch-1', title: 'Introduction', startTime: 0, endTime: 10 },
+			{ id: 'ch-2', title: 'Locked: Zustand store', startTime: 10, endTime: 30 },
+			{ id: 'ch-3', title: 'Props vs children', startTime: 30, endTime: 40 },
+			{ id: 'ch-4', title: 'Subtitle selector', startTime: 40, endTime: 60 },
+			{ id: 'ch-5', title: 'The rest', startTime: 60, endTime: 653 },
+		],
+	},
+	{
+		id: 'hls',
+		label: 'HLS multi-quality (Mux)',
+		src: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+		chapters: [
+			{ id: 'h-1', title: 'Opening', startTime: 0, endTime: 60 },
+			{ id: 'h-2', title: 'Locked middle', startTime: 60, endTime: 180 },
+			{ id: 'h-3', title: 'Ending', startTime: 180, endTime: 596 },
+		],
+	},
+	{
+		id: 'live',
+		label: 'Live HLS (Akamai test stream)',
+		src: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
+		note: 'Public test stream; it may be offline.',
+	},
+	{
+		id: 'broken',
+		label: 'Broken URL (error)',
+		src: '/test-files/video/does-not-exist.mp4',
+	},
+	{
+		id: 'short',
+		label: 'Very short clip (4 s)',
+		src: '/test-files/video/short/ed_4s.mp4',
+	},
+]
+
+export const findPreset = ( id: string ): SourcePreset => SOURCE_PRESETS.find( ( preset ) => preset.id === id ) ?? SOURCE_PRESETS[0]

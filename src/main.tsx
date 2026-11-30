@@ -1,12 +1,8 @@
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 
 import './styles/global.scss'
 import './styles/video-player.scss'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// No StrictMode here: the playground toggles it around the players.
+createRoot(document.getElementById('root')!).render(<App />);
