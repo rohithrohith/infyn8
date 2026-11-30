@@ -6,5 +6,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'demo-dist',
+    rollupOptions: {
+      input: {
+        playground: 'index.html',
+        plain: 'plain.html',
+      },
+    },
   },
 })
