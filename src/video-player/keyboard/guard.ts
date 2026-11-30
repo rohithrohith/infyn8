@@ -4,6 +4,12 @@ import type { ResolvedCustomKeyboardAction } from './types'
 /** Marks the shortcuts overlay, the one dialog inside which arrows, Enter, Space and Escape still reach shortcuts. */
 export const SHORTCUTS_OVERLAY_ATTRIBUTE = 'data-infyn8-shortcuts'
 
+/**
+ * Marks the area over the video. It is a `role="button"` for pointer users and screen readers, but Space and the
+ * other keys pressed on it (it takes focus when the video is clicked) go to the shortcuts, so they stay rebindable.
+ */
+export const INTERACTION_AREA_ATTRIBUTE = 'data-infyn8-interaction-area'
+
 /** Why a key press does not run a shortcut. Only `'repeat'` is still the player's key, so its default is still prevented. */
 export type IgnoreReason = 'prevented' | 'composing' | 'editable' | 'slider' | 'menu' | 'button' | 'repeat' | 'modifier'
 
@@ -32,7 +38,10 @@ const isInMenu = ( target: Element ): boolean => {
 	return container !== null && !container.hasAttribute( SHORTCUTS_OVERLAY_ATTRIBUTE )
 }
 
-const isButton = ( target: Element ): boolean => target.closest( 'button, [role=button]' ) !== null
+const isButton = ( target: Element ): boolean => {
+	const button = target.closest( 'button, [role=button]' )
+	return button !== null && !button.hasAttribute( INTERACTION_AREA_ATTRIBUTE )
+}
 
 const blocksRepeat = ( action: GuardedAction ): boolean => typeof action === 'string' ? TOGGLE_ACTIONS.has( action ) : !action.repeat
 

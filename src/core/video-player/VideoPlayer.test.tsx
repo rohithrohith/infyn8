@@ -7,6 +7,7 @@ import type { TimelineChapter, TimelineEvent } from '../../types/video-player/pl
 import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
+import { INTERACTION_AREA_ATTRIBUTE } from '../../video-player/keyboard/guard'
 import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps, type VideoPlayerTheme } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
@@ -702,7 +703,7 @@ describe( '<VideoPlayer>', () => {
 			const { video, player } = renderPlayer()
 			const root = rootOf( player() )
 			fire( video, 'play' )
-			const area = partOf( root, '[data-infyn8-interaction-area]' )
+			const area = partOf( root, `[${INTERACTION_AREA_ATTRIBUTE}]` )
 			// A single tap is confirmed once the 300ms double-tap window has passed.
 			const tap = () => {
 				fireEvent.pointerDown( area, { pointerType: 'touch' } )
@@ -1075,6 +1076,40 @@ describe( '<VideoPlayer>', () => {
 			act( () => screen.getByRole( 'button', { name: 'Play' } ).focus() )
 
 			await user.keyboard( ' ' )
+
+			expect( video.paused ).toBe( false )
+		} )
+
+		it( 'Space on the video area (focused by clicking the video) toggles play', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( false )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( true )
+		} )
+
+		it( 'keys on the video area follow the togglePlay bindings', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused( { keyboard: { bindings: { togglePlay: 'p' } } } )
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( true )
+
+			await user.keyboard( 'p' )
+			expect( video.paused ).toBe( false )
+		} )
+
+		it( 'a held Space on the video area toggles play once', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( '{ >3/}' )
 
 			expect( video.paused ).toBe( false )
 		} )

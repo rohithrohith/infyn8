@@ -11,6 +11,7 @@ import { isTouchDevice } from '../core/useIsTouchDevice'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
 import { detectPlatform } from '../video-player/keyboard/binding'
 import { handleKeyboardEvent } from '../video-player/keyboard/dispatcher'
+import { INTERACTION_AREA_ATTRIBUTE } from '../video-player/keyboard/guard'
 import { createLogger, type LoggerOptions } from '../shared/logger'
 import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
@@ -1085,7 +1086,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					// elsewhere (timeline, control bar) keep this ambient
 					// reveal/keep-alive behavior unchanged, e.g. so a scrub drag
 					// doesn't let the 5s timer hide controls mid-gesture.
-					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( '[data-infyn8-interaction-area]' ) ) {
+					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( `[${INTERACTION_AREA_ATTRIBUTE}]` ) ) {
 						return
 					}
 

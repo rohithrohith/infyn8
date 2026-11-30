@@ -10,7 +10,10 @@
 	h2 { font-size: 15px; margin-bottom: 8px; }
 	h3 { font-size: 13px; margin-bottom: 4px; }
 	small { font-weight: normal; color: #71717a; margin-left: 6px; }
+}
 
+// Scoped to the cards: these must never reach the player's own buttons.
+.qa-card {
 	button, select, input[type='number'], input[type='search'] {
 		font: inherit;
 		padding: 6px 10px;
