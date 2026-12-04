@@ -24,7 +24,7 @@
   --infyn8-caption-color: #fff;
   --infyn8-caption-size: 14px;
   --infyn8-caption-padding: 2px 5px;
-  --infyn8-caption-font-family: "'sans-serif'";
+  --infyn8-caption-font-family: sans-serif;
   --infyn8-caption-bg-opacity: 0.75;
   --infyn8-caption-opacity: 1;
 }
@@ -55,7 +55,7 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
       font-family: var(--infyn8-caption-font-family, sans-serif);
       font-size: var(--infyn8-caption-size, 1rem);
       background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
-      color: var(--infyn8-caption-color, #fff);
+      color: color-mix(in srgb, var(--infyn8-caption-color, #fff) calc(var(--infyn8-caption-opacity, 1) * 100%), transparent);
     }
   }
 
@@ -780,12 +780,11 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 
   .infyn8__captions-text {
     background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
-    color: var(--infyn8-caption-color, #ffffff);
+    color: color-mix(in srgb, var(--infyn8-caption-color, #ffffff) calc(var(--infyn8-caption-opacity, 1) * 100%), transparent);
     padding: var(--infyn8-caption-padding, 6px 16px);
-    font-family: var(--infyn8-caption-font-family, "sans-serif");
+    font-family: var(--infyn8-caption-font-family, sans-serif);
     border-radius: 4px;
     font-size: var(--infyn8-caption-size, 18px);
-    font-family: sans-serif;
     margin-top: 4px;
     // box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
     word-wrap: break-word;
