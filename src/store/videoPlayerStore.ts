@@ -486,7 +486,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				videoElement.volume = volume
 				videoElement.muted = volume === 0
 				set( { lastVolume: volume } )
+				// The start point counts as watched, so the forward seek restriction doesn't undo it.
 				if ( defaults?.start ) {
+					set( { maxTimeWatched: Math.max( get().maxTimeWatched, defaults.start ) } )
 					videoElement.currentTime = defaults?.start || 0
 				} else if ( typeof defaults?.start_percent === 'number' ) {
 					let startTime = ( ( defaults?.start_percent ?? 0 ) / 100 ) * videoElement.duration
@@ -494,6 +496,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						startTime -= 10
 						startTime = startTime < 0 ? 0 : startTime
 					}
+					set( { maxTimeWatched: Math.max( get().maxTimeWatched, startTime ) } )
 					videoElement.currentTime = startTime
 				}
 			},

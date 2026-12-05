@@ -18,9 +18,10 @@ export type MediaState = {
 	duration: number
 	paused: boolean
 	readyState: number
+	seeking: boolean
 }
 
-const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0 } )
+const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0, seeking: false } )
 
 const states = new WeakMap<HTMLMediaElement, MediaState>()
 
@@ -139,7 +140,7 @@ const textTracksOf = ( media: HTMLMediaElement ): StubTextTrackList => {
 	return list
 }
 
-const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'textTracks', 'addTextTrack'] as const
+const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'textTracks', 'addTextTrack'] as const
 
 const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 	configurable: true,
@@ -193,6 +194,7 @@ export const installMediaStubs = (): ( () => void ) => {
 		duration: stateAccessor( 'duration' ),
 		paused: stateAccessor( 'paused' ),
 		readyState: stateAccessor( 'readyState' ),
+		seeking: stateAccessor( 'seeking' ),
 		textTracks: {
 			configurable: true,
 			get( this: HTMLMediaElement ) {

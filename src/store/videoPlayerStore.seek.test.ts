@@ -110,13 +110,13 @@ describe( 'video player seek actions', () => {
 			expect( video.currentTime ).toBe( 10 )
 		} )
 
-		it( 'ignore the forward restriction, which is for the timeline only', () => {
+		it( 'stop at the furthest point watched too', () => {
 			store.setState( { options: { seekingforward: false }, maxTimeWatched: 10 } )
 
 			actions().seekPlusTen( 1, 'keyboard' )
 
-			expect( beforeSeek[0].detail ).toMatchObject( { to: 20, requestedTo: 20 } )
-			expect( video.currentTime ).toBe( 20 )
+			expect( beforeSeek[0].detail ).toMatchObject( { to: 10, requestedTo: 20 } )
+			expect( video.currentTime ).toBe( 10 )
 		} )
 	} )
 

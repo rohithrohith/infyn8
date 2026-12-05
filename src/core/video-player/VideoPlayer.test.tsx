@@ -274,6 +274,76 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'forward seek restriction', () => {
+		const restricted = { options: { seekingforward: false } }
+
+		// A seek the player didn't start, e.g. from the PiP window or the native controls.
+		const externalSeek = ( video: HTMLVideoElement, time: number ) => {
+			setMediaState( video, { currentTime: time } )
+			fire( video, 'seeking' )
+		}
+
+		it( 'undoes an outside seek past the furthest point watched', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 80 )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'a timeupdate during the seek does not raise the furthest point watched', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			setMediaState( video, { seeking: true } )
+			timeUpdate( video, 80 )
+			fire( video, 'seeking' )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'leaves outside seeks backward alone', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 5 )
+
+			expect( video.currentTime ).toBe( 5 )
+		} )
+
+		it( 'leaves outside seeks alone when forward seeking is allowed', () => {
+			const { video } = renderPlayer()
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 80 )
+
+			expect( video.currentTime ).toBe( 80 )
+		} )
+
+		it( 'caps seekTo() from the API too', () => {
+			const { video, player } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			act( () => player().seekTo( 60 ) )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'starts at defaults.start and keeps it', () => {
+			const { video } = renderPlayer( { ...restricted, defaults: { start: 30 } } )
+			loadMedia( video )
+			fire( video, 'seeking' )
+
+			expect( video.currentTime ).toBe( 30 )
+		} )
+	} )
+
 	describe( 'two players on one page', () => {
 		const renderTwo = ( a: Partial<VideoPlayerProps> = {}, b: Partial<VideoPlayerProps> = {} ) => {
 			const refA: PlayerRef = createRef()
