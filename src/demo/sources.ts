@@ -1,4 +1,5 @@
 import type { TimelineChapter, TimelineEvent } from '../types/video-player/player.types'
+import type { VideoPlayerPreviewOptions } from '../video-player'
 
 const ED = '/test-files/video/Elephants Dream'
 
@@ -19,6 +20,8 @@ export interface SourcePreset {
 	/** Passed as `timelineData.chapters` while the locked-chapter toggle is on; the second chapter gets `playable: false`. */
 	chapters?: TimelineChapter[]
 	events?: TimelineEvent[]
+	/** Passed as `preview` while the timeline-preview toggle is on. */
+	preview?: VideoPlayerPreviewOptions
 	note?: string
 }
 
@@ -65,7 +68,9 @@ export const SOURCE_PRESETS: readonly SourcePreset[] = [
 			{ id: 'ch-4', title: 'Subtitle selector', startTime: 190, endTime: 250 },
 			{ id: 'ch-5', title: 'The rest', startTime: 250, endTime: 653 },
 		],
-		events: timelineEvents
+		events: timelineEvents,
+		// 20 x 17 tiles of 160 x 90 px, one every 2 s: the preview defaults, so only the source is needed.
+		preview: { variant: 'spritesheet', src: `${ED}/preview/spritesheet.jpg` },
 	},
 	{
 		id: 'hls',

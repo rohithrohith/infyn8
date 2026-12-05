@@ -169,6 +169,7 @@ interface CustomVideoPlayerProps {
 	/** Keyboard shortcuts; layered over configurePlayer(). `false` disables them. */
 	keyboard?: boolean | KeyboardOptions
 	seekStep?: number
+	/** Thumbnails above the timeline while hovering or seeking; layered over configurePlayer() per field. */
 	preview?: Partial<TimelinePreviewProps>
 	/** Ms of inactivity before the controls hide; overrides configurePlayer(). Default 5000, `0` never hides them. */
 	controlsHideDelay?: number

@@ -401,6 +401,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const keyboardChanged = !previous || previous.config.keyboard !== config.keyboard || previous.props.keyboard !== props.keyboard
 
 				const { chapters, events } = props.timelineData ?? {}
+				const preview = { ...config.preview, ...props.preview }
 				const classes = mergeClasses( config.classes, props.classes )
 				const layout = layerLayouts( config.layout, props.layout )
 				for ( const problem of findLayoutProblems( layout ) ) {
@@ -418,7 +419,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					seekStep: props.seekStep ?? config.seekStep,
 					controlsHideDelay: props.controlsHideDelay ?? config.controlsHideDelay,
 					castEnabled: props.cast ?? config.cast,
-					previewConfig: props.preview ?? null,
+					previewConfig: Object.keys( preview ).length ? preview : null,
 					layout,
 					playbackRateOptions: config.playbackRateOptions,
 					_timelineChapters: Array.isArray( chapters ) ? chapters : EMPTY_ARRAY,

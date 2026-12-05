@@ -9,6 +9,7 @@ import { layerComponents, type VideoPlayerComponents } from '../video-player/com
 import { DEFAULT_VIDEO_PLAYER_CLASSES } from '../constants/defaults'
 import { mergeClasses } from '../utilities/mergers'
 import { mergeKeyboardLayers } from '../video-player/keyboard/resolve'
+import type { TimelinePreviewProps } from '../components/video-player/timeline/TimelinePreviewContainer'
 
 export interface ResolvedPlayerConfig {
 	classes: VideoPlayerClasses
@@ -30,6 +31,7 @@ export interface ResolvedPlayerConfig {
 	layout: VideoPlayerLayout
 	controlsHideDelay: number
 	cast: boolean
+	preview: TimelinePreviewProps | null
 }
 
 export interface PlayerConfig {
@@ -58,6 +60,8 @@ export interface PlayerConfig {
 	controlsHideDelay?: number
 	/** Shows the Cast button and loads Google's Cast sender SDK. Off by default. */
 	cast?: boolean
+	/** Timeline hover thumbnails for every player. Repeated calls replace it; the `preview` prop layers over it per field. */
+	preview?: TimelinePreviewProps
 }
 
 const BUILT_IN_OPTIONS: VideoPlayerOptions = {
@@ -158,5 +162,6 @@ function resolvePlayerConfig (): ResolvedPlayerConfig {
 		layout: layerLayouts( DEFAULT_LAYOUT, configuredPlayerConfig.layout ),
 		controlsHideDelay: configuredPlayerConfig.controlsHideDelay ?? BUILT_IN_CONTROLS_HIDE_DELAY,
 		cast: configuredPlayerConfig.cast ?? false,
+		preview: configuredPlayerConfig.preview ?? null,
 	}
 }

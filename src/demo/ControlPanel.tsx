@@ -84,6 +84,7 @@ export function ControlPanel ( { config, onChange, onRemount, onReset }: Control
 				<Toggle label="Cast" checked={config.cast} onChange={( cast ) => onChange( { cast } )} />
 				<Toggle label="Hindi strings" checked={config.hindi} onChange={( hindi ) => onChange( { hindi } )} />
 				<Toggle label="Custom spinner + error overlay" checked={config.customComponents} onChange={( customComponents ) => onChange( { customComponents } )} />
+				<Toggle label="Timeline preview (MP4)" checked={config.timelinePreview} onChange={( timelinePreview ) => onChange( { timelinePreview } )} />
 				<Toggle label="Locked chapter (2nd)" checked={config.lockedChapter} onChange={( lockedChapter ) => onChange( { lockedChapter } )} />
 				<Toggle label="Restrict seeking forward" checked={config.restrictSeekForward} onChange={( restrictSeekForward ) => onChange( { restrictSeekForward } )} />
 				<Toggle label="Two players" checked={config.sideBySide} onChange={( sideBySide ) => onChange( { sideBySide } )} />

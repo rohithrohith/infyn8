@@ -19,6 +19,7 @@ export interface PlaygroundConfig {
 	customComponents: boolean
 	logLevel: LogLevel
 	lockedChapter: boolean
+	timelinePreview: boolean
 	restrictSeekForward: boolean
 	sideBySide: boolean
 	strictMode: boolean
@@ -36,6 +37,7 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	customComponents: false,
 	logLevel: 'warn',
 	lockedChapter: false,
+	timelinePreview: true,
 	restrictSeekForward: false,
 	sideBySide: false,
 	strictMode: true
@@ -88,6 +90,7 @@ export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProp
 		components: config.customComponents ? QA_COMPONENTS : undefined,
 		logger: { level: config.logLevel },
 		timelineData: { chapters: lockedChapters ? lockedChapters : preset.chapters, events: preset.events },
+		preview: config.timelinePreview ? preset.preview : undefined,
 		options: config.restrictSeekForward ? { seekingforward: false } : undefined,
 	}
 }

@@ -24,12 +24,13 @@ configurePlayer( { seekStep: 5, controlsHideDelay: 3000 } )
 <VideoPlayer src="/video.mp4" controlsHideDelay={0} />
 ```
 
-Object settings (`options`, `editOptions`, `defaults`, `classes`, `theme`,
+Object settings (`options`, `editOptions`, `defaults`, [`preview`](./quick-start.mdx#timeline-preview), `classes`, `theme`,
 [`icons`](./icons.md), [`strings`](./translations.md), [`components`](./components.md), `keyboard`) merge key by key, so a prop only overrides the keys it sets. Repeated
 `configurePlayer()` calls merge the same way. `classes` differs in one way: the prop's classes
 are added to the `configurePlayer()` ones and the defaults instead of replacing them (see
 [Class names](./theming.mdx#class-names)). [`layout`](./layout.md) merges its `enabled` flags
-the same way, but each control group it sets replaces the one below it.
+the same way, but each control group it sets replaces the one below it. A repeated
+`configurePlayer()` call replaces `preview` as a whole instead of merging it.
 
 ## Changes apply live
 
