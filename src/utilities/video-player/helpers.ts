@@ -91,7 +91,7 @@ export const _resolveChapterPlayableState = ( chapters: TimelineChapter[], time:
 }
 
 export const getSpritesheetThumbnailStyle = ( time: number, config: Partial<TimelinePreviewProps> ): CSSProperties | null => {
-    if ( config.variant === 'native' || !config.src ) return null
+    if ( config.variant !== 'spritesheet' || !config.src ) return null
 
     const {
         src,

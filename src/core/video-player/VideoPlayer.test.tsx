@@ -1534,6 +1534,22 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'timeline preview in the chapters list', () => {
+		it( 'shows spritesheet tiles only for the spritesheet variant', async () => {
+			const user = userEvent.setup()
+			const chapters: TimelineChapter[] = [{ id: 'intro', title: 'Intro', startTime: 0, endTime: 100 }]
+			const { video, rerenderWith } = renderPlayer( { timelineData: { chapters }, preview: { src: 'movie.mp4' } } )
+			loadMedia( video )
+
+			await user.click( screen.getByRole( 'button', { name: /^Chapters/ } ) )
+			const item = () => within( screen.getByRole( 'dialog', { name: 'Chapters' } ) ).getByText( 'Intro' ).closest( '.infyn8__chapters-list-item' )!
+			expect( item().querySelector( '.infyn8__chapters-list-item-thumbnail' ) ).toBeNull()
+
+			rerenderWith( { timelineData: { chapters }, preview: { variant: 'spritesheet', src: 'sheet.jpg' } } )
+			expect( item().querySelector( '.infyn8__chapters-list-item-thumbnail' ) ).toHaveStyle( { backgroundImage: 'url("sheet.jpg")' } )
+		} )
+	} )
+
 	describe( 'empty src attributes', () => {
 		it( 'renders no preview video until the preview prop gives it a source', () => {
 			const { container, rerenderWith } = renderPlayer()
