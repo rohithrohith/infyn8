@@ -38,6 +38,35 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
   font-family: var(--infyn8-font-family);
 }
 
+// The root is what goes fullscreen (unless `fullscreenElement` is set): fill the screen and
+// letterbox the video, so the controls sit at the screen's bottom edge. Not `[data-fullscreen]`,
+// which is also set when a consumer's own element is fullscreen and lays the player out itself.
+@mixin fullscreen-layout {
+  display: flex;
+  flex-direction: column;
+  background: #000;
+
+  > .infyn8__wrapper {
+    flex: 1;
+    min-height: 0;
+    background: #000;
+  }
+
+  .infyn8__video {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+// Separate rules: a selector list with an unsupported pseudo-class is dropped whole.
+.infyn8:fullscreen {
+  @include fullscreen-layout;
+}
+
+.infyn8:-webkit-full-screen {
+  @include fullscreen-layout;
+}
+
 .infyn8__wrapper {
   position: relative;
   user-select: none;

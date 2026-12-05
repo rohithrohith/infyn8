@@ -409,7 +409,7 @@ page style independently. These attributes are part of the public styling API.
 | `data-buffering` | The player is waiting for data: from load until it can play, and from a `waiting` event until playback resumes. |
 | `data-ended` | Playback reached the end. Removed when playback restarts or the viewer seeks back. |
 | `data-seeking` | The viewer is scrubbing the timeline or dragging a timeline event. Not set for keyboard or programmatic seeks. |
-| `data-fullscreen` | This player is in fullscreen. |
+| `data-fullscreen` | This player is in fullscreen. When the player itself is the fullscreen element, the built-in styles make the video fill the screen (letterboxed on black) with the controls at the screen's bottom edge; `panel` content stays below the video. |
 | `data-pip` | The video is in picture-in-picture. |
 | `data-captions` | Captions are turned on. |
 | `data-controls-visible` | The controls are shown. See [Controls auto-hide](#controls-auto-hide). |
