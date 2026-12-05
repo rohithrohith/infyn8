@@ -398,6 +398,12 @@ span.infyn8__icon {
     min-height: var(--infyn8-touch-target-size);
   }
 
+  // A narrow bar has no room for 44px buttons, so they shrink to 36px there.
+  :where([data-narrow]) .infyn8__button {
+    min-width: min(var(--infyn8-touch-target-size), 36px);
+    min-height: min(var(--infyn8-touch-target-size), 36px);
+  }
+
   .infyn8__menu-button {
     height: var(--infyn8-touch-target-size);
   }
@@ -423,16 +429,15 @@ span.infyn8__icon {
   // transform: translate(-50%, -50%);
 }
 
-// Media
-@media (max-width: 600px) {
-  .infyn8__button--icon .infyn8__icon {
-    font-size: 0.75rem;
-    width: 15px;
-    height: 15px;
-  }
-  .infyn8__button {
-    font-size: 0.75rem;
-  }
+// Narrow player (below layout.narrow.breakpoint), whatever the screen size. :where() keeps the
+// specificity of a plain class selector, so the centered play button keeps its larger icon.
+:where([data-narrow]) .infyn8__button .infyn8__icon {
+  font-size: 0.75rem;
+  width: 15px;
+  height: 15px;
+}
+:where([data-narrow]) .infyn8__button {
+  font-size: 0.75rem;
 }
 
 // Key frames

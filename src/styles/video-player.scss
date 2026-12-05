@@ -828,9 +828,28 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 @media (hover: none) and (pointer: coarse) {
   // The touch target size plus the pill's own 2px top/bottom padding, so
   // the button doesn't overflow the pill and trigger its `overflow: auto`
-  // scrollbar (the pill's padding is declared above, at :447).
-  .infyn8__control-bar .infyn8__control-btns-group {
+  // scrollbar (the pill's padding is declared in _components.scss).
+  // Every pill: the bottom bar, the top bar and the top-right row.
+  .infyn8__control-btns-group {
     height: calc(var(--infyn8-touch-target-size) + 4px);
+  }
+
+  :where([data-narrow]) .infyn8__control-btns-group {
+    height: calc(min(var(--infyn8-touch-target-size), 36px) + 4px);
+  }
+
+  // Tighter than the desktop spacing, so the larger buttons still fit side by side.
+  .infyn8__control-bar,
+  .infyn8__control-bar-top {
+    gap: 8px;
+  }
+
+  .infyn8__control-bar .infyn8__controls--left,
+  .infyn8__control-bar .infyn8__controls--right,
+  .infyn8__control-bar-top .infyn8__controls-top--left,
+  .infyn8__control-bar-top .infyn8__controls-top--right,
+  .infyn8__top-right-controls {
+    gap: 4px;
   }
 
   .infyn8__chapters-list-item,

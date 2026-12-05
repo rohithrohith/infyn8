@@ -87,8 +87,8 @@ use `!important`.
 | `radius` | `--infyn8-radius` | `10px` | Menus and the shortcuts dialog. Smaller corners scale with it: the speed menu (0.8×), chapter and transcript rows (0.6×), menu items (0.5×), and keys, the timeline and preview cards (0.4×) |
 | `radiusPill` | `--infyn8-radius-pill` | `20px` | Buttons, button groups, the volume control |
 | `fontFamily` | `--infyn8-font-family` | unset (inherited) | The player root. Native `<button>`s keep the browser's button font |
-| `iconSize` | `--infyn8-icon-size` | `20px` | Control icons (`15px` on screens narrower than 600px) |
-| `touchTargetSize` | `--infyn8-touch-target-size` | `44px` | Minimum button and menu row size on touch devices |
+| `iconSize` | `--infyn8-icon-size` | `20px` | Control icons (`15px` while the player is narrow, see [Layout](./layout.md)) |
+| `touchTargetSize` | `--infyn8-touch-target-size` | `44px` | Minimum button and menu row size on touch devices (bar buttons use at most `36px` while the player is narrow) |
 | `controlsPaddingX` | `--infyn8-controls-padding-x` | `10px` | Horizontal padding of the controls |
 | `controlsPaddingY` | `--infyn8-controls-padding-y` | `5px` | Vertical padding of the controls |
 | `timelineHeight` | `--infyn8-timeline-height` | `4px` | Timeline bar at rest |
@@ -240,8 +240,8 @@ Top-level keys:
 | Key | Default class | Element |
 | --- | --- | --- |
 | `buttons.centeredPlayPauseBtn` | `infyn8__button infyn8__centered-play-pause-btn` | Big play/pause button over the video. |
-| `buttons.iconButton` | `infyn8__button infyn8__button--icon` | Round icon button. |
-| `buttons.stretchedIconButton` | `infyn8__button infyn8__button--stretched` | Icon button that stretches to its content. |
+| `buttons.iconButton` | `infyn8__button infyn8__button--icon` | Round icon button. Every built-in icon-only control uses it. |
+| `buttons.stretchedIconButton` | `infyn8__button infyn8__button--stretched` | Icon button that stretches to its content, for custom buttons with an icon and a label (`variant="stretched"`). No built-in control uses it. |
 | `buttons.button` | `infyn8__button infyn8__button--text infyn8__button--stretched` | Text button. |
 
 **`volumeController`**: Volume control.

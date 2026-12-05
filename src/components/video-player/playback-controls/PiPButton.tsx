@@ -37,7 +37,6 @@ const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             icon={icons.pip}
             onClick={handlePiPToggle}
             aria-label={strings.pictureInPicture}

@@ -1607,6 +1607,18 @@ describe( '<VideoPlayer>', () => {
 			expect( dialog ).toHaveClass( 'infyn8__popper-wrapper', 'my-menu', 'infyn8__chapters-popper' )
 			expect( within( dialog ).getByText( 'Intro' ).closest( '.infyn8__chapters-list-item' ) ).toHaveClass( 'my-chapter' )
 		} )
+
+		it( 'gives every built-in icon button the iconButton class, once', () => {
+			const { video, container } = renderPlayer( { classes: { buttons: { iconButton: 'my-icon-button' } } } )
+			loadMedia( video )
+
+			const iconButtons = [...container.querySelectorAll<HTMLButtonElement>( '.infyn8__control-bar button, .infyn8__top-right-controls button' )]
+				.filter( ( button ) => !button.classList.contains( 'infyn8__button--text' ) )
+			expect( iconButtons.map( ( button ) => button.getAttribute( 'aria-label' ) ) ).toEqual( expect.arrayContaining( ['Play', 'Mute', 'Settings', 'Enter fullscreen'] ) )
+			for ( const button of iconButtons ) {
+				expect( button.className, button.getAttribute( 'aria-label' ) ?? '' ).toBe( 'infyn8__button infyn8__button--icon my-icon-button' )
+			}
+		} )
 	} )
 
 	describe( 'icons', () => {

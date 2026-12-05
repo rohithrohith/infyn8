@@ -73,7 +73,6 @@ export default function PlaybackRateMenu ( { variant = 'icon-button', onNavigate
 
             <div ref={controllerRef}>
                 <VideoPlayerButton
-                    variant="stretched"
                     icon={icons.playbackSpeed}
                     onClick={togglePopper}
                     aria-label={strings.playbackSpeed}

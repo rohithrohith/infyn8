@@ -69,7 +69,6 @@ export default function CaptionsButton ( { variant = 'switch-toggle', onNavigate
                     shortcutAction={isPopper ? undefined : 'toggleCaptions'}
                     icon={areCaptionsEnabled ? icons.captions : icons.captionsOff}
                     onClick={() => isPopper ? setDialogOpen( p => !p ) : toggleCaptions()}
-                    variant="stretched"
                 />
             </div>
 

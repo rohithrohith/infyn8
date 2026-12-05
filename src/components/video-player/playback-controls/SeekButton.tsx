@@ -39,7 +39,6 @@ export default function SeekButton ( { direction, variant = 'icon-button', onSel
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             icon={icons[action]}
             onClick={seek}
             aria-label={formatPlayerString( strings, action, { seconds: seekStep } )}

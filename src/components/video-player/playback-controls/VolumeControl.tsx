@@ -24,7 +24,7 @@ export default function VolumeControl () {
     const { setVolume, toggleMute } = actions
 
     const mergedContainerClassName = [classes.volumeController.root].join( " " )
-    const mergedButtonClassName = [classes.buttons.iconButton, classes.buttons.stretchedIconButton].join( " " )
+    const mergedButtonClassName = classes.buttons.iconButton
 
     const handleVolumeUpdate = ( value: number ) => {
         setVolume( +value / 100 )

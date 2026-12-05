@@ -120,7 +120,6 @@ export default function SettingsMenu () {
             <VideoPlayerButton
                 icon={icons.settings}
                 onClick={handlePopperOpen}
-                variant='stretched'
                 ref={settingsButtonRef}
                 aria-label={strings.settings}
                 aria-haspopup="dialog"

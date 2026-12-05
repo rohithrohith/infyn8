@@ -73,7 +73,6 @@ const CastButtonInner = ( { variant = 'icon-button', onSelect }: CastButtonProps
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             icon={icons.cast}
             onClick={handleCastClick}
             aria-label={strings.cast}

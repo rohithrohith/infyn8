@@ -18,7 +18,6 @@ export default function FullscreenButton () {
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             onClick={() => toggleFullScreen()}
             icon={isInFullscreen ? icons.exitFullscreen : icons.enterFullscreen}
             aria-label={label}

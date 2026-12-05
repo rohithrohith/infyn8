@@ -93,7 +93,6 @@ export default function QualityMenu ( { variant = 'icon-button', onNavigateBack 
 
             <div ref={controllerRef}>
                 <VideoPlayerButton
-                    variant="stretched"
                     icon={icons.quality}
                     onClick={togglePopper}
                     aria-label={strings.quality}
