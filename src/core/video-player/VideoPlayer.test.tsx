@@ -168,6 +168,25 @@ describe( '<VideoPlayer>', () => {
 			expect( Array.from( blocks ).map( ( block ) => block.classList.contains( 'my-chapter' ) ) ).toEqual( [true, false] )
 		} )
 
+		it( "shows the hovered chapter's title after the time in the timeline preview, but not a gap's", () => {
+			// The player fills the gap 60-100 with a generic chapter, which has no title of the user's.
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 60 },
+			]
+			const { container, video } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
+			if ( !timeline ) throw new Error( 'No timeline root' )
+			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
+			const previewText = () => container.querySelector( '.infyn8__timeline-preview-text' )?.textContent?.trim()
+
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBe( '00:25 · Intro' )
+
+			fireEvent.pointerMove( timeline, { clientX: 160 } )
+			expect( previewText() ).toBe( '01:20' )
+		} )
+
 		it( 'pauses where a pauseOnEnter chapter starts, without jumping back', async () => {
 			const chapters: TimelineChapter[] = [
 				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },

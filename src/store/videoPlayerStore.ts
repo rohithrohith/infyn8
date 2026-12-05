@@ -1070,7 +1070,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				},
 
 				handlePointerMoveOnTimeline: async ( event ) => {
-					const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, options, actions, isSeeking } = get()
+					const { videoElement, timelineContainerRef, timelineChapters } = get()
 
 					if ( !timelineContainerRef || !videoElement ) return
 
@@ -1085,11 +1085,14 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					const hoveredTime = duration * percent
 
+					const hoveredChapter = timelineChapters?.find( ch => hoveredTime >= ch.startTime && hoveredTime < ch.endTime )
+
 					const newData = {
 						time: hoveredTime,
 						formattedTime: formatDuration( hoveredTime ),
 						percent: percent, // 0-1
 						positionX: clientX,
+						chapter: hoveredChapter
 					}
 					set( { timelinePointerMetadata: newData } )
 
@@ -1250,14 +1253,14 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 									// An index into `timelineChapters`, not the cue list: that list also holds filler chapters for the
 									// gaps between cues, so the two only line up when the chapters leave no gaps. Matched by start time.
-									let currentChapter = -1
+									let currentChapterIndex = -1
 									Array.from( cues || [] ).forEach( ( cue ) => {
 										if ( !activeCues.getCueById( cue.id ) ) return
 
 										const start = Math.max( 0, cue.startTime )
 										const index = timelineChapters.findIndex( ( ch ) => start >= ch.startTime && start < ch.endTime )
 										if ( index !== -1 ) {
-											currentChapter = index
+											currentChapterIndex = index
 											const chapter = timelineChapters[index]
 											if ( chapter.pauseOnExit )
 												cue.onexit = () => {
@@ -1266,17 +1269,17 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 										}
 									} )
 
-									set( { currentChapterIndex: currentChapter } )
-									if ( currentChapter !== announcedChapterIndex ) {
-										set( { announcedChapterIndex: currentChapter } )
+									set( { currentChapterIndex: currentChapterIndex } )
+									if ( currentChapterIndex !== announcedChapterIndex ) {
+										set( { announcedChapterIndex: currentChapterIndex } )
 										emitter.fire( 'chapter:change', {
-											index: currentChapter,
+											index: currentChapterIndex,
 											previousIndex: announcedChapterIndex ?? -1,
-											chapter: timelineChapters[currentChapter] ?? null,
+											chapter: timelineChapters[currentChapterIndex] ?? null,
 										} )
 									}
 
-									const chapter = timelineChapters[currentChapter]
+									const chapter = timelineChapters[currentChapterIndex]
 									if ( chapter && !_resolveChapterPlayableState( timelineChapters, videoElement.currentTime ) ) {
 										videoElement.pause()
 										videoElement.currentTime = chapter.startTime

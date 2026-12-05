@@ -100,6 +100,7 @@ export interface TimelinePointerDetails {
 	formattedTime: string
 	percent: number
 	positionX: number
+	chapter?: TimelineChapter
 }
 
 export interface CaptionStyles {
