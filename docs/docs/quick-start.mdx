@@ -34,6 +34,19 @@ Pass chapters and timeline events through `timelineData`:
 />
 ```
 
+Besides `id`, `title`, `startTime` and `endTime` (in seconds), a chapter accepts:
+
+| Field | Effect |
+| --- | --- |
+| `description` | Shown under the title in the chapters list. |
+| `thumbnail` | Image URL shown for the chapter in the chapters list. |
+| `playable` | `false` locks the chapter: seeks into it are redirected, and playback that reaches it pauses and jumps back to its start. |
+| `className` | Added to the chapter's bar on the timeline, next to `timeline.chapterBlock`, to style one chapter. |
+| `pauseOnEnter` | Pauses when the chapter starts, whether playback reaches it or the viewer seeks into it. Press play to continue. |
+| `pauseOnExit` | Pauses when the chapter ends, whether playback leaves it or the viewer seeks out of it. |
+
+These fields only apply to chapters passed through `timelineData`, not to chapters read from a chapters text track.
+
 :::tip Inline objects are safe
 You don't need to memoize `timelineData` or `tracks`. The player compares them by content, so an inline object that is equal to the last one doesn't reload chapters or add text tracks. Changing a value, such as a chapter title, or changing `src` reloads them.
 :::

@@ -37,6 +37,7 @@ interface CustomTimelineEvent {
 	eventIndex?: number
 	triggerRequired?: boolean
 	data?: Record<string, unknown>
+	pauseOnEnter?: boolean
 }
 
 export type TimelineEvent = CustomTimelineEvent & Omit<TextTrack, keyof CustomTimelineEvent>
@@ -51,6 +52,7 @@ export interface TimelineChapter {
 	playable?: boolean
 	className?: string
 	pauseOnExit?: boolean
+	pauseOnEnter?: boolean
 }
 
 export interface TrackProps extends TextTrack {

@@ -541,13 +541,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					// Keep a copy formatted for your internal UI state tracking
 					formattedChapters.push( {
-						startTime: ch.startTime,
-						endTime: ch.endTime,
-						title: ch.title,
+						...ch,
 						id: cueId,
-						description: ch.description,
-						thumbnail: ch.thumbnail,
-						playable: ch.playable,
 					} )
 				} )
 
@@ -1248,7 +1243,14 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 										const start = Math.max( 0, cue.startTime )
 										const index = timelineChapters.findIndex( ( ch ) => start >= ch.startTime && start < ch.endTime )
-										if ( index !== -1 ) currentChapter = index
+										if ( index !== -1 ) {
+											currentChapter = index
+											const chapter = timelineChapters[index]
+											if ( chapter.pauseOnExit )
+												cue.onexit = () => {
+													videoElement.pause()
+												}
+										}
 									} )
 
 									set( { currentChapterIndex: currentChapter } )
@@ -1265,7 +1267,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 									if ( chapter && !_resolveChapterPlayableState( timelineChapters, videoElement.currentTime ) ) {
 										videoElement.pause()
 										videoElement.currentTime = chapter.startTime
-									}
+									} else if ( chapter && chapter.pauseOnEnter )
+										videoElement.pause()
 								}
 							}
 

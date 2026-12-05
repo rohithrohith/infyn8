@@ -156,6 +156,54 @@ describe( '<VideoPlayer>', () => {
 			expect( player().state.currentChapterIndex ).toBe( -1 )
 		} )
 
+		it( "adds a chapter's className to its timeline bar", () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30, className: 'my-chapter' },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const { container, video } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+
+			const blocks = container.querySelectorAll( '.infyn8__timeline-chapter-block' )
+			expect( Array.from( blocks ).map( ( block ) => block.classList.contains( 'my-chapter' ) ) ).toEqual( [true, false] )
+		} )
+
+		it( 'pauses where a pauseOnEnter chapter starts, without jumping back', async () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+				{ id: 'quiz', title: 'Quiz', startTime: 30, endTime: 100, pauseOnEnter: true },
+			]
+			const { video, player } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+			await act( () => player().play() )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			expect( video.paused ).toBe( false )
+
+			setMediaState( video, { currentTime: 30.2 } )
+			act( () => setActiveCues( track, ['2'] ) )
+			expect( video.paused ).toBe( true )
+			expect( video.currentTime ).toBe( 30.2 )
+		} )
+
+		it( 'pauses when playback leaves a pauseOnExit chapter', async () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30, pauseOnExit: true },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const { video, player } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+			await act( () => player().play() )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			expect( video.paused ).toBe( false )
+
+			act( () => setActiveCues( track, ['2'] ) )
+			expect( video.paused ).toBe( true )
+		} )
+
 		it( 'calls only the latest inline handler after a re-render', async () => {
 			const first = vi.fn()
 			const second = vi.fn()

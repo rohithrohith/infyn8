@@ -38,8 +38,9 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	lockedChapter: false,
 	restrictSeekForward: false,
 	sideBySide: false,
-	strictMode: true,
+	strictMode: true
 }
+
 
 const STORAGE_KEY = 'infyn8-qa-playground'
 
@@ -72,7 +73,7 @@ const KEYBOARD: Record<KeyboardMode, false | KeyboardOptions> = {
 export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProps, 'ref' | 'children'> {
 	const preset = findPreset( config.source )
 	const lockedChapters = config.lockedChapter && preset.chapters
-		? preset.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false } : chapter )
+		? preset.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: "qa-locked-chapter" } : chapter )
 		: undefined
 
 	return {
@@ -86,7 +87,7 @@ export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProp
 		layout: LAYOUT_PRESETS[config.layout],
 		components: config.customComponents ? QA_COMPONENTS : undefined,
 		logger: { level: config.logLevel },
-		timelineData: lockedChapters ? { chapters: lockedChapters } : undefined,
+		timelineData: { chapters: lockedChapters ? lockedChapters : preset.chapters, events: preset.events },
 		options: config.restrictSeekForward ? { seekingforward: false } : undefined,
 	}
 }

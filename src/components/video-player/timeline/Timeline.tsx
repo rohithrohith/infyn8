@@ -18,7 +18,7 @@ const Timeline = () => {
         highlightedEventId,
         previewConfig,
         actions
-    } =useVideoPlayerStore( useShallow( ( state ) => ( {
+    } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         timelineChapters: state.timelineChapters,
         timelineEvents: state.timelineEvents,
@@ -103,7 +103,7 @@ const Timeline = () => {
                                     ['--infyn8-internal-chapter-end-seconds' as any]: chapter.endTime || videoDuration,
                                 }}
                             >
-                                <div className={combineClasses( classes.timeline.chapterBlock, chapter.playable === false && classes.timeline.chapterLocked )}>
+                                <div className={combineClasses( classes.timeline.chapterBlock, chapter.className, chapter.playable === false && classes.timeline.chapterLocked )}>
                                     <div className={classes.timeline.buffer} />
                                     <div className={classes.timeline.progress} />
                                 </div>

@@ -37,6 +37,7 @@ const stateOf = ( media: HTMLMediaElement ): MediaState => {
 class StubCue extends EventTarget {
 	id = ''
 	pauseOnExit = false
+	onexit: ( ( this: TextTrackCue, ev: Event ) => unknown ) | null = null
 	track: TextTrack | null = null
 	startTime: number
 	endTime: number
@@ -237,9 +238,14 @@ export const dispatchMediaEvent = ( media: HTMLMediaElement, type: string ): voi
 	media.dispatchEvent( new Event( type ) )
 }
 
-/** Makes the cues with `cueIds` the track's active cues and fires `cuechange`, as playback reaching them would. */
+/**
+ * Makes the cues with `cueIds` the track's active cues and fires `cuechange`, as playback reaching them would.
+ * Cues that stop being active get their `onexit` called first, as in the browser.
+ */
 export const setActiveCues = ( track: TextTrack, cueIds: string[] ): void => {
 	const active = Array.from( track.cues ?? [] ).filter( ( cue ) => cueIds.includes( cue.id ) )
+	const exited = Array.from( track.activeCues ?? [] ).filter( ( cue ) => !active.includes( cue ) )
+	exited.forEach( ( cue ) => cue.onexit?.call( cue, new Event( 'exit' ) ) )
 	Object.assign( track, { activeCues: new StubCueList( active ) } )
 	track.dispatchEvent( new Event( 'cuechange' ) )
 }
