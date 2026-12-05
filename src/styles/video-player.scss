@@ -1,4 +1,4 @@
-@use 'components';
+@use "components";
 
 :root {
   --infyn8-controls-padding-y: 5px;
@@ -807,12 +807,9 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 .infyn8__settings-submenu {
   width: 100%;
   display: flex;
+  flex-direction: column;
   flex-grow: 1;
   overflow: auto;
-
-  .infyn8__menu-list {
-    width: 100%;
-  }
 }
 
 .infyn8__settings-popper {

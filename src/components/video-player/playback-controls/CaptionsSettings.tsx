@@ -22,7 +22,7 @@ const MENU_TITLES: Record<CaptionsMenu, keyof VideoPlayerStrings> = {
 interface StyleOption<T> { id: string, label: string, value: T }
 
 // Shown by the option's label, so a stored style keeps showing in the player's language.
-const labelOf = <T,>( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
+const labelOf = <T,> ( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
 
 const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], onNavigateBack: () => void } ) => {
 
@@ -82,7 +82,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
     }
 
     return (
-        <div>
+        <>
             <div className={classes.settings.menuHeader}>
                 <VideoPlayerButton
                     onClick={handleBackToMainMenu}
@@ -152,7 +152,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
                 onChange={( val ) => setCaptionStyles( { bgOpacity: opacities.find( o => o.value === val ) } )}
                 items={opacities as unknown as MenuItem[]}
             />}
-        </div>
+        </>
     )
 }
 
