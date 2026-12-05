@@ -67,6 +67,30 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
   @include fullscreen-layout;
 }
 
+// Pseudo-fullscreen, where there's no element Fullscreen API (iPhone): the same box the browser gives a
+// fullscreen element, so `!important` like the browser's own :fullscreen rules.
+[data-infyn8-pseudo-fullscreen] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+.infyn8[data-infyn8-pseudo-fullscreen] {
+  @include fullscreen-layout;
+}
+
+html[data-infyn8-scroll-lock],
+html[data-infyn8-scroll-lock] body {
+  overflow: hidden;
+}
+
 .infyn8__wrapper {
   position: relative;
   user-select: none;

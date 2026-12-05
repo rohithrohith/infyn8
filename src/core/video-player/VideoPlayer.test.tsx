@@ -1006,6 +1006,61 @@ describe( '<VideoPlayer>', () => {
 			expect( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) ).toBeInTheDocument()
 			expect( screen.queryByRole( 'button', { name: 'Enter fullscreen' } ) ).not.toBeInTheDocument()
 		} )
+
+		// jsdom has no element Fullscreen API, like iPhone Safari.
+		it( 'without the element Fullscreen API, fills the page instead and locks its scroll', async () => {
+			const onFullscreenChange = vi.fn()
+			const { player } = renderPlayer( { onFullscreenChange } )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+			expect( player().state.fullscreen ).toBe( true )
+			expect( player().container ).toHaveAttribute( 'data-fullscreen' )
+			expect( player().container ).toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+			expect( document.documentElement ).toHaveAttribute( 'data-infyn8-scroll-lock' )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) )
+			expect( player().state.fullscreen ).toBe( false )
+			expect( player().container ).not.toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+			expect( document.documentElement ).not.toHaveAttribute( 'data-infyn8-scroll-lock' )
+
+			expect( onFullscreenChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ active: true }, { active: false }] )
+		} )
+
+		it( 'unlocks the page scroll when unmounted in page fullscreen', async () => {
+			const { unmount } = renderPlayer()
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+			unmount()
+
+			expect( document.documentElement ).not.toHaveAttribute( 'data-infyn8-scroll-lock' )
+		} )
+
+		it( 'uses the element Fullscreen API when there is one', async () => {
+			const { player } = renderPlayer()
+			const requestFullscreen = vi.fn( async () => {} )
+			Object.assign( player().container, { requestFullscreen } )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+
+			expect( requestFullscreen ).toHaveBeenCalledOnce()
+			expect( player().container ).not.toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+		} )
+
+		it( 'exits fullscreen when only the prefixed API reports it', async () => {
+			const webkitExitFullscreen = vi.fn()
+			const { player } = renderPlayer()
+			const requestFullscreen = vi.fn()
+			Object.assign( player().container, { webkitRequestFullscreen: requestFullscreen } )
+			Object.assign( document, { webkitExitFullscreen, webkitFullscreenElement: player().container } )
+			changeFullscreen( null, 'webkitfullscreenchange' )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) )
+
+			expect( webkitExitFullscreen ).toHaveBeenCalledOnce()
+			expect( requestFullscreen ).not.toHaveBeenCalled()
+			Reflect.deleteProperty( document, 'webkitExitFullscreen' )
+			Reflect.deleteProperty( document, 'webkitFullscreenElement' )
+		} )
 	} )
 
 	describe( 'accessibility', () => {

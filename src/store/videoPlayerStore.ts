@@ -8,6 +8,7 @@ import { mergeClasses } from '../utilities/mergers'
 import { DEFAULT_STRINGS, mergeStrings } from '../video-player/strings'
 import { isStructurallyEqual } from '../shared/utils/equal'
 import { isTouchDevice } from '../core/useIsTouchDevice'
+import { isPseudoFullscreen, setPseudoFullscreen } from '../video-player/pseudoFullscreen'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
 import { detectPlatform } from '../video-player/keyboard/binding'
 import { handleKeyboardEvent } from '../video-player/keyboard/dispatcher'
@@ -40,6 +41,7 @@ type PrefixedFullscreenElement = HTMLElement & {
 	msRequestFullscreen?: () => void
 }
 type PrefixedFullscreenDocument = Document & {
+	webkitFullscreenElement?: Element | null
 	webkitExitFullscreen?: () => void
 	msExitFullscreen?: () => void
 }
@@ -822,13 +824,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				set( { seekFlash: { side, amount }, seekFlashTimeoutId: timeoutId } )
 			},
-			// `isInFullscreenMode` is set by the fullscreenchange binding, not here.
+			// `isInFullscreenMode` is set by the fullscreenchange binding, not here, except for pseudo-fullscreen,
+			// which has no native event.
 			toggleFullScreen: async () => {
 				const { fullscreenElement, videoContainerRef } = get()
 				const container: PrefixedFullscreenElement | null = fullscreenElement || videoContainerRef
 				if ( !container ) return
 				const doc: PrefixedFullscreenDocument = document
-				const enter = !document.fullscreenElement
+				const pseudo = isPseudoFullscreen( container )
+				const enter = !pseudo && !( doc.fullscreenElement ?? doc.webkitFullscreenElement )
 				if ( emitter.fire( 'before:fullscreen', { enter } ).defaultPrevented ) return
 				if ( enter ) {
 					if ( container.requestFullscreen ) {
@@ -837,6 +841,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						container.webkitRequestFullscreen()
 					} else if ( container.msRequestFullscreen ) {
 						container.msRequestFullscreen()
+					} else {
+						setPseudoFullscreen( container, true )
+						get().actions.setIsFullscreen( true )
+						emitter.fire( 'fullscreen:change', { active: true } )
 					}
 					if ( isTouchDevice() ) {
 						try {
@@ -846,6 +854,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 							fullscreenLogger.debug( 'Screen orientation lock failed', err )
 						}
 					}
+				} else if ( pseudo ) {
+					setPseudoFullscreen( container, false )
+					get().actions.setIsFullscreen( false )
+					emitter.fire( 'fullscreen:change', { active: false } )
 				} else {
 					if ( doc.exitFullscreen ) {
 						await doc.exitFullscreen()

@@ -49,7 +49,7 @@ The methods go through the player, so its rules apply: cancelable `before:*` eve
 
 | Member | Description |
 | --- | --- |
-| `toggleFullscreen(): Promise<void>` | Enters or exits fullscreen. Fires `before:fullscreen`. |
+| `toggleFullscreen(): Promise<void>` | Enters or exits fullscreen. Fires `before:fullscreen`. On iPhone, which has no element Fullscreen API, the player fills the page instead. |
 | `togglePiP(): Promise<void>` | Enters or exits picture-in-picture. Fires `before:pip`. |
 
 ## Captions and quality
