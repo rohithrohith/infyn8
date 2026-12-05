@@ -59,7 +59,6 @@ export default function ChaptersMenu () {
 
             <Popper
                 label={strings.chapters}
-                preventPropagation={false}
                 isOpen={isOpen}
                 onClose={handleClose}
                 anchorRef={buttonRef}

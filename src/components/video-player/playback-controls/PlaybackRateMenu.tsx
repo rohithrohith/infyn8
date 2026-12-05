@@ -86,7 +86,6 @@ export default function PlaybackRateMenu ( { variant = 'icon-button', onNavigate
             {/* The Popper */}
             <Popper
                 label={strings.playbackSpeed}
-                preventPropagation={false}
                 position={rowPlacement === 'top' ? { top: 50, right: 10 } : { bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
                 onClose={closePopper}

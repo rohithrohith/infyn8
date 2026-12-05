@@ -131,7 +131,6 @@ export default function SettingsMenu () {
             {/* The Popper */}
             <Popper
                 label={strings.settings}
-                preventPropagation={false}
                 position={{ bottom: 70, right: 10 }}
                 isOpen={dialogOpen}
                 onClose={handlePopperClose}
