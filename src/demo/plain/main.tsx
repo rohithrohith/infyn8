@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { VideoPlayer } from '@infyn8/react/video-player'
 
-import '../../styles/video-player.scss'
+import '@infyn8/react/video-player/styles.css'
 
 // The player as a consumer gets it: the public entry and the shipped stylesheet, default props, no playground CSS
 // or global reset. If a bug shows in the playground but not here, it is the playground's.
