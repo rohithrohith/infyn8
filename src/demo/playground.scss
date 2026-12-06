@@ -7,7 +7,7 @@
   --pg-surface-2: #ececf0;
   --pg-border: #dfdfe5;
   --pg-text: #18181b;
-  --pg-text-muted: #6b6b76;
+  --pg-text-muted: #62626c;
   --pg-accent: #7f77dd;
   --pg-accent-contrast: #ffffff;
   --pg-radius: 10px;
@@ -45,21 +45,9 @@
     color-scheme: dark;
   }
 
-  h2 {
-    font-size: 15px;
-    margin-bottom: var(--pg-space-2);
-  }
   h3 {
     font-size: 13px;
     margin-bottom: var(--pg-space-1);
-  }
-  small {
-    font-weight: normal;
-    color: var(--pg-text-muted);
-    margin-left: 6px;
-  }
-  a {
-    color: inherit;
   }
 }
 
@@ -238,7 +226,6 @@
   padding: var(--pg-space-3);
 }
 
-
 // Inspector
 
 .pg-inspector__inner {
@@ -255,6 +242,7 @@
 
   h2 {
     margin: 0 auto 0 0;
+    font-size: 15px;
   }
 }
 
@@ -318,6 +306,11 @@
   flex-direction: column;
   gap: var(--pg-space-3);
   padding-bottom: var(--pg-space-4);
+
+  // `display: flex` would otherwise override the attribute and leave collapsed groups open.
+  &[hidden] {
+    display: none;
+  }
 }
 
 .pg-field-row {
@@ -435,7 +428,7 @@
 
 .pg-select {
   min-width: 0;
-  max-width: 180px;
+  max-width: 240px;
 }
 
 .pg-number {
@@ -792,6 +785,17 @@
   }
 }
 
+// Two columns with page scroll: a tall inspector would otherwise stretch the dev panel row beside it.
+@media (min-width: 901px) and (max-width: 1199px) {
+  .pg-inspector {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 900px) {
   .pg {
     grid-template-columns: minmax(0, 1fr);
@@ -820,8 +824,15 @@
 }
 
 @media (max-width: 600px) {
+  // Brand, title and theme toggle share the first row; the links take a row of their own.
   .pg-topbar__links {
+    order: 1;
+    width: 100%;
     margin-left: 0;
+  }
+
+  .pg-icon-button {
+    margin-left: auto;
   }
 
   .pg-players--two,

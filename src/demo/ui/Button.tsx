@@ -4,11 +4,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	variant?: 'primary' | 'ghost'
 }
 
-export function Button ( { variant = 'ghost', className, type = 'button', ...props }: ButtonProps ) {
+export function Button ( { variant = 'ghost', type = 'button', ...props }: ButtonProps ) {
 	return (
 		<button
 			type={type}
-			className={`pg-button pg-button--${variant}${className ? ` ${className}` : ''}`}
+			className={`pg-button pg-button--${variant}`}
 			{...props}
 		/>
 	)

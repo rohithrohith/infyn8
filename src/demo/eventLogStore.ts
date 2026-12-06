@@ -1,4 +1,4 @@
-export interface EventLogEntry {
+interface EventLogEntry {
 	id: number
 	player: string
 	type: string

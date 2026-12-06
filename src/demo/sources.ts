@@ -3,7 +3,7 @@ import type { VideoPlayerPreviewOptions } from '../video-player'
 
 const ED = '/test-files/video/Elephants Dream'
 
-export interface SourceTrack {
+interface SourceTrack {
 	kind: 'subtitles' | 'chapters'
 	src: string
 	srcLang: string
@@ -11,7 +11,7 @@ export interface SourceTrack {
 	default?: boolean
 }
 
-export interface SourcePreset {
+interface SourcePreset {
 	id: string
 	label: string
 	src: string
