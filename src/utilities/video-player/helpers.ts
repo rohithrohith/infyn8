@@ -1,6 +1,6 @@
 // Data normalizers and other helper functions for the VideoPlayer component
 
-import type { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+import type { PointerOrTouchEvent, TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { CSSProperties } from 'react'
 
@@ -163,7 +163,7 @@ export const formatClockTime = ( totalSeconds: number ) => {
     return hours > 0 ? `${hours}:${String( minutes ).padStart( 2, '0' )}:${seconds}` : `${minutes}:${seconds}`
 }
 
-export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
+export const getClientX = ( event: PointerOrTouchEvent ) => {
     if ( 'clientX' in event && typeof event.clientX === 'number' ) {
         return event.clientX
     }
@@ -176,7 +176,7 @@ export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
     return 0
 }
 
-export const getClientY = ( event: React.TouchEvent | React.PointerEvent ) => {
+export const getClientY = ( event: PointerOrTouchEvent ) => {
     if ( 'clientX' in event && typeof event.clientX === 'number' ) {
         return event.clientY
     }

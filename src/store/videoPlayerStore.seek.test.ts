@@ -121,7 +121,7 @@ describe( 'video player seek actions', () => {
 	} )
 
 	describe( 'seekPlayback (timeline scrubbing)', () => {
-		const scrubTo = ( clientX: number ) => actions().seekPlayback( { clientX }, 'timeline' )
+		const scrubTo = ( clientX: number ) => actions().seekPlayback( { clientX } as PointerEvent, 'timeline' )
 
 		beforeEach( () => {
 			const timeline = document.createElement( 'div' )

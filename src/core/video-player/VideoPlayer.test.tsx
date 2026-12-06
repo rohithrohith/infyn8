@@ -524,9 +524,9 @@ describe( '<VideoPlayer>', () => {
 				const { actions } = storeA.getState()
 				act( () => {
 					actions.setIsEditModeActive( true )
-					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } }, 'e1' )
+					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } } as PointerEvent, 'e1' )
 				} )
-				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } ) )
+				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } as PointerEvent ) )
 
 				expect( rootA ).toHaveAttribute( 'data-seeking' )
 				expect( rootB ).not.toHaveAttribute( 'data-seeking' )

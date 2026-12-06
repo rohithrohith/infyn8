@@ -30,7 +30,7 @@ export default function CaptionsButton ( { variant = 'switch-toggle', onNavigate
     const { setActiveTrack, toggleCaptions } = actions
 
     const options = useMemo( () => {
-        const options: any[] = [{ value: "off", label: strings.stateOff }]
+        const options: MenuItem[] = [{ value: "off", label: strings.stateOff }]
         options.push( ...tracks.map( track => ( { value: track.id || track.label || track.language || track.src, label: track.label, subText: track.language } ) ) )
         return options
     }, [tracks, strings] )
@@ -42,7 +42,7 @@ export default function CaptionsButton ( { variant = 'switch-toggle', onNavigate
             <MenuList
                 value={!areCaptionsEnabled ? "off" : activeTrack || "off"}
                 onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )}
-                items={options as MenuItem[]}
+                items={options}
             />
         )
     }
@@ -88,7 +88,7 @@ export default function CaptionsButton ( { variant = 'switch-toggle', onNavigate
             >
                 {/* Your menu contents go inside here */}
                 <div className={classes.playbackController.popper}>
-                    <MenuList value={!areCaptionsEnabled ? "off" : activeTrack || "off"} onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )} items={options as MenuItem[]} />
+                    <MenuList value={!areCaptionsEnabled ? "off" : activeTrack || "off"} onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )} items={options} />
                 </div>
             </Popper>
 

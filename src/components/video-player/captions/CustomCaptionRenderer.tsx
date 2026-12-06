@@ -12,8 +12,8 @@ export default function CustomCaptionRenderer () {
     const [activeCues, setActiveCues] = useState<string[]>( [] )
 
     const grabOffsetRef = useRef<{ x: number, y: number }>( { x: 0, y: 0 } )
-    const captionsContainerRef = useRef<any>( null )
-    const captionsRootRef = useRef<any>( null )
+    const captionsContainerRef = useRef<HTMLDivElement>( null )
+    const captionsRootRef = useRef<HTMLDivElement>( null )
     const [isDragging, setIsDragging] = useState( false )
 
     const { videoElement, activeTrack, isEditingCaptionStyles, classes, areCaptionsEnabled } = useVideoPlayerStore(
@@ -27,6 +27,7 @@ export default function CustomCaptionRenderer () {
     )
 
     const resetCaptionsPosition = () => {
+        if ( !captionsRootRef.current || !captionsContainerRef.current ) return
         const boundaryRect = captionsRootRef.current.getBoundingClientRect()
         const containerRect = captionsContainerRef.current.getBoundingClientRect()
         captionsContainerRef.current.style.left = `${( boundaryRect.width - containerRect.width ) / 2}px`
@@ -82,7 +83,7 @@ export default function CustomCaptionRenderer () {
         captionsContainerRef.current.style.top = `${targetY}px`
     }
 
-    const handleDragEnd = ( event: any ) => {
+    const handleDragEnd = ( event: DragEvent ) => {
 
         event.preventDefault()
         event.stopPropagation()
@@ -118,7 +119,7 @@ export default function CustomCaptionRenderer () {
             // Extract ongoing text payloads from active VTT tracks, sanitized to the
             // WebVTT-safe tag allowlist before this ever reaches dangerouslySetInnerHTML
             const lines = Array.from( activeNativeTrack.activeCues ).map(
-                ( cue: any ) => sanitizeCueHtml( cue.text )
+                ( cue ) => sanitizeCueHtml( ( cue as VTTCue ).text )
             )
             setActiveCues( lines )
         }

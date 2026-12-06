@@ -91,7 +91,7 @@ export default function SettingsMenu () {
         actions.registerPopperClose()
     }
 
-    const handleItemClick = ( menu: any ) => {
+    const handleItemClick = ( menu: typeof defaultSettings[number] ) => {
         if ( menu.type === "menu" ) {
             setShowMainMenu( false )
             setActiveMenuId( menu.id )
@@ -109,7 +109,7 @@ export default function SettingsMenu () {
     // Dynamic extraction of the current nested menu component
     const activeMenu = defaultSettings.find( setting => setting.id === activeMenuId )
     // React components must be Capitalized to be rendered in JSX
-    const ActiveMenuComponent = activeMenu?.menuComponent as React.ComponentType<any> | undefined
+    const ActiveMenuComponent = activeMenu?.menuComponent as React.ComponentType<{ onNavigateBack: () => void }> | undefined
 
     return (
         <div className={classes.settings.root}>
@@ -141,7 +141,7 @@ export default function SettingsMenu () {
                     {showMainMenu && defaultSettings.map( ( menu ) => (
                         <MenuButton
                             key={menu.id}
-                            item={menu}
+                            item={{ value: menu.id, label: menu.label, subText: menu.subText, displayValue: menu.displayValue, icon: menu.icon }}
                             onClick={menu.type === "toggle" ? menu?.onClick : () => handleItemClick( menu )}
                         />
                     ) )}

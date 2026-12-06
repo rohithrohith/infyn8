@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, type CSSProperties } from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import { formatDuration } from '../../../utilities/video-player/helpers'
 
@@ -52,9 +52,9 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
         <div
             className={classes.preview}
             style={{
-                ['--infyn8-internal-preview-width' as any]: `${thumbWidth}px`,
-                ['--infyn8-internal-preview-height' as any]: `${thumbHeight}px`,
-            }}
+                '--infyn8-internal-preview-width': `${thumbWidth}px`,
+                '--infyn8-internal-preview-height': `${thumbHeight}px`,
+            } as CSSProperties}
         >
             {/* No thumbnail without a source: an empty src makes browsers re-request the page. */}
             {src && <div className={classes.previewCard}>

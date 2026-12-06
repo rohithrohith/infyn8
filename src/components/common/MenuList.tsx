@@ -6,7 +6,7 @@ export default function MenuList ( { items = [], onChange, value }: MenuListProp
 
     const classes = useVideoPlayerStore( state => state.classes )
 
-    const handleChange = ( value: string ) => {
+    const handleChange = ( value: string | number ) => {
         onChange?.( value )
     }
 

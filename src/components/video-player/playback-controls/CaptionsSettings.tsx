@@ -24,7 +24,7 @@ interface StyleOption<T> { id: string, label: string, value: T }
 // Shown by the option's label, so a stored style keeps showing in the player's language.
 const labelOf = <T,> ( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
 
-const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], onNavigateBack: () => void } ) => {
+const CaptionsSetting = ( { options = [], onNavigateBack }: { options: MenuItem[], onNavigateBack: () => void } ) => {
 
     const icons = useVideoPlayerIcons()
     const strings = useVideoPlayerStrings()
@@ -113,7 +113,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
             {currentMenu === "tracks" && <MenuList
                 value={!areCaptionsEnabled ? "off" : activeTrack || "off"}
                 onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )}
-                items={options as MenuItem[]}
+                items={options}
             />}
 
             {/* Style Layer Main Menu */}

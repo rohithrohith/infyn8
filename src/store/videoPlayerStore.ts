@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState, PointerOrTouchEvent, CaptionStyles } from '../types/video-player/player.types'
 import { createIcons } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
@@ -90,7 +90,7 @@ const normalizeEvents = ( events: TimelineEvent[] = [] ) => {
 }
 
 
-const getButtons = ( event: MouseEvent | TouchEvent ) => {
+const getButtons = ( event: PointerOrTouchEvent ) => {
 	return 'buttons' in event && typeof event.buttons === 'number' ? event.buttons : 1
 }
 
@@ -595,7 +595,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 			setCaptionStyles: ( updates ) => {
 				const { captionStyles, captionCssVars } = get()
-				const newValues = { ...captionStyles } as any
+				const newValues: CaptionStyles = { ...captionStyles, ...updates }
 				const cssVars = { ...captionCssVars }
 
 				for ( const key in updates ) {
@@ -606,7 +606,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					const propertySetter = captionSettingsToCssVarsMap[k]
 
 					cssVars[propertySetter] = String( updates[k]?.value )
-					newValues[k] = updates[k]
 				}
 
 				// Rendered as inline custom properties on this player's root, so each player keeps its own caption style.
@@ -1031,8 +1030,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			eventHandlers: {
 
 				// Glabal Event Handlers
-				handlePointerUp: async ( event ) => {
-					get().actions.endSeeking( event )
+				handlePointerUp: async () => {
+					get().actions.endSeeking()
 				},
 				handlePointerMove: async ( event ) => {
 					get().actions.seekPlayback( event )

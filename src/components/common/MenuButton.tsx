@@ -1,7 +1,7 @@
 import type { MenuItem } from '../../types/video-player/components.types'
 import { useVideoPlayerStore, useVideoPlayerIcons } from '../../contexts/VideoPlayerContext'
 
-export default function MenuButton ( { item, selected, onClick }: { onClick?: ( value: any, event: any ) => void, item: any | MenuItem, selected?: boolean | undefined | null } ) {
+export default function MenuButton ( { item, selected, onClick }: { onClick?: ( value: string | number, event: React.MouseEvent<HTMLButtonElement> ) => void, item: MenuItem, selected?: boolean | undefined | null } ) {
     const icons = useVideoPlayerIcons()
     const classes = useVideoPlayerStore( ( state ) => state.classes )
     const itemValue = typeof item === 'object' ? item.value : item
@@ -12,7 +12,7 @@ export default function MenuButton ( { item, selected, onClick }: { onClick?: ( 
     const itemIcon = typeof item === 'object' ? item.icon : undefined
     const itemEndIcon = typeof item === 'object' ? item.endIcon : undefined
 
-    const selectedSpecified = ( [true, false] as any[] ).includes( selected ?? "" )
+    const selectedSpecified = typeof selected === 'boolean'
 
     if ( itemRender )
         return itemRender

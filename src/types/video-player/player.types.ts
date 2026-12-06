@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, TouchEvent as ReactTouchEvent } from 'react'
 import type { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
 import type { VideoPlayerIcons } from '../../constants/icons'
 import type { VideoPlayerStrings } from '../../video-player/strings'
@@ -73,6 +73,9 @@ export interface VideoPlayerTrack {
 	/** Shown by default. */
 	default?: boolean
 }
+
+/** A pointer or touch event, native or React: the timeline handlers are both document listeners and element props. */
+export type PointerOrTouchEvent = PointerEvent | TouchEvent | ReactPointerEvent | ReactTouchEvent
 
 export interface TranscriptCue {
 	id: string
@@ -331,16 +334,16 @@ export interface VideoPlayerStoreState {
 		eventHandlers: {
 
 			// Global Event Handlers
-			handlePointerUp: ( event: any ) => Promise<void>,
-			handlePointerMove: ( event: any ) => Promise<void>,
+			handlePointerUp: () => Promise<void>,
+			handlePointerMove: ( event: PointerOrTouchEvent ) => Promise<void>,
 
 			// Timeline
-			handleMouseDownOnTimeline: ( event: any ) => Promise<void>
-			handlePointerMoveOnTimeline: ( event: any ) => Promise<void>
+			handleMouseDownOnTimeline: ( event: PointerOrTouchEvent ) => Promise<void>
+			handlePointerMoveOnTimeline: ( event: PointerOrTouchEvent ) => Promise<void>
 
 			// Controls
-			handlePointerLeave: ( controlsOrEvent?: any ) => void
-			handlePointerEnter: ( event: any ) => void
+			handlePointerLeave: () => void
+			handlePointerEnter: ( event: ReactPointerEvent ) => void
 			handleInteractionAreaTap: () => void
 			handleControlsFocus: () => void
 
@@ -358,8 +361,8 @@ export interface VideoPlayerStoreState {
 
 		// Event handlers
 		updateTimelineCssVars: () => void
-		handleEventMarkerPointerDown: ( event: any, eventId: string | number ) => void
-		handleEventDrag: ( event: any ) => void
+		handleEventMarkerPointerDown: ( event: PointerOrTouchEvent, eventId: string | number ) => void
+		handleEventDrag: ( event: PointerOrTouchEvent ) => void
 		handleAddEventClick: () => void
 		handleEventDragStop: () => void
 
@@ -418,12 +421,12 @@ export interface VideoPlayerStoreState {
 
 		// Video player controls
 		setCaptionStyles: ( updates: Partial<CaptionStyles> ) => void
-		handlePiPToggle: ( event: any ) => Promise<void>
-		seekPlayback: ( event: any, source?: SeekSource ) => Promise<void>
+		handlePiPToggle: () => Promise<void>
+		seekPlayback: ( event: PointerOrTouchEvent, source?: SeekSource ) => Promise<void>
 		setSeeking: ( isSeeking: boolean ) => void
 		setPlaybackRate: ( value: number ) => void
 		setVolume: ( value: number ) => void
-		endSeeking: ( event: any ) => void
+		endSeeking: () => void
 		toggleTimeDisplayType: () => void
 		// Seeks to `time`, clamped to the duration and redirected by the seek resolvers. Like the seek actions
 		// below, returns the signed seconds actually moved (0 when cancelled by 'before:seek').

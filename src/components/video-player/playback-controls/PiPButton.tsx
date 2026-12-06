@@ -30,7 +30,7 @@ const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
         return (
             <MenuButton
                 item={{ value: 'pip', label: isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture, icon: icons.pip }}
-                onClick={() => { handlePiPToggle( undefined ); onSelect?.() }}
+                onClick={() => { handlePiPToggle(); onSelect?.() }}
             />
         )
     }
@@ -38,7 +38,7 @@ const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
     return (
         <VideoPlayerButton
             icon={icons.pip}
-            onClick={handlePiPToggle}
+            onClick={() => handlePiPToggle()}
             aria-label={strings.pictureInPicture}
             aria-pressed={isPiPActive}
             tooltip={isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture}
