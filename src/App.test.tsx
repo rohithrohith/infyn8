@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { installMediaStubs } from './test/media'
@@ -53,8 +53,38 @@ describe( 'playground shell', () => {
 		render( <App /> )
 		expect( screen.queryByText( 'Player A' ) ).not.toBeInTheDocument()
 
-		await user.click( screen.getByRole( 'checkbox', { name: 'Two players' } ) )
+		await user.click( screen.getByRole( 'switch', { name: 'Two players' } ) )
 		expect( screen.getByText( 'Player A' ) ).toBeInTheDocument()
 		expect( screen.getByText( 'Player B' ) ).toBeInTheDocument()
+	} )
+
+	it( 'keeps an inspector group collapsed across a reload', async () => {
+		const user = userEvent.setup()
+		const { unmount } = render( <App /> )
+
+		await user.click( screen.getByRole( 'button', { name: 'Debug' } ) )
+		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
+		expect( screen.queryByRole( 'switch', { name: 'Two players' } ) ).not.toBeInTheDocument()
+
+		unmount()
+		render( <App /> )
+		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
+		expect( screen.getByRole( 'button', { name: 'Timeline' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
+	} )
+
+	it( 'shows the theme default accent until one is picked, and Reset only while one is set', async () => {
+		const user = userEvent.setup()
+		render( <App /> )
+		expect( screen.getByText( 'Theme default' ) ).toBeInTheDocument()
+		expect( screen.queryByRole( 'button', { name: 'Reset' } ) ).not.toBeInTheDocument()
+
+		fireEvent.change( screen.getByLabelText( 'Accent' ), { target: { value: '#00aa88' } } )
+		expect( screen.getByText( '#00aa88' ) ).toBeInTheDocument()
+		expect( savedConfig().accent ).toBe( '#00aa88' )
+
+		await user.click( screen.getByRole( 'button', { name: 'Reset' } ) )
+		expect( screen.getByText( 'Theme default' ) ).toBeInTheDocument()
+		expect( screen.queryByRole( 'button', { name: 'Reset' } ) ).not.toBeInTheDocument()
+		expect( savedConfig().accent ).toBe( '' )
 	} )
 } )

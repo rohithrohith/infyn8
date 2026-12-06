@@ -1,9 +1,9 @@
 import { Fragment, StrictMode, useEffect, useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { DEFAULT_CONFIG, loadConfig, saveConfig, type PlaygroundConfig } from './demo/config'
-import { ControlPanel } from './demo/ControlPanel'
 import { EventLog } from './demo/EventLog'
 import { createEventLog } from './demo/eventLogStore'
+import { Inspector } from './demo/Inspector'
 import { PlayerSlot } from './demo/PlayerSlot'
 import { findPreset } from './demo/sources'
 import { NEXT_THEME, useResolvedTheme } from './demo/theme'
@@ -43,12 +43,6 @@ function App () {
 				</a>
 				<span className="pg-topbar__title">
 					Playground
-				</span>
-				<span className="pg-badge">
-					mount #{mountKey}
-				</span>
-				<span className="pg-badge">
-					{config.strictMode ? 'StrictMode' : 'no StrictMode'}
 				</span>
 				<nav className="pg-topbar__links">
 					<a href="/plain.html">
@@ -102,11 +96,12 @@ function App () {
 			</main>
 
 			<aside className="pg-inspector">
-				<ControlPanel
+				<Inspector
 					config={config}
+					mountKey={mountKey}
 					onChange={update}
 					onRemount={() => setMountKey( ( key ) => key + 1 )}
-					onReset={() => setConfig( ( current ) => ( { ...DEFAULT_CONFIG, theme: current.theme } ) )}
+					onReset={() => setConfig( ( current ) => ( { ...DEFAULT_CONFIG, theme: current.theme, openGroups: current.openGroups } ) )}
 				/>
 			</aside>
 

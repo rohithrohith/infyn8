@@ -7,6 +7,8 @@ import type { PlaygroundTheme } from './theme'
 
 export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
+export type InspectorGroup = 'source' | 'timeline' | 'appearance' | 'behaviour' | 'debug'
+
 export interface PlaygroundConfig {
 	source: string
 	controls: boolean
@@ -19,12 +21,14 @@ export interface PlaygroundConfig {
 	layout: LayoutPreset
 	customComponents: boolean
 	logLevel: LogLevel
+	timelineEvents: boolean
 	lockedChapter: boolean
 	timelinePreview: boolean
 	restrictSeekForward: boolean
 	sideBySide: boolean
 	strictMode: boolean
 	theme: PlaygroundTheme
+	openGroups: InspectorGroup[]
 }
 
 export const DEFAULT_CONFIG: PlaygroundConfig = {
@@ -38,12 +42,14 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	layout: 'default',
 	customComponents: false,
 	logLevel: 'warn',
+	timelineEvents: true,
 	lockedChapter: false,
 	timelinePreview: true,
 	restrictSeekForward: false,
 	sideBySide: false,
 	strictMode: true,
 	theme: 'system',
+	openGroups: ['source', 'timeline', 'appearance', 'behaviour', 'debug'],
 }
 
 
@@ -92,7 +98,7 @@ export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProp
 		layout: LAYOUT_PRESETS[config.layout],
 		components: config.customComponents ? QA_COMPONENTS : undefined,
 		logger: { level: config.logLevel },
-		timelineData: { chapters: lockedChapters ? lockedChapters : preset.chapters, events: preset.events },
+		timelineData: { chapters: lockedChapters ? lockedChapters : preset.chapters, ...( config.timelineEvents ? { events: preset.events } : {} ) },
 		preview: config.timelinePreview ? preset.preview : undefined,
 		options: config.restrictSeekForward ? { seekingforward: false } : undefined,
 	}

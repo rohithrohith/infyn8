@@ -184,10 +184,12 @@
 // Inspector and dev panel
 
 .pg-inspector {
+  --pg-inspector-pad: var(--pg-space-3);
+
   grid-area: inspector;
   align-self: start;
   min-width: 0;
-  padding: var(--pg-space-3);
+  padding: var(--pg-inspector-pad);
   border-left: 1px solid var(--pg-border);
 }
 
@@ -238,46 +240,294 @@
   gap: var(--pg-space-2);
 }
 
-.pg-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--pg-space-2);
-  margin: var(--pg-space-2) 0;
-}
+// Inspector
 
-.pg-field {
+.pg-inspector__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--pg-space-1);
-
-  > span:first-child {
-    font-size: 12px;
-    color: var(--pg-text-muted);
-  }
-  select,
-  input[type="number"] {
-    width: 100%;
-  }
+  min-height: 100%;
 }
 
-.pg-toggles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px var(--pg-space-2);
-  margin-bottom: 10px;
-}
-
-.pg-toggle {
+.pg-inspector__header {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--pg-space-2);
+  padding-bottom: var(--pg-space-2);
+
+  h2 {
+    margin: 0 auto 0 0;
+  }
+}
+
+.pg-inspector__groups {
+  flex: 1;
+}
+
+// Stays in view while the inspector scrolls.
+.pg-inspector__footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--pg-space-2);
+  margin: var(--pg-space-3) calc(-1 * var(--pg-inspector-pad)) calc(-1 * var(--pg-inspector-pad));
+  padding: var(--pg-space-3) var(--pg-inspector-pad);
+  background: var(--pg-bg);
+  border-top: 1px solid var(--pg-border);
+
+  .pg-button {
+    flex: 1;
+  }
+}
+
+.pg-group {
+  border-top: 1px solid var(--pg-border);
+}
+
+.pg-group__heading {
+  margin: 0;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--pg-space-3) 0;
+    border: 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pg-text-muted);
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--pg-text);
+    }
+    svg {
+      transition: transform 0.15s;
+    }
+    &[aria-expanded="false"] svg {
+      transform: rotate(-90deg);
+    }
+  }
+}
+
+.pg-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-3);
+  padding-bottom: var(--pg-space-4);
+}
+
+.pg-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pg-space-3);
   min-height: 32px;
+}
+
+// Labels and hints stay on one line at 340px; anything longer is cut, not wrapped.
+.pg-field-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pg-field-row__label,
+.pg-field-row__hint {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pg-field-row__label {
+  font-weight: 500;
+}
+
+.pg-field-row__hint {
+  font-size: 12px;
+  color: var(--pg-text-muted);
+}
+
+// Controls
+
+.pg-switch,
+.pg-segmented button,
+.pg-select,
+.pg-number input,
+.pg-button {
+  font: inherit;
+  color: var(--pg-text);
+
+  &:focus-visible {
+    outline: 2px solid var(--pg-accent);
+    outline-offset: 2px;
+  }
+}
+
+.pg-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pg-border);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &[aria-checked="true"] {
+    background: var(--pg-accent);
+  }
+}
+
+.pg-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition: transform 0.15s;
+
+  [aria-checked="true"] > & {
+    transform: translateX(16px);
+  }
+}
+
+.pg-segmented {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--pg-surface-2);
+
+  button {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--pg-text-muted);
+    background: none;
+    cursor: pointer;
+
+    &[aria-checked="true"] {
+      color: var(--pg-text);
+      background: var(--pg-surface);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+    }
+  }
+}
+
+.pg-select,
+.pg-number input {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--pg-border);
+  border-radius: 6px;
+  background: var(--pg-surface);
+}
+
+.pg-select {
+  min-width: 0;
+  max-width: 180px;
+}
+
+.pg-number {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-space-1);
 
   input {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    accent-color: var(--pg-accent);
+    width: 84px;
+  }
+}
+
+.pg-button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--pg-border);
+  border-radius: 8px;
+  background: var(--pg-surface);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pg-surface-2);
+  }
+}
+
+.pg-button--primary {
+  border-color: var(--pg-accent);
+  color: var(--pg-accent-contrast);
+  background: var(--pg-accent);
+
+  &:hover {
+    background: var(--pg-accent);
+    filter: brightness(1.08);
+  }
+}
+
+.pg-swatch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+
+  .pg-button {
+    min-height: 28px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+}
+
+// The native colour input covers the chip, invisible, so a click opens the picker.
+.pg-swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  &:has(input:focus-visible) .pg-swatch__chip {
+    outline: 2px solid var(--pg-accent);
+    outline-offset: 2px;
+  }
+}
+
+.pg-swatch__chip {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--pg-border);
+  border-radius: 6px;
+}
+
+.pg-swatch__text {
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+}
+
+// No accent set: a checkerboard behind a dashed outline, so no colour reads as selected.
+.pg-swatch--default {
+  .pg-swatch__chip {
+    border: 1px dashed var(--pg-text-muted);
+    background: repeating-conic-gradient(var(--pg-surface-2) 0 25%, var(--pg-surface) 0 50%) 0 0 / 8px 8px;
+  }
+  .pg-swatch__text {
+    font-family: var(--pg-font);
+    color: var(--pg-text-muted);
   }
 }
 
@@ -464,8 +714,9 @@
   }
 
   .pg-inspector {
+    --pg-inspector-pad: var(--pg-space-2);
+
     align-self: auto;
-    padding: var(--pg-space-2);
     border-left: none;
   }
 
@@ -481,9 +732,7 @@
   }
 
   .pg-players--two,
-  .pg-states--two,
-  .pg-grid,
-  .pg-toggles {
+  .pg-states--two {
     grid-template-columns: minmax(0, 1fr);
   }
 }
