@@ -75,6 +75,29 @@ describe( 'playground shell', () => {
 		expect( screen.getByRole( 'button', { name: 'Timeline' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
 	} )
 
+	it( 'switches the dev panel tabs by click and arrow keys and keeps the tab across a reload', async () => {
+		const user = userEvent.setup()
+		const { unmount } = render( <App /> )
+		const events = screen.getByRole( 'tab', { name: 'Events' } )
+		expect( events ).toHaveAttribute( 'aria-selected', 'true' )
+		expect( screen.getByTestId( 'event-log' ) ).toBeVisible()
+
+		await user.click( screen.getByRole( 'tab', { name: 'State' } ) )
+		expect( screen.getByRole( 'tab', { name: 'State' } ) ).toHaveAttribute( 'aria-selected', 'true' )
+		expect( screen.getByRole( 'tabpanel', { name: 'State' } ) ).toBeVisible()
+		expect( screen.getByTestId( 'event-log' ) ).not.toBeVisible()
+
+		await user.keyboard( '{ArrowLeft}' )
+		expect( events ).toHaveFocus()
+		expect( events ).toHaveAttribute( 'aria-selected', 'true' )
+
+		await user.keyboard( '{End}' )
+		expect( savedConfig().devTab ).toBe( 'state' )
+		unmount()
+		render( <App /> )
+		expect( screen.getByRole( 'tab', { name: 'State' } ) ).toHaveAttribute( 'aria-selected', 'true' )
+	} )
+
 	it( 'shows the theme default accent until one is picked, and Reset only while one is set', async () => {
 		const user = userEvent.setup()
 		render( <App /> )

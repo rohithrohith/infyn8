@@ -9,6 +9,8 @@ export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
 export type InspectorGroup = 'source' | 'timeline' | 'appearance' | 'behaviour' | 'debug'
 
+export type DevTab = 'events' | 'state'
+
 export interface PlaygroundConfig {
 	source: string
 	controls: boolean
@@ -29,6 +31,7 @@ export interface PlaygroundConfig {
 	strictMode: boolean
 	theme: PlaygroundTheme
 	openGroups: InspectorGroup[]
+	devTab: DevTab
 }
 
 export const DEFAULT_CONFIG: PlaygroundConfig = {
@@ -50,6 +53,7 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	strictMode: true,
 	theme: 'system',
 	openGroups: ['source'],
+	devTab: 'events',
 }
 
 

@@ -1,7 +1,7 @@
 import { Fragment, StrictMode, useEffect, useState } from 'react'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { DEFAULT_CONFIG, loadConfig, saveConfig, type PlaygroundConfig } from './demo/config'
-import { EventLog } from './demo/EventLog'
+import { DevPanel } from './demo/DevPanel'
 import { createEventLog } from './demo/eventLogStore'
 import { Inspector } from './demo/Inspector'
 import { PlayerSlot } from './demo/PlayerSlot'
@@ -101,30 +101,18 @@ function App () {
 					mountKey={mountKey}
 					onChange={update}
 					onRemount={() => setMountKey( ( key ) => key + 1 )}
-					onReset={() => setConfig( ( current ) => ( { ...DEFAULT_CONFIG, theme: current.theme, openGroups: current.openGroups } ) )}
+					onReset={() => setConfig( ( current ) => ( { ...DEFAULT_CONFIG, theme: current.theme, openGroups: current.openGroups, devTab: current.devTab } ) )}
 				/>
 			</aside>
 
-			<section className="pg-devpanel">
-				<EventLog log={log} />
-				<section className="pg-card">
-					<h2>
-						State <small>useVideoPlayerState</small>
-					</h2>
-					<div className={config.sideBySide ? 'pg-states pg-states--two' : 'pg-states'}>
-						<div>
-							{config.sideBySide && <h3>A</h3>}
-							<div ref={setStateHostA} />
-						</div>
-						{config.sideBySide && (
-							<div>
-								<h3>B</h3>
-								<div ref={setStateHostB} />
-							</div>
-						)}
-					</div>
-				</section>
-			</section>
+			<DevPanel
+				tab={config.devTab}
+				onTabChange={( devTab ) => update( { devTab } )}
+				log={log}
+				twoPlayers={config.sideBySide}
+				onStateHostA={setStateHostA}
+				onStateHostB={setStateHostB}
+			/>
 		</div>
 	)
 }
