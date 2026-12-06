@@ -43,7 +43,7 @@ const timelineEvents: TimelineEvent[] = [
 	}
 ]
 
-/** Elephants Dream from the public/ folder, which the host serves under `baseUrl` ('/' in Vite, '/infyn8/' in the docs). */
+/** Elephants Dream from the public/ folder, which the host serves under `baseUrl` ('/infyn8/' in the docs). */
 export function createSource ( baseUrl: string ): PlaygroundSource {
 	const ed = `${baseUrl.endsWith( '/' ) ? baseUrl : `${baseUrl}/`}test-files/video/Elephants Dream`
 

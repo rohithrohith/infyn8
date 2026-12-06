@@ -8,7 +8,7 @@ import stylistic from '@stylistic/eslint-plugin'
 
 export default defineConfig( [
   // The docs site is skipped, except the playground, which keeps the root rules.
-  globalIgnores( ['dist', 'demo-dist', 'api-docs', 'coverage', 'docs/*', '!docs/src/', 'docs/src/*', '!docs/src/playground/'] ),
+  globalIgnores( ['dist', 'api-docs', 'coverage', 'docs/*', '!docs/src/', 'docs/src/*', '!docs/src/playground/'] ),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

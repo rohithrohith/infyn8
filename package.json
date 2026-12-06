@@ -48,7 +48,6 @@
 	"scripts": {
 		"dev": "vite --host",
 		"build": "tsup && sass --no-source-map src/styles/video-player.scss dist/video-player/styles.css",
-		"build:demo": "vite build",
 		"check:types-public": "node scripts/check-types-public.mjs",
 		"docs": "typedoc",
 		"docs:dev": "npm --prefix docs run start",

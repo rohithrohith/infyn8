@@ -882,7 +882,7 @@ html[data-infyn8-scroll-lock] body {
 }
 
 // Touch-primary devices: grow tap targets toward the ~44px minimum (see the
-// matching block in global.scss for buttons/menu rows/slider thumb).
+// matching block in _components.scss for buttons/menu rows/slider thumb).
 @media (hover: none) and (pointer: coarse) {
   // The touch target size plus the pill's own 2px top/bottom padding, so
   // the button doesn't overflow the pill and trigger its `overflow: auto`
