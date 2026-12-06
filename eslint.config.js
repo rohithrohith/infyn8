@@ -7,14 +7,13 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import stylistic from '@stylistic/eslint-plugin'
 
 export default defineConfig( [
-  globalIgnores( ['dist', 'demo-dist', 'api-docs', 'docs'] ),
+  globalIgnores( ['dist', 'demo-dist', 'api-docs', 'docs', 'coverage'] ),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
     ],
     languageOptions: {
       globals: globals.browser,
@@ -34,6 +33,11 @@ export default defineConfig( [
 
       'no-multiple-empty-lines': ['error', { max: 3, maxEOF: 1 }]
     },
+  },
+  {
+    // Fast refresh only matters in the demo app; the library exports providers and hooks side by side.
+    files: ['src/demo/**/*.{ts,tsx}'],
+    extends: [reactRefresh.configs.vite],
   },
   {
     files: [
