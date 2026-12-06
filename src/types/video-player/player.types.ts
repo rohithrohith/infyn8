@@ -26,7 +26,8 @@ export interface SeekFlashState {
 }
 
 // DATA 
-interface CustomTimelineEvent {
+/** A timeline event: marked on the timeline and fires `timeline:event` when playback reaches `startTime`. Times are in seconds. */
+export interface TimelineEvent {
 	id: string
 	startTime: number
 	endTime: number
@@ -40,8 +41,7 @@ interface CustomTimelineEvent {
 	pauseOnEnter?: boolean
 }
 
-export type TimelineEvent = CustomTimelineEvent & Omit<TextTrack, keyof CustomTimelineEvent>
-
+/** A chapter passed through `timelineData`. Times are in seconds. */
 export interface TimelineChapter {
 	id: string
 	startTime: number
@@ -93,6 +93,7 @@ export interface NormalizedTrackState {
 }
 
 
+/** The `timelineData` prop: chapters and timeline events. */
 export interface TimelineData {
 	chapters?: TimelineChapter[]
 	events?: TimelineEvent[]
@@ -173,12 +174,7 @@ interface CustomVideoPlayerProps {
 	panel?: ReactNode
 	tracks?: VideoPlayerTrack[]
 
-	// Timeline Data
-	timelineData?:
-	{
-		events?: TimelineEvent[]
-		chapters?: TimelineChapter[]
-	}
+	timelineData?: TimelineData
 
 	// Configs
 	defaults?: VideoPlayerDefaults

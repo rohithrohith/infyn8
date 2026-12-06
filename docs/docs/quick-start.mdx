@@ -73,6 +73,28 @@ Besides `id`, `title`, `startTime` and `endTime` (in seconds), a chapter accepts
 
 These fields only apply to chapters passed through `timelineData`, not to chapters read from a chapters text track.
 
+### Typing timeline data
+
+`TimelineData`, `TimelineChapter` and `TimelineEvent` are exported from `@infyn8/react/video-player`, so you can build the data outside the JSX:
+
+```tsx
+import { VideoPlayer, type TimelineData } from '@infyn8/react/video-player'
+
+const timelineData: TimelineData = {
+	chapters: [
+		{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+		{ id: 'demo', title: 'Demo', startTime: 30, endTime: 120, pauseOnEnter: true },
+	],
+	events: [
+		{ id: 'cta', title: 'Sign up', startTime: 45, endTime: 50, data: { href: '/signup' } },
+	],
+}
+
+<VideoPlayer src="/video.mp4" timelineData={timelineData} />
+```
+
+Each timeline event is marked on the timeline and fires the `timeline:event` player event when playback reaches its `startTime`, with your `data` unchanged on `event.data`.
+
 :::tip Inline objects are safe
 You don't need to memoize `timelineData` or `tracks`. The player compares them by content, so an inline object that is equal to the last one doesn't reload chapters or add text tracks. Changing a value, such as a chapter title, or changing `src` reloads them.
 :::

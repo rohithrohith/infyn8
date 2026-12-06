@@ -105,6 +105,9 @@ export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'
 // Timeline preview (hover thumbnails)
 export type { TimelinePreviewProps as VideoPlayerPreviewOptions } from '../components/video-player/timeline/TimelinePreviewContainer'
 
+// Timeline data (the `timelineData` prop)
+export type { TimelineData, TimelineChapter, TimelineEvent } from '../types/video-player/player.types'
+
 // Chapters list (standalone, prop-driven)
 export { default as ChaptersList, type ChaptersListProps } from '../components/video-player/chapters/ChaptersList'
 

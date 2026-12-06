@@ -27,7 +27,7 @@ interface SourcePreset {
 
 
 
-const timelineEvents = [
+const timelineEvents: TimelineEvent[] = [
 	{
 		id: "evt-pop-1",
 		title: "Product Feature Tooltip",
@@ -49,7 +49,7 @@ const timelineEvents = [
 		endTime: 220,
 		description: "Injects an interactive button overlay onto the player canvas"
 	}
-] as TimelineEvent[]
+]
 
 export const SOURCE_PRESETS: readonly SourcePreset[] = [
 	{

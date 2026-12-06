@@ -1,4 +1,7 @@
-// Fails when a published declaration file mentions an internal store type. Run after `npm run build`.
+// Checks the published declarations. Run after `npm run build`.
+// 1. No declaration file mentions an internal store type.
+// 2. public-types.fixture.ts, a consumer of '@infyn8/react/video-player', type-checks against dist/.
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -29,3 +32,16 @@ if ( hits.length > 0 ) {
 }
 
 console.log( `check:types-public: ${files.length} declaration files are free of internal store types.` )
+
+// The package imports itself by name: TypeScript resolves it through package.json `exports`, i.e. to dist/.
+try {
+	execFileSync( process.execPath, [
+		'node_modules/typescript/bin/tsc',
+		'-p', 'scripts/tsconfig.public-types.json',
+	], { stdio: 'inherit' } )
+} catch {
+	console.error( 'check:types-public: scripts/public-types.fixture.ts does not type-check against the published declarations.' )
+	process.exit( 1 )
+}
+
+console.log( 'check:types-public: public-types.fixture.ts type-checks against @infyn8/react/video-player.' )
