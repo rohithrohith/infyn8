@@ -49,7 +49,7 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	sideBySide: false,
 	strictMode: true,
 	theme: 'system',
-	openGroups: ['source', 'timeline', 'appearance', 'behaviour', 'debug'],
+	openGroups: ['source'],
 }
 
 

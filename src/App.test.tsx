@@ -53,28 +53,32 @@ describe( 'playground shell', () => {
 		render( <App /> )
 		expect( screen.queryByText( 'Player A' ) ).not.toBeInTheDocument()
 
+		await user.click( screen.getByRole( 'button', { name: 'Debug' } ) )
 		await user.click( screen.getByRole( 'switch', { name: 'Two players' } ) )
 		expect( screen.getByText( 'Player A' ) ).toBeInTheDocument()
 		expect( screen.getByText( 'Player B' ) ).toBeInTheDocument()
 	} )
 
-	it( 'keeps an inspector group collapsed across a reload', async () => {
+	it( 'opens only Source by default and keeps an opened group open across a reload', async () => {
 		const user = userEvent.setup()
 		const { unmount } = render( <App /> )
-
-		await user.click( screen.getByRole( 'button', { name: 'Debug' } ) )
+		expect( screen.getByRole( 'button', { name: 'Source' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
 		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
 		expect( screen.queryByRole( 'switch', { name: 'Two players' } ) ).not.toBeInTheDocument()
 
+		await user.click( screen.getByRole( 'button', { name: 'Debug' } ) )
+		expect( screen.getByRole( 'switch', { name: 'Two players' } ) ).toBeInTheDocument()
+
 		unmount()
 		render( <App /> )
-		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
-		expect( screen.getByRole( 'button', { name: 'Timeline' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
+		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
+		expect( screen.getByRole( 'button', { name: 'Timeline' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
 	} )
 
 	it( 'shows the theme default accent until one is picked, and Reset only while one is set', async () => {
 		const user = userEvent.setup()
 		render( <App /> )
+		await user.click( screen.getByRole( 'button', { name: 'Appearance' } ) )
 		expect( screen.getByText( 'Theme default' ) ).toBeInTheDocument()
 		expect( screen.queryByRole( 'button', { name: 'Reset' } ) ).not.toBeInTheDocument()
 
