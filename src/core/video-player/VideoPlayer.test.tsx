@@ -728,6 +728,75 @@ describe( '<VideoPlayer>', () => {
 			expect( box ).not.toHaveAttribute( 'data-grabbing' )
 		} )
 
+		describe( 'caption text', () => {
+			const addCue = ( track: TextTrack, id: string, text: string ) => {
+				const cue = new VTTCue( 0, 10, text )
+				cue.id = id
+				track.addCue( cue )
+			}
+
+			const shownCaptions = ( root: Element ) => Array.from( root.querySelectorAll( '.infyn8__captions-text' ), ( element ) => element.innerHTML )
+
+			const renderWithTracks = () => {
+				const rendered = renderPlayer()
+				const tracks: TextTrack[] = []
+				act( () => {
+					tracks.push( rendered.video.addTextTrack( 'captions', 'English', 'en' ), rendered.video.addTextTrack( 'captions', 'French', 'fr' ) )
+				} )
+				const [en, fr] = tracks
+				addCue( en, 'e1', 'Hello' )
+				addCue( en, 'e2', 'World' )
+				addCue( en, 'e3', '<b>Bold</b><script>alert(1)</script>' )
+				addCue( fr, 'f1', 'Bonjour' )
+				return { ...rendered, en, fr, root: rootOf( rendered.player() ) }
+			}
+
+			it( "shows the selected track's active cues and follows cuechange", () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+
+				act( () => setActiveCues( en, ['e1'] ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello'] )
+
+				act( () => setActiveCues( en, ['e1', 'e2'] ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello', 'World'] )
+
+				act( () => setActiveCues( en, [] ) )
+				expect( shownCaptions( root ) ).toEqual( [] )
+			} )
+
+			it( 'shows the cues already active when a track is selected, and switches with the track', () => {
+				const { player, en, fr, root } = renderWithTracks()
+				act( () => {
+					setActiveCues( en, ['e1'] )
+					setActiveCues( fr, ['f1'] )
+				} )
+
+				act( () => player().selectCaptions( 0 ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello'] )
+
+				act( () => player().selectCaptions( 1 ) )
+				expect( shownCaptions( root ) ).toEqual( ['Bonjour'] )
+			} )
+
+			it( 'shows nothing once captions are turned off', () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+				act( () => setActiveCues( en, ['e1'] ) )
+
+				act( () => player().selectCaptions( null ) )
+				expect( shownCaptions( root ) ).toEqual( [] )
+			} )
+
+			it( 'keeps the allowed cue markup and drops other tags, keeping their text', () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+				act( () => setActiveCues( en, ['e3'] ) )
+
+				expect( shownCaptions( root ) ).toEqual( ['<b>Bold</b>alert(1)'] )
+			} )
+		} )
+
 		it( 'data-error is present after a media error', () => {
 			vi.spyOn( console, 'error' ).mockImplementation( () => { } )
 			const { video, player } = renderPlayer()
@@ -1227,6 +1296,12 @@ describe( '<VideoPlayer>', () => {
 				expect( pip ).toHaveAttribute( 'aria-pressed', 'true' )
 				expect( pip ).toHaveAccessibleName( 'Picture-in-picture' )
 			} )
+		} )
+
+		it( 'has no picture-in-picture button where the browser has no picture-in-picture', () => {
+			renderPlayer()
+
+			expect( screen.queryByRole( 'button', { name: 'Picture-in-picture' } ) ).not.toBeInTheDocument()
 		} )
 
 		it( 'the chapters button names the current chapter and opens a labelled chapter list', async () => {
