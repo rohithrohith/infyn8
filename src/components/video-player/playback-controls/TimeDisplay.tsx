@@ -1,5 +1,4 @@
 import { useShallow } from 'zustand/react/shallow'
-import React from 'react'
 
 import { useVideoPlayerStore, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { formatPlayerString } from '../../../video-player/strings'

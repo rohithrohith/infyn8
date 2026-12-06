@@ -1,6 +1,6 @@
 // Data normalizers and other helper functions for the VideoPlayer component
 
-import { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+import type { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { CSSProperties } from 'react'
 
@@ -140,7 +140,7 @@ export const formatDuration = ( totalSeconds: number ) => {
     const paddedSeconds = String( seconds ).padStart( 2, '0' )
 
     // 3. Determine the time string based on whether hours exist
-    let timeString = ''
+    let timeString: string
     if ( hours === 0 ) {
         timeString = `${paddedMinutes}:${paddedSeconds}`
     } else {

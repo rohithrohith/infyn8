@@ -1,4 +1,3 @@
-import React from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'

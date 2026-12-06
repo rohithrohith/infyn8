@@ -1,4 +1,4 @@
-import { ChaptersListClasses, TranscriptClasses, VideoPlayerClasses } from '../types/video-player/defaults.types'
+import type { ChaptersListClasses, TranscriptClasses, VideoPlayerClasses } from '../types/video-player/defaults.types'
 
 
 export const EMPTY_ARRAY = []

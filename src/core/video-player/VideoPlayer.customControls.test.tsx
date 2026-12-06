@@ -125,7 +125,13 @@ describe( 'custom controls (controls={false})', () => {
 	it( 'keeps <track> children in the <video> and renders the rest over it', () => {
 		const { video } = renderPlayer( {
 			children: [
-				<track key="t" kind="subtitles" src="en.vtt" srcLang="en" label="English" />,
+				<track
+					key="t"
+					kind="subtitles"
+					src="en.vtt"
+					srcLang="en"
+					label="English"
+				/>,
 				<span key="s" data-testid="badge">LIVE</span>,
 			],
 		} )

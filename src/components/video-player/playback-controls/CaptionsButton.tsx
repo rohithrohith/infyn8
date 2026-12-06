@@ -1,10 +1,10 @@
-import React, { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import Popper from '../../common/Popper'
 import MenuList from '../../common/MenuList'
-import { CaptionsButtonProps, MenuItem } from '../../../types/video-player/components.types'
+import type { CaptionsButtonProps, MenuItem } from '../../../types/video-player/components.types'
 import CaptionsSetting from './CaptionsSettings'
 
 

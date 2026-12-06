@@ -1,5 +1,5 @@
 // src/components/video-player/playback-controls/PlaybackRateMenu.tsx
-import React, { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
@@ -9,7 +9,7 @@ import { formatPlayerString } from '../../../video-player/strings'
 import Popper from '../../common/Popper'
 import { useControlRowPlacement } from '../../../contexts/ControlRowPlacementContext'
 
-import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
+import type { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
 export default function PlaybackRateMenu ( { variant = 'icon-button', onNavigateBack }: PlaybackControllerProps ) {
 

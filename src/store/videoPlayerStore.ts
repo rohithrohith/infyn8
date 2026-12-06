@@ -94,11 +94,6 @@ const getButtons = ( event: MouseEvent | TouchEvent ) => {
 	return 'buttons' in event && typeof event.buttons === 'number' ? event.buttons : 1
 }
 
-const getSafePosition = ( time: number, duration: number ) => {
-	if ( !duration || duration <= 0 ) return 0
-	return Math.min( 100, Math.max( 0, ( time / duration ) * 100 ) )
-}
-
 type GetVideoPlayerState = () => VideoPlayerStoreState
 type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
 
@@ -559,10 +554,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			loadTimelineEvents: ( customEvents: TimelineEvent[] ) => {
-				const { videoElement, actions, videoDuration, duration } = get()
+				const { videoElement, actions } = get()
 				if ( !videoElement ) return
-
-				// const currentDuration = videoDuration || duration || videoElement.duration
 
 				const nativeTrack = _resetLoaderTrack( videoElement, 'metadata', 'TimelineEventsTrack' )
 
@@ -578,13 +571,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					cue.onenter = () => {
 						emitter.fire( 'timeline:event', { event: evt } )
 					}
-
-					// cue.onexit = () => {
-					// 	const currentActions = get().actions
-					// 	if ( currentActions?.eventHandlers?.onTimelineEventExit ) {
-					// 		currentActions.eventHandlers.onTimelineEventExit( evt )
-					// 	}
-					// }
 
 					nativeTrack.addCue( cue )
 
@@ -735,7 +721,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					if ( emitter.fire( 'before:seek', { from, to: guardedTargetTime, requestedTo: targetTime, source } ).defaultPrevented ) return
 
-					let currentVideoPausedState = videoElement.paused
+					const currentVideoPausedState = videoElement.paused
 					let storedVideoPausedState = wasPaused
 
 					try {
@@ -906,7 +892,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const previous = timelineChapters.filter( ( chapter ) => chapter.playable !== false && chapter.startTime < time - CHAPTER_RESTART_THRESHOLD ).at( -1 )
 				return previous ? actions.seekTo( previous.startTime, source ) : 0
 			},
-			setActiveTrack: ( trackId, source ) => {
+			setActiveTrack: ( trackId ) => {
 
 				const { videoElement, selectedTrack, activeTrack, areCaptionsEnabled, actions } = get()
 
@@ -1079,7 +1065,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					const clientX = getClientX( event )
 
-					let percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
+					const percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
 
 					timelineContainerRef.style.setProperty( "--infyn8-internal-preview-ratio", `${percent}` )
 
@@ -1123,7 +1109,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					}
 				},
 
-				handlePointerLeave: ( event ) => {
+				handlePointerLeave: () => {
 					clearControlsAutoHideTimer( get, set )
 					armControlsAutoHideTimer( get, set )
 				},

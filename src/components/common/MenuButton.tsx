@@ -1,5 +1,4 @@
-import React from 'react'
-import { MenuItem } from '../../types/video-player/components.types'
+import type { MenuItem } from '../../types/video-player/components.types'
 import { useVideoPlayerStore, useVideoPlayerIcons } from '../../contexts/VideoPlayerContext'
 
 export default function MenuButton ( { item, selected, onClick }: { onClick?: ( value: any, event: any ) => void, item: any | MenuItem, selected?: boolean | undefined | null } ) {

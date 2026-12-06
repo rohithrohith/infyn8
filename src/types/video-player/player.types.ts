@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
+import type { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
 import type { VideoPlayerIcons } from '../../constants/icons'
 import type { VideoPlayerStrings } from '../../video-player/strings'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
@@ -397,7 +397,7 @@ export interface VideoPlayerStoreState {
 
 		// Tracks
 		setTracks: ( tracks: TrackProps[] ) => void
-		setActiveTrack: ( trackId: string | number | null, source?: string ) => void
+		setActiveTrack: ( trackId: string | number | null ) => void
 		toggleCaptions: ( newState?: boolean ) => void
 		/** Shows the subtitles/captions track at `index` in `video.textTracks`, or turns captions off for `null`. */
 		selectCaptions: ( index: number | null ) => void

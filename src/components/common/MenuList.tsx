@@ -1,5 +1,4 @@
-import React from 'react'
-import { MenuListProps } from '../../types/video-player/components.types'
+import type { MenuListProps } from '../../types/video-player/components.types'
 import MenuButton from './MenuButton'
 import { useVideoPlayerStore } from '../../contexts/VideoPlayerContext'
 

@@ -11,10 +11,22 @@ createRoot( document.getElementById( 'root' )! ).render(
 	<>
 		<p><a href="/">QA playground</a></p>
 		<VideoPlayer src={`${ED}/ed_1024.mp4`}>
-			<track kind="subtitles" src={`${ED}/subtitles/en.vtt`} srcLang="en" label="English" default />
+			<track
+				kind="subtitles"
+				src={`${ED}/subtitles/en.vtt`}
+				srcLang="en"
+				label="English"
+				default
+			/>
 			<track kind="subtitles" src={`${ED}/subtitles/fr.vtt`} srcLang="fr" label="French" />
 			<track kind="subtitles" src={`${ED}/subtitles/hi.vtt`} srcLang="hi" label="Hindi" />
-			<track kind="chapters" src={`${ED}/chapters/chapters.vtt`} srcLang="en" label="Chapters" default />
+			<track
+				kind="chapters"
+				src={`${ED}/chapters/chapters.vtt`}
+				srcLang="en"
+				label="Chapters"
+				default
+			/>
 		</VideoPlayer>
 	</>,
 )

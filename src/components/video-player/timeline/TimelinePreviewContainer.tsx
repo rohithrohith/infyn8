@@ -48,8 +48,6 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
         }
     }, [time, interval, columns, thumbWidth, thumbHeight, variant] )
 
-    // if ( !isVisible ) return null;
-
     return (
         <div
             className={classes.preview}

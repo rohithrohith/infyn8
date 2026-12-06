@@ -1,4 +1,3 @@
-import React from 'react'
 import { useAriaKeyShortcuts, useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
 import SliderInput from '../../common/SliderInput'

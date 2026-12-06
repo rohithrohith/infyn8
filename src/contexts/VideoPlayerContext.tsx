@@ -2,7 +2,7 @@ import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
-import { VideoPlayerStoreState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState } from '../types/video-player/player.types'
 import type { VideoPlayerIcons } from '../constants/icons'
 import type { VideoPlayerStrings } from '../video-player/strings'
 import type { VideoPlayerComponents } from '../video-player/components'

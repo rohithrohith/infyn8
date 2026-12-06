@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MenuItem } from '../../../types/video-player/components.types'
+import type { MenuItem } from '../../../types/video-player/components.types'
 import MenuList from '../../common/MenuList'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useShallow } from 'zustand/react/shallow'

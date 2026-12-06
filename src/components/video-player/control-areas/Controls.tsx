@@ -1,4 +1,3 @@
-import React from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import ControlBar from './ControlBar'
 import ControlsBarTop from './ControlsBarTop'
