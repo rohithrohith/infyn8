@@ -62,6 +62,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
 
+      - name: Check package
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run check:package
+
       - name: Check public types
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run check:types-public

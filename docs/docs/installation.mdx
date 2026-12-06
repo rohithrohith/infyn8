@@ -87,3 +87,9 @@ import '@infyn8/react/video-player/styles.css'
 | `@infyn8/react` | Shared configuration and logging (`configurePlayer`, `configureLogger`, …) |
 | `@infyn8/react/video-player` | `VideoPlayer`, its hooks, event types and standalone components |
 | `@infyn8/react/video-player/styles.css` | Video player stylesheet |
+
+## Next.js and React Server Components
+
+`@infyn8/react/video-player` is a client module (it starts with `"use client"`), so you can render `VideoPlayer` directly from a Server Component, such as a Next.js App Router page.
+
+`@infyn8/react` is not a client module. Call `configurePlayer` and `configureLogger` in client code, for example in a `"use client"` providers file: a call in a Server Component runs only on the server and never reaches the player in the browser.
