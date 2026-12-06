@@ -1057,7 +1057,7 @@ describe( '<VideoPlayer>', () => {
 		it( 'uses the element Fullscreen API when there is one', async () => {
 			const { player } = renderPlayer()
 			const requestFullscreen = vi.fn( async () => {} )
-			Object.assign( player().container, { requestFullscreen } )
+			Object.assign( player().container!, { requestFullscreen } )
 
 			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
 
@@ -1069,7 +1069,7 @@ describe( '<VideoPlayer>', () => {
 			const webkitExitFullscreen = vi.fn()
 			const { player } = renderPlayer()
 			const requestFullscreen = vi.fn()
-			Object.assign( player().container, { webkitRequestFullscreen: requestFullscreen } )
+			Object.assign( player().container!, { webkitRequestFullscreen: requestFullscreen } )
 			Object.assign( document, { webkitExitFullscreen, webkitFullscreenElement: player().container } )
 			changeFullscreen( null, 'webkitfullscreenchange' )
 

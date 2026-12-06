@@ -1,4 +1,4 @@
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
 
 /**
  * A stand-in for the `hls.js` default export, for `vi.mock( 'hls.js', () => ( { default: FakeHls } ) )`.
@@ -18,11 +18,11 @@ export class FakeHls {
 
 	autoLevelEnabled = true
 	currentLevel = -1
-	loadSource = vi.fn()
-	attachMedia = vi.fn()
-	destroy = vi.fn()
-	startLoad = vi.fn()
-	recoverMediaError = vi.fn()
+	loadSource: Mock = vi.fn()
+	attachMedia: Mock = vi.fn()
+	destroy: Mock = vi.fn()
+	startLoad: Mock = vi.fn()
+	recoverMediaError: Mock = vi.fn()
 	#handlers = new Map<string, ( event: string, data: unknown ) => void>()
 
 	constructor () {

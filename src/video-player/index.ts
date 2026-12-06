@@ -111,3 +111,6 @@ export { default as ChaptersList, type ChaptersListProps } from '../components/v
 // Transcript (standalone, prop-driven)
 export { default as Transcript, type TranscriptProps } from '../components/video-player/transcript/Transcript'
 export type { TranscriptCue } from '../types/video-player/player.types'
+
+// Text tracks (the `tracks` prop)
+export type { VideoPlayerTrack } from '../types/video-player/player.types'

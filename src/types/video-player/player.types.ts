@@ -60,6 +60,20 @@ export interface TrackProps extends TextTrack {
 	default?: boolean
 }
 
+/** A text track passed in the `tracks` prop, rendered as a `<track>` in the `<video>`. */
+export interface VideoPlayerTrack {
+	/** The WebVTT file. */
+	src: string
+	/** The track's language tag, e.g. `'en'` (the `<track srclang>`). */
+	language?: string
+	/** The name shown in the captions menu. */
+	label?: string
+	/** Default `'subtitles'`. */
+	kind?: TextTrackKind
+	/** Shown by default. */
+	default?: boolean
+}
+
 export interface TranscriptCue {
 	id: string
 	startTime: number
@@ -154,7 +168,7 @@ interface CustomVideoPlayerProps {
 	// Extra content rendered inside the player wrapper, outside the native <video> element,
 	// so consumer components (e.g. Transcript) can reach the store via VideoPlayerContext.
 	panel?: ReactNode
-	tracks?: TrackProps[]
+	tracks?: VideoPlayerTrack[]
 
 	// Timeline Data
 	timelineData?:

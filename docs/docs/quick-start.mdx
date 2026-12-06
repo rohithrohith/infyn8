@@ -18,6 +18,32 @@ export default function App() {
 }
 ```
 
+## Captions and subtitles
+
+Pass WebVTT files through `tracks`:
+
+```tsx
+<VideoPlayer
+	src="/video.mp4"
+	tracks={[
+		{ src: '/subtitles/en.vtt', language: 'en', label: 'English', default: true },
+		{ src: '/subtitles/fr.vtt', language: 'fr', label: 'Français' },
+	]}
+/>
+```
+
+| Field | Effect |
+| --- | --- |
+| `src` | The WebVTT file. |
+| `language` | The track's language tag, e.g. `'en'`. |
+| `label` | The name shown in the captions menu. |
+| `kind` | `'subtitles'` (default), `'captions'`, `'chapters'`, ... like `<track kind>`. |
+| `default` | Shows the track from the start. |
+
+Type a track list with `VideoPlayerTrack` from `@infyn8/react/video-player`. You can also put
+`<track>` elements in the player's children instead; when `tracks` has entries, those are used and
+the `<track>` children are ignored.
+
 ## Chapters and timeline events
 
 Pass chapters and timeline events through `timelineData`:
