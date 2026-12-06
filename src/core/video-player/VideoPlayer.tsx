@@ -143,7 +143,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
         initHls( videoElement, src )
         return destroyHls
-    }, [videoElement, src] )
+    }, [videoElement, src, initHls, destroyHls] )
 
     useEffect( () => {
         if ( !videoElement || !containerElement ) return
@@ -155,7 +155,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             emitter: store.emitter,
             logger: store.logger,
         } )
-    }, [videoElement, containerElement] )
+    }, [videoElement, containerElement, store] )
 
     useEffect( () => {
         if ( !containerElement ) return
@@ -203,7 +203,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         return () => {
             videoElement.removeEventListener( 'loadedmetadata', handleInitialLoad )
         }
-    }, [timelineData, src, videoElement] )
+    }, [timelineData, src, videoElement, loadChaptersFromArray, loadTimelineEvents] )
 
     useEffect( () => {
         if ( !videoElement ) return
@@ -217,7 +217,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             videoElement.textTracks.removeEventListener( 'change', syncVideoTracks )
             videoElement.textTracks.removeEventListener( 'addtrack', syncVideoTracks )
         }
-    }, [videoElement, src, tracks] )
+    }, [videoElement, src, tracks, syncVideoTracks] )
 
     return (
         <div

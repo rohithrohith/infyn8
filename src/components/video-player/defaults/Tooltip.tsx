@@ -52,7 +52,7 @@ export default function Tooltip ( { label, shortcut, placement, children }: Tool
         }
 
         setCoords( { top, left: Math.max( 10, left ) } )
-    }, [] )
+    }, [placement] )
 
     useLayoutEffect( () => {
         if ( isVisible ) {
@@ -67,7 +67,7 @@ export default function Tooltip ( { label, shortcut, placement, children }: Tool
                 window.removeEventListener( "scroll", handleReposition, true )
             }
         }
-    }, [isVisible, placement] )
+    }, [isVisible, calculatePosition] )
 
     const showTooltip = () => {
         timeoutRef.current = setTimeout( () => setIsVisible( true ), DELAY_MS )
