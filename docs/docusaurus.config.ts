@@ -18,6 +18,9 @@ const config: Config = {
 	projectName: GITHUB_REPO,
 	trailingSlash: false,
 
+	// The root public/ folder holds the playground's test media; it is served as-is, not copied into static/.
+	staticDirectories: ['static', '../public'],
+
 	onBrokenLinks: 'throw',
 	markdown: {
 		hooks: {
@@ -73,6 +76,7 @@ const config: Config = {
 			items: [
 				{ type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
 				{ to: '/docs/api', label: 'API', position: 'left' },
+				{ to: '/playground', label: 'Playground', position: 'left' },
 				{ href: `https://github.com/${GITHUB_ORG}/${GITHUB_REPO}`, label: 'GitHub', position: 'right' },
 			],
 		},

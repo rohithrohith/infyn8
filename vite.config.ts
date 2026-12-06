@@ -6,6 +6,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    // The playground lives under docs/ and would otherwise pick up docs/node_modules copies, and a second React.
+    dedupe: ['react', 'react-dom', 'lucide-react'],
     // The playground imports the library by its public names; point them at the source.
     alias: [
       { find: /^@infyn8\/react\/video-player\/styles\.css$/, replacement: fileURLToPath(new URL('./src/styles/video-player.scss', import.meta.url)) },

@@ -27,7 +27,7 @@
   grid-template-areas:
     "stage inspector"
     "dev inspector";
-  min-height: 100vh;
+  min-height: calc(100vh - var(--ifm-navbar-height, 0px));
   font: 14px/1.45 var(--pg-font);
   color: var(--pg-text);
   background: var(--pg-bg);
@@ -46,6 +46,72 @@
   h3 {
     font-size: 13px;
     margin-bottom: var(--pg-space-1);
+  }
+}
+
+// The docs site's Infima styles bare elements globally. Undo that for the playground's own UI only:
+// the player is left alone (except the overrides the playground renders into it), so anything Infima
+// changes there stays visible. Zero-specificity filters keep the component rules below in charge.
+$pg-own: ':where(:not(.pg-players *), :is(.pg-spinner, .pg-error-overlay, .pg-custom-bar) *)';
+
+.pg {
+  :where(h1, h2, h3, h4, h5, h6)#{$pg-own} {
+    margin: 0;
+    font-family: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
+
+  :where(p, ol, ul, li)#{$pg-own} {
+    margin: 0;
+  }
+
+  :where(ol, ul)#{$pg-own} {
+    padding-left: 0;
+  }
+
+  :where(pre, code)#{$pg-own} {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font-family: var(--pg-font-mono);
+    font-size: inherit;
+    color: inherit;
+    background: none;
+  }
+
+  :where(pre)#{$pg-own} {
+    margin: 0;
+    line-height: inherit;
+    overflow: visible;
+  }
+
+  :where(code)#{$pg-own} {
+    vertical-align: baseline;
+  }
+
+  :where(table)#{$pg-own} {
+    display: table;
+    margin: 0;
+    overflow: visible;
+  }
+
+  :where(tr, th, td)#{$pg-own} {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  :where(a)#{$pg-own} {
+    &,
+    &:hover {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+
+  :where(img)#{$pg-own} {
+    max-width: none;
   }
 }
 
@@ -659,13 +725,13 @@
   gap: var(--pg-space-1);
 }
 
-// Desktop: the app is exactly the viewport. The inspector and the dev panel cards scroll on their own,
-// and the player is sized to fit the stage.
+// Desktop: the app is exactly the viewport below the docs navbar. The inspector and the dev panel cards
+// scroll on their own, and the player is sized to fit the stage.
 @media (min-width: 1200px) {
   .pg {
     grid-template-rows: minmax(0, 1fr) minmax(240px, 38%);
-    height: 100vh;
-    height: 100dvh;
+    height: calc(100vh - var(--ifm-navbar-height, 0px));
+    height: calc(100dvh - var(--ifm-navbar-height, 0px));
     min-height: 0;
     overflow: hidden;
   }
@@ -728,9 +794,9 @@
 @media (min-width: 901px) and (max-width: 1199px) {
   .pg-inspector {
     position: sticky;
-    top: 0;
-    max-height: 100vh;
-    max-height: 100dvh;
+    top: var(--ifm-navbar-height, 0px);
+    max-height: calc(100vh - var(--ifm-navbar-height, 0px));
+    max-height: calc(100dvh - var(--ifm-navbar-height, 0px));
     overflow-y: auto;
   }
 }

@@ -7,7 +7,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import stylistic from '@stylistic/eslint-plugin'
 
 export default defineConfig( [
-  globalIgnores( ['dist', 'demo-dist', 'api-docs', 'docs', 'coverage'] ),
+  // The docs site is skipped, except the playground, which keeps the root rules.
+  globalIgnores( ['dist', 'demo-dist', 'api-docs', 'coverage', 'docs/*', '!docs/src/', 'docs/src/*', '!docs/src/playground/'] ),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -35,8 +36,8 @@ export default defineConfig( [
     },
   },
   {
-    // Fast refresh only matters in the demo app; the library exports providers and hooks side by side.
-    files: ['src/demo/**/*.{ts,tsx}'],
+    // Fast refresh only matters in the playground; the library exports providers and hooks side by side.
+    files: ['docs/src/playground/**/*.{ts,tsx}'],
     extends: [reactRefresh.configs.vite],
   },
   {

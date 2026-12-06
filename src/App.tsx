@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { Playground } from './demo/Playground'
+import { Playground } from '../docs/src/playground/Playground'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 

@@ -6,6 +6,7 @@ import { Inspector } from './Inspector'
 import { PlayerSlot } from './PlayerSlot'
 import { createSource } from './sources'
 
+import '@infyn8/react/video-player/styles.css'
 import './playground.scss'
 
 export interface PlaygroundProps {
