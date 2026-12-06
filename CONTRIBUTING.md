@@ -1,0 +1,51 @@
+# Contributing
+
+Thanks for helping with infyn8. [AGENTS.md](AGENTS.md) describes the project structure and
+conventions in more detail; this page covers what you need to send a change.
+
+## Setup
+Use Node 22 or newer.
+```sh
+npm install
+npm --prefix docs install
+```
+
+## Running it
+- `npm run dev`: the dev page, a bare `VideoPlayer` with the shipped stylesheet.
+- `npm run docs:dev`: the docs site; the playground is at `/playground`.
+
+## Checks
+Run these before you open a pull request. CI runs them too.
+```sh
+npm test
+npm run lint
+npm run typecheck
+npm --prefix docs run typecheck
+npm run build
+npm run check:package
+npm run check:types-public
+npm run docs:build
+```
+
+## Tests
+- Vitest, Testing Library and jsdom. Tests live next to their source as `*.test.ts(x)`.
+- A change that adds or changes behaviour adds or updates tests in the same commit.
+- Test components through user actions (`userEvent`) and emitted events. No snapshot tests, no
+  tests of CSS.
+- jsdom can't play media: use the helpers in `src/test/media.ts`.
+
+## Code
+- TypeScript strict mode, no `any`.
+- Functional components and hooks only.
+- The public API is what `src/index.ts` and `src/video-player/index.ts` export. Only export what
+  consumers should use.
+- No commented-out code, unused imports or unused exports.
+
+## Commits
+One change per commit, with a [Conventional Commits](https://www.conventionalcommits.org/) message:
+`type(area): summary`, for example `fix(timeline): keep the preview inside the player`.
+
+## Licence
+By contributing you agree that your contributions are licensed under the [MIT licence](LICENSE).
+The sample media in `public/test-files` has its own licence: see
+[public/test-files/LICENSE.txt](public/test-files/LICENSE.txt).
