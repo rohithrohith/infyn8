@@ -1663,6 +1663,23 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'media children', () => {
+		it( 'the tracks prop replaces <track> children but keeps <source> children, before the tracks', () => {
+			const { video } = renderPlayer( {
+				src: undefined,
+				tracks: [{ src: 'en.vtt', language: 'en', label: 'English' }],
+				children: [
+					<track key="fr" src="fr.vtt" srcLang="fr" label="French" />,
+					<source key="mp4" src="a.mp4" type="video/mp4" />,
+				],
+			} )
+
+			expect( Array.from( video.children, ( child ) => child.tagName ) ).toEqual( ['SOURCE', 'TRACK'] )
+			expect( video.querySelector( 'source' ) ).toHaveAttribute( 'src', 'a.mp4' )
+			expect( video.querySelector( 'track' ) ).toHaveAttribute( 'srclang', 'en' )
+		} )
+	} )
+
 	// ArrowRight seeks by `seekStep`, so the distance it moves shows which value the player is using.
 	const seekForwardBy = async ( video: HTMLVideoElement ) => {
 		const from = video.currentTime

@@ -165,7 +165,7 @@ interface CustomVideoPlayerProps {
 	/**
 	 * `<track>` and `<source>` elements go into the `<video>`. Everything else renders in an overlay over the
 	 * video (class `overlay`), inside the player, so it stays visible in fullscreen and can use the exported
-	 * controls and hooks.
+	 * controls and hooks. When `tracks` has entries, it replaces the `<track>` children; `<source>` children stay.
 	 */
 	children?: ReactNode
 	// Extra content rendered inside the player wrapper, outside the native <video> element,
