@@ -37,6 +37,17 @@ describe( 'playground shell', () => {
 		expect( screen.getByRole( 'button', { name: 'Theme: system' } ) ).toBeInTheDocument()
 	} )
 
+	it( 'shows the text logo that matches the resolved theme', async () => {
+		const user = userEvent.setup()
+		localStorage.setItem( 'infyn8-qa-playground', JSON.stringify( { theme: 'light' } ) )
+		render( <App /> )
+		expect( screen.getByRole( 'img', { name: 'infyn8' } ) ).toHaveAttribute( 'src', '/brand/light-text-logo.svg' )
+
+		await user.click( screen.getByRole( 'button', { name: 'Theme: light' } ) )
+		expect( screen.getByRole( 'img', { name: 'infyn8' } ) ).toHaveAttribute( 'src', '/brand/dark-text-logo.svg' )
+		expect( screen.getByRole( 'link', { name: 'infyn8' } ) ).toBeInTheDocument()
+	} )
+
 	it( 'labels the players only when two are shown', async () => {
 		const user = userEvent.setup()
 		render( <App /> )

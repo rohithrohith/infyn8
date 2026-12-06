@@ -10,6 +10,7 @@ const GITHUB_REPO = 'infyn8'
 const config: Config = {
 	title: 'infyn8',
 	tagline: 'Customizable, ejectable media players for React',
+	favicon: 'img/light-logo.svg',
 
 	url: `https://${GITHUB_ORG}.github.io`,
 	baseUrl: `/${GITHUB_REPO}/`,
@@ -68,6 +69,7 @@ const config: Config = {
 		},
 		navbar: {
 			title: 'infyn8',
+			logo: { alt: 'infyn8', src: 'img/light-logo.svg', srcDark: 'img/dark-logo.svg' },
 			items: [
 				{ type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
 				{ to: '/docs/api', label: 'API', position: 'left' },

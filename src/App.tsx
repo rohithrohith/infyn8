@@ -36,7 +36,10 @@ function App () {
 		<div className="pg" data-pg-theme={resolvedTheme}>
 			<header className="pg-topbar">
 				<a className="pg-brand" href="/">
-					infyn8
+					<picture>
+						<source media="(max-width: 600px)" srcSet={`/brand/${resolvedTheme}-logo.svg`} />
+						<img src={`/brand/${resolvedTheme}-text-logo.svg`} alt="infyn8" />
+					</picture>
 				</a>
 				<span className="pg-topbar__title">
 					Playground
