@@ -1,7 +1,6 @@
-import type { LogLevel } from '../shared/logger'
+import type { LogLevel } from '@infyn8/react'
 import type { InspectorGroup, KeyboardMode, PlaygroundConfig } from './config'
 import type { LayoutPreset } from './overrides'
-import { SOURCE_PRESETS } from './sources'
 import { Button } from './ui/Button'
 import { ColorSwatch } from './ui/ColorSwatch'
 import { Group } from './ui/Group'
@@ -22,7 +21,6 @@ interface InspectorProps {
 const KEYBOARD_MODES: readonly KeyboardMode[] = ['focus', 'hover', 'global', 'off']
 const LAYOUTS: readonly LayoutPreset[] = ['default', 'minimal', 'custom']
 const LOG_LEVELS = ( ['debug', 'info', 'warn', 'error', 'silent'] as const ).map( ( level: LogLevel ) => ( { value: level, label: level } ) )
-const SOURCES = SOURCE_PRESETS.map( ( preset ) => ( { value: preset.id, label: preset.label } ) )
 
 export function Inspector ( { config, mountKey, onChange, onRemount, onReset }: InspectorProps ) {
 	const groupProps = ( group: InspectorGroup ) => ( {
@@ -49,19 +47,6 @@ export function Inspector ( { config, mountKey, onChange, onRemount, onReset }: 
 			</header>
 
 			<div className="pg-inspector__groups">
-				<Group title="Source" {...groupProps( 'source' )}>
-					<Row label="Preset">
-						{( aria ) => (
-							<Select
-								value={config.source}
-								options={SOURCES}
-								onChange={( source ) => onChange( { source } )}
-								{...aria}
-							/>
-						)}
-					</Row>
-				</Group>
-
 				<Group title="Timeline" {...groupProps( 'timeline' )}>
 					<Row label="Timeline events" hint="timelineData.events">
 						{( aria ) => <Switch checked={config.timelineEvents} onChange={( timelineEvents ) => onChange( { timelineEvents } )} {...aria} />}

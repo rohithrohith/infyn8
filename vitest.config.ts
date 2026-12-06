@@ -1,6 +1,13 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig( {
+	resolve: {
+		alias: [
+			{ find: /^@infyn8\/react\/video-player$/, replacement: fileURLToPath( new URL( './src/video-player/index.ts', import.meta.url ) ) },
+			{ find: /^@infyn8\/react$/, replacement: fileURLToPath( new URL( './src/index.ts', import.meta.url ) ) },
+		],
+	},
 	test: {
 		environment: 'jsdom',
 		include: ['src/**/*.test.{ts,tsx}'],

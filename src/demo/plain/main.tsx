@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { VideoPlayer } from '../../video-player'
+import { VideoPlayer } from '@infyn8/react/video-player'
 
 import '../../styles/video-player.scss'
 

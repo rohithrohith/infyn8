@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import type { VideoPlayerComponents, VideoPlayerLayout } from '../video-player'
+import type { VideoPlayerComponents, VideoPlayerLayout } from '@infyn8/react/video-player'
 import { QaErrorOverlay, QaSpinner, SkipButton } from './CustomControls'
 
 // Hoisted: inline components would remount on every render.

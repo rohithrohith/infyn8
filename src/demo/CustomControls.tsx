@@ -1,4 +1,4 @@
-import { PlayButton, Timeline, VideoPlayerButton, useVideoPlayerInstance, type ErrorOverlayProps } from '../video-player'
+import { PlayButton, Timeline, VideoPlayerButton, useVideoPlayerInstance, type ErrorOverlayProps } from '@infyn8/react/video-player'
 
 /** A custom control driven through the instance from context; used in the custom layout and the custom bar. */
 export function SkipButton () {

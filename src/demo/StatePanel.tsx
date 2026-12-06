@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { useVideoPlayerState, type VideoPlayerState } from '../video-player'
+import { useVideoPlayerState, type VideoPlayerState } from '@infyn8/react/video-player'
 
 // Rounds times so the panel doesn't churn on sub-second noise in the JSON.
 const toJson = ( state: Readonly<VideoPlayerState> ) =>

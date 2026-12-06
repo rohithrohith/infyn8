@@ -19,14 +19,12 @@
   --pg-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --pg-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --pg-inspector-width: 340px;
-  --pg-topbar-height: 56px;
 
   color-scheme: light;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--pg-inspector-width);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto 1fr;
   grid-template-areas:
-    "top top"
     "stage inspector"
     "dev inspector";
   min-height: 100vh;
@@ -55,73 +53,12 @@
   color: var(--pg-text-muted);
 }
 
-// Top bar
-
-.pg-topbar {
-  grid-area: top;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pg-space-2) var(--pg-space-3);
-  min-height: var(--pg-topbar-height);
-  padding: var(--pg-space-2) var(--pg-space-4);
-  background: var(--pg-surface);
-  border-bottom: 1px solid var(--pg-border);
-}
-
-.pg-brand {
-  display: inline-flex;
-  align-items: center;
-
-  img {
-    display: block;
-    height: 24px;
-    width: auto;
-  }
-}
-
-.pg-topbar__title {
-  color: var(--pg-text-muted);
-  font-weight: 500;
-}
-
 .pg-badge {
   padding: 2px var(--pg-space-2);
   border-radius: 999px;
   font-size: 12px;
   color: var(--pg-text-muted);
   background: var(--pg-surface-2);
-}
-
-.pg-topbar__links {
-  display: flex;
-  gap: var(--pg-space-4);
-  margin-left: auto;
-
-  a {
-    color: var(--pg-text-muted);
-    text-decoration: none;
-  }
-  a:hover {
-    color: var(--pg-text);
-  }
-}
-
-.pg-icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--pg-border);
-  border-radius: var(--pg-radius);
-  color: var(--pg-text);
-  background: var(--pg-surface);
-  cursor: pointer;
-
-  &:hover {
-    background: var(--pg-surface-2);
-  }
 }
 
 // Stage: a subtle surface, so a letterboxed player reads as a framed object.
@@ -136,8 +73,15 @@
   background: var(--pg-surface-2);
 }
 
-.pg-stage__caption {
-  font-size: 13px;
+.pg-attribution {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--pg-text-muted);
+
+  a {
+    color: inherit;
+  }
 }
 
 .pg-players {
@@ -719,16 +663,11 @@
 // and the player is sized to fit the stage.
 @media (min-width: 1200px) {
   .pg {
-    grid-template-rows: var(--pg-topbar-height) minmax(0, 1fr) minmax(240px, 38%);
+    grid-template-rows: minmax(0, 1fr) minmax(240px, 38%);
     height: 100vh;
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
-  }
-
-  .pg-topbar {
-    flex-wrap: nowrap;
-    padding-block: 0;
   }
 
   .pg-inspector {
@@ -801,7 +740,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas:
-      "top"
       "stage"
       "inspector"
       "dev";
@@ -824,17 +762,6 @@
 }
 
 @media (max-width: 600px) {
-  // Brand, title and theme toggle share the first row; the links take a row of their own.
-  .pg-topbar__links {
-    order: 1;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .pg-icon-button {
-    margin-left: auto;
-  }
-
   .pg-players--two,
   .pg-states--two {
     grid-template-columns: minmax(0, 1fr);

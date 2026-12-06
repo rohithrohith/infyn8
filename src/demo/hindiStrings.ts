@@ -1,4 +1,4 @@
-import type { VideoPlayerStrings } from '../video-player'
+import type { VideoPlayerStrings } from '@infyn8/react/video-player'
 
 // A partial sample: keys left out fall back to English, which is part of what this checks.
 export const HINDI_STRINGS: Partial<VideoPlayerStrings> = {

@@ -1,18 +1,16 @@
-import type { LogLevel } from '../shared/logger'
-import type { KeyboardOptions, VideoPlayerProps } from '../video-player'
+import type { LogLevel } from '@infyn8/react'
+import type { KeyboardOptions, VideoPlayerProps } from '@infyn8/react/video-player'
 import { HINDI_STRINGS } from './hindiStrings'
 import { LAYOUT_PRESETS, QA_COMPONENTS, type LayoutPreset } from './overrides'
-import { findPreset } from './sources'
-import type { PlaygroundTheme } from './theme'
+import type { PlaygroundSource } from './sources'
 
 export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
-export type InspectorGroup = 'source' | 'timeline' | 'appearance' | 'behaviour' | 'debug'
+export type InspectorGroup = 'timeline' | 'appearance' | 'behaviour' | 'debug'
 
 export type DevTab = 'events' | 'state'
 
 export interface PlaygroundConfig {
-	source: string
 	controls: boolean
 	keyboard: KeyboardMode
 	cast: boolean
@@ -29,13 +27,11 @@ export interface PlaygroundConfig {
 	restrictSeekForward: boolean
 	sideBySide: boolean
 	strictMode: boolean
-	theme: PlaygroundTheme
 	openGroups: InspectorGroup[]
 	devTab: DevTab
 }
 
 export const DEFAULT_CONFIG: PlaygroundConfig = {
-	source: 'mp4',
 	controls: true,
 	keyboard: 'focus',
 	cast: false,
@@ -51,8 +47,7 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	restrictSeekForward: false,
 	sideBySide: false,
 	strictMode: true,
-	theme: 'system',
-	openGroups: ['source'],
+	openGroups: ['timeline'],
 	devTab: 'events',
 }
 
@@ -63,7 +58,10 @@ const STORAGE_KEY = 'infyn8-qa-playground'
 export function loadConfig (): PlaygroundConfig {
 	try {
 		const saved: unknown = JSON.parse( localStorage.getItem( STORAGE_KEY ) ?? 'null' )
-		return typeof saved === 'object' && saved !== null ? { ...DEFAULT_CONFIG, ...saved } : DEFAULT_CONFIG
+		if ( typeof saved !== 'object' || saved === null ) return DEFAULT_CONFIG
+		// Known keys only, so ones from older versions (`theme`, `source`) drop out on the next save.
+		const known = Object.entries( saved ).filter( ( [key] ) => key in DEFAULT_CONFIG )
+		return { ...DEFAULT_CONFIG, ...Object.fromEntries( known ) }
 	} catch {
 		return DEFAULT_CONFIG
 	}
@@ -85,14 +83,14 @@ const KEYBOARD: Record<KeyboardMode, false | KeyboardOptions> = {
 }
 
 /** The `<VideoPlayer>` props a config maps to. Children (tracks, custom bar) are built by the slot. */
-export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProps, 'ref' | 'children'> {
-	const preset = findPreset( config.source )
-	const lockedChapters = config.lockedChapter && preset.chapters
-		? preset.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
-		: undefined
+export function toPlayerProps ( config: PlaygroundConfig, source: PlaygroundSource ): Omit<VideoPlayerProps, 'ref' | 'children'> {
+	const chapters = config.lockedChapter
+		? source.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
+		: source.chapters
 
 	return {
-		src: preset.src,
+		src: source.src,
+		poster: source.poster,
 		controls: config.controls,
 		keyboard: KEYBOARD[config.keyboard],
 		cast: config.cast,
@@ -102,8 +100,8 @@ export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProp
 		layout: LAYOUT_PRESETS[config.layout],
 		components: config.customComponents ? QA_COMPONENTS : undefined,
 		logger: { level: config.logLevel },
-		timelineData: { chapters: lockedChapters ? lockedChapters : preset.chapters, ...( config.timelineEvents ? { events: preset.events } : {} ) },
-		preview: config.timelinePreview ? preset.preview : undefined,
+		timelineData: { chapters, ...( config.timelineEvents ? { events: source.events } : {} ) },
+		preview: config.timelinePreview ? source.preview : undefined,
 		options: config.restrictSeekForward ? { seekingforward: false } : undefined,
 	}
 }

@@ -14,6 +14,10 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
+    "paths": {
+      "@infyn8/react": ["./src/index.ts"],
+      "@infyn8/react/video-player": ["./src/video-player/index.ts"]
+    },
 
     /* Linting */
     "strict": true,
