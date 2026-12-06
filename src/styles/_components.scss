@@ -298,6 +298,10 @@ $slider-thumb: var(--infyn8-slider-thumb, var(--infyn8-accent, #ffffff));
     display: flex;
     align-items: center;
     gap: 2px;
+    box-shadow: none;
+    background: transparent;
+    border: none;
+    outline: none;
   }
 
   &-key {
