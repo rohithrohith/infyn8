@@ -1,4 +1,4 @@
-import { ChaptersListClasses, TranscriptClasses, VideoPlayerClasses } from '../types/video-player/defaults.types'
+import type { ChaptersListClasses, TranscriptClasses, VideoPlayerClasses } from '../types/video-player/defaults.types'
 
 
 export const EMPTY_ARRAY = []
@@ -174,7 +174,7 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         previewCard: "infyn8__timeline-preview-card",
         previewSprite: "infyn8__timeline-preview-sprite",
         previewVideo: "infyn8__timeline-preview-video",
-        previewTime: "infyn8__timeline-preview-time",
+        previewText: "infyn8__timeline-preview-text",
     },
 
     captions: {

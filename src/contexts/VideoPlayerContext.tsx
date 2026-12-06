@@ -1,8 +1,8 @@
-import { createContext, useContext, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 
 import { createVideoPlayerStore } from '../store/videoPlayerStore'
-import { VideoPlayerStoreState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState } from '../types/video-player/player.types'
 import type { VideoPlayerIcons } from '../constants/icons'
 import type { VideoPlayerStrings } from '../video-player/strings'
 import type { VideoPlayerComponents } from '../video-player/components'
@@ -18,13 +18,10 @@ const VideoPlayerContext = createContext<VideoPlayerStoreInstance | null>( null 
 
 export function VideoPlayerProvider ( { children, cast }: { children: ReactNode, cast?: boolean } ) {
 
-    const storeRef = useRef<VideoPlayerStoreInstance | null>( null )
-    if ( !storeRef.current ) {
-        storeRef.current = createVideoPlayerStore( { cast } )
-    }
+    const [store] = useState( () => createVideoPlayerStore( { cast } ) )
 
     return (
-        <VideoPlayerContext.Provider value={storeRef.current}>
+        <VideoPlayerContext.Provider value={store}>
             {children}
         </VideoPlayerContext.Provider>
     )

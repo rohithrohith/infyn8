@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MenuItem } from '../../../types/video-player/components.types'
+import type { MenuItem } from '../../../types/video-player/components.types'
 import MenuList from '../../common/MenuList'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useShallow } from 'zustand/react/shallow'
@@ -22,9 +22,9 @@ const MENU_TITLES: Record<CaptionsMenu, keyof VideoPlayerStrings> = {
 interface StyleOption<T> { id: string, label: string, value: T }
 
 // Shown by the option's label, so a stored style keeps showing in the player's language.
-const labelOf = <T,>( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
+const labelOf = <T,> ( options: StyleOption<T>[], value: T | undefined ) => options.find( ( option ) => option.value === value )?.label ?? ''
 
-const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], onNavigateBack: () => void } ) => {
+const CaptionsSetting = ( { options = [], onNavigateBack }: { options: MenuItem[], onNavigateBack: () => void } ) => {
 
     const icons = useVideoPlayerIcons()
     const strings = useVideoPlayerStrings()
@@ -82,7 +82,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
     }
 
     return (
-        <div>
+        <>
             <div className={classes.settings.menuHeader}>
                 <VideoPlayerButton
                     onClick={handleBackToMainMenu}
@@ -113,7 +113,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
             {currentMenu === "tracks" && <MenuList
                 value={!areCaptionsEnabled ? "off" : activeTrack || "off"}
                 onChange={( newTrackId ) => setActiveTrack( newTrackId === "off" ? null : newTrackId )}
-                items={options as MenuItem[]}
+                items={options}
             />}
 
             {/* Style Layer Main Menu */}
@@ -152,7 +152,7 @@ const CaptionsSetting = ( { options = [], onNavigateBack }: { options: any[], on
                 onChange={( val ) => setCaptionStyles( { bgOpacity: opacities.find( o => o.value === val ) } )}
                 items={opacities as unknown as MenuItem[]}
             />}
-        </div>
+        </>
     )
 }
 

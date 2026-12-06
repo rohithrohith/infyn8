@@ -1,5 +1,4 @@
-import React from 'react'
-import { MenuListProps } from '../../types/video-player/components.types'
+import type { MenuListProps } from '../../types/video-player/components.types'
 import MenuButton from './MenuButton'
 import { useVideoPlayerStore } from '../../contexts/VideoPlayerContext'
 
@@ -7,7 +6,7 @@ export default function MenuList ( { items = [], onChange, value }: MenuListProp
 
     const classes = useVideoPlayerStore( state => state.classes )
 
-    const handleChange = ( value: string ) => {
+    const handleChange = ( value: string | number ) => {
         onChange?.( value )
     }
 

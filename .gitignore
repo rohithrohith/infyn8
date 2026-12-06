@@ -32,7 +32,8 @@ docs/docs/api
 
 # AI Blueprint local workflow files
 .agents/
-.claude/
+.claude
+!.claude/commands/
 blueprint/
 CLAUDE.md
 coverage

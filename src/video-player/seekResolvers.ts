@@ -25,11 +25,11 @@ export interface SeekResolution {
 	resolvedBy: string | null
 }
 
-/** With `seekingforward: false`, timeline scrubbing cannot pass the furthest point watched. */
+/** With `seekingforward: false`, no seek can pass the furthest point watched, whatever its source. */
 export const forwardSeekRestriction: SeekResolver = {
 	name: 'forward-seek-restriction',
-	resolve: ( { to, source }, { options, maxTimeWatched } ) => {
-		if ( source !== 'timeline' || options?.seekingforward !== false || to <= maxTimeWatched ) return undefined
+	resolve: ( { to }, { options, maxTimeWatched } ) => {
+		if ( options?.seekingforward !== false || to <= maxTimeWatched ) return undefined
 		return maxTimeWatched
 	},
 }

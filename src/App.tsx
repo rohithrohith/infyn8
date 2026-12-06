@@ -26,6 +26,7 @@ function App () {
 			<header className="qa-header">
 				<h1>infyn8 QA playground</h1>
 				<span className="qa-muted">mount #{mountKey} · {config.strictMode ? 'StrictMode' : 'no StrictMode'}</span>
+				<a href="/plain.html">Plain player</a>
 			</header>
 
 			<div className="qa-layout">

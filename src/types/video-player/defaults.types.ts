@@ -283,8 +283,8 @@ export interface VideoPlayerClasses {
         previewSprite: string
         /** Video thumbnail. Default `infyn8__timeline-preview-video`. */
         previewVideo: string
-        /** Preview time. Default `infyn8__timeline-preview-time`. */
-        previewTime: string
+        /** Preview time and chapter title. Default `infyn8__timeline-preview-text`. */
+        previewText: string
     }
 
     /** Captions overlay. */

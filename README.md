@@ -158,7 +158,7 @@ useEffect( () => playerRef.current?.on( '*', ( e ) => {
 ```
 
 ## Logging
-See the [Logging guide](https://rohithrohith.github.io/buffed-renderer/docs/logging) for log levels, per-player overrides, custom handlers and log scopes.
+See the [Logging guide](https://rohithrohith.github.io/infyn8/docs/logging) for log levels, per-player overrides, custom handlers and log scopes.
 
 ## Run Application
 ```sh

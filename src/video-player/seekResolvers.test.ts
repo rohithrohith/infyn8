@@ -36,12 +36,8 @@ const fakeLogger = () => {
 }
 
 describe( 'forwardSeekRestriction', () => {
-	it( 'caps a timeline seek past the furthest point watched', () => {
-		expect( forwardSeekRestriction.resolve( request( 50, 'timeline' ), state( RESTRICTED ) ) ).toBe( 30 )
-	} )
-
-	it.each( ['keyboard', 'button', 'api'] as const )( "ignores source '%s'", ( source ) => {
-		expect( forwardSeekRestriction.resolve( request( 50, source ), state( RESTRICTED ) ) ).toBeUndefined()
+	it.each( ['timeline', 'keyboard', 'button', 'api'] as const )( "caps a '%s' seek past the furthest point watched", ( source ) => {
+		expect( forwardSeekRestriction.resolve( request( 50, source ), state( RESTRICTED ) ) ).toBe( 30 )
 	} )
 
 	it( 'allows timeline seeks up to the furthest point watched', () => {
@@ -117,23 +113,16 @@ describe( 'resolveSeekTarget', () => {
 	describe( 'forward restriction and unplayable chapters combined', () => {
 		const combined = state( { ...RESTRICTED, timelineChapters: CHAPTERS } )
 
-		it( 'applies the forward restriction first on the timeline', () => {
+		it( 'applies the forward restriction first', () => {
 			expect( resolveSeekTarget( DEFAULT_SEEK_RESOLVERS, request( 70, 'timeline' ), combined ) )
 				.toEqual( { to: 30, resolvedBy: forwardSeekRestriction.name } )
 		} )
 
-		it( 'skips unplayable chapters when the timeline seek is within the watched range', () => {
+		it( 'skips unplayable chapters when the seek is within the watched range', () => {
 			const watchedFar = state( { options: { seekingforward: false }, maxTimeWatched: 90, timelineChapters: CHAPTERS } )
 
 			expect( resolveSeekTarget( DEFAULT_SEEK_RESOLVERS, request( 50, 'timeline' ), watchedFar ) )
 				.toEqual( { to: 15, resolvedBy: unplayableChapterSkip.name } )
-		} )
-
-		it( 'only skips unplayable chapters for other sources', () => {
-			expect( resolveSeekTarget( DEFAULT_SEEK_RESOLVERS, request( 50, 'api' ), combined ) )
-				.toEqual( { to: 15, resolvedBy: unplayableChapterSkip.name } )
-			expect( resolveSeekTarget( DEFAULT_SEEK_RESOLVERS, request( 70, 'api' ), combined ) )
-				.toEqual( { to: 70, resolvedBy: null } )
 		} )
 	} )
 

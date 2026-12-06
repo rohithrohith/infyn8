@@ -5,6 +5,7 @@ import type { VideoPlayerStoreState } from '../../types/video-player/player.type
 import type { VideoPlayerEventMap } from '../events'
 import type { VideoPlayerInstance } from '../instance'
 import { VIDEO_PLAYER_STATUS } from '../../store/videoPlayerStore'
+import { isPseudoFullscreen, setPseudoFullscreen } from '../pseudoFullscreen'
 
 export interface MediaEventBindingOptions {
 	video: HTMLVideoElement
@@ -131,6 +132,11 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	} )
 
 	onVideo( 'seeking', ( event ) => {
+		// The store's seek actions already stop at the furthest point watched; this undoes seeks the player didn't
+		// start, e.g. from the PiP window, the native controls or media keys.
+		const { options, maxTimeWatched } = getState()
+		if ( options?.seekingforward === false && video.currentTime > maxTimeWatched ) video.currentTime = maxTimeWatched
+
 		if ( !video.ended ) actions().setShowReplayBtn( false )
 		emitter.fire( 'seeking', { time: video.currentTime }, event )
 	} )
@@ -152,7 +158,8 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 		setState( {
 			currentTime,
 			lastTime: currentTime,
-			...( currentTime > maxTimeWatched && { maxTimeWatched: currentTime } ),
+			// Only playback raises it: a timeupdate can land mid-seek, before the `seeking` guard has run.
+			...( currentTime > maxTimeWatched && !video.seeking && { maxTimeWatched: currentTime } ),
 			...( currentTime < lastTime && { triggeredEvents: new Set() } ),
 		} )
 
@@ -241,5 +248,10 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	document.addEventListener( 'fullscreenchange', onFullscreenChange, { signal } )
 	document.addEventListener( 'webkitfullscreenchange', onFullscreenChange, { signal } )
 
-	return () => controller.abort()
+	return () => {
+		controller.abort()
+		// Pseudo-fullscreen has no browser UI to leave it, so unmounting must, or the page stays unscrollable.
+		const target = getFullscreenTarget()
+		if ( isPseudoFullscreen( target ) ) setPseudoFullscreen( target, false )
+	}
 }

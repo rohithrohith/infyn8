@@ -30,7 +30,7 @@ export function createVideoPlayerInstance (
 		unmute: () => actions().setMuted( false ),
 		setPlaybackRate: ( rate ) => actions().setPlaybackRate( rate ),
 		toggleFullscreen: () => actions().toggleFullScreen(),
-		togglePiP: () => actions().handlePiPToggle( undefined ),
+		togglePiP: () => actions().handlePiPToggle(),
 		selectCaptions: ( id ) => actions().selectCaptions( id ),
 		setQuality: ( level ) => actions().setQuality( level === 'auto' ? -1 : level ),
 		nextChapter: () => {

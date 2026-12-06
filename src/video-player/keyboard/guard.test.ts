@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { SHORTCUTS_OVERLAY_ATTRIBUTE, shouldIgnore } from './guard'
+import { INTERACTION_AREA_ATTRIBUTE, SHORTCUTS_OVERLAY_ATTRIBUTE, shouldIgnore } from './guard'
 import type { KeyboardAction } from './defaults'
 import type { ResolvedCustomKeyboardAction } from './types'
 
@@ -105,6 +105,16 @@ describe( 'shouldIgnore', () => {
 		expect( check( mount( html ), { key: ' ' }, 'togglePlay' ) ).toBe( true )
 		expect( check( mount( html ), { key: 'Enter' }, 'togglePlay' ) ).toBe( true )
 		expect( check( mount( html ), { key: 'k' }, 'togglePlay' ) ).toBe( false )
+	} )
+
+	it( 'lets Space through on the video area, which is a [role=button] but leaves keys to the shortcuts', () => {
+		const area = `<div id="target" role="button" tabindex="0" ${INTERACTION_AREA_ATTRIBUTE}></div>`
+		expect( check( mount( area ), { key: ' ' }, 'togglePlay' ) ).toBe( false )
+	} )
+
+	it( 'still ignores Space on a real button inside the video area', () => {
+		const html = `<div role="button" tabindex="0" ${INTERACTION_AREA_ATTRIBUTE}><button id="target"></button></div>`
+		expect( check( mount( html ), { key: ' ' }, 'togglePlay' ) ).toBe( true )
 	} )
 
 	it( 'ignores held-key repeats of toggles, but not of other actions', () => {

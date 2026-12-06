@@ -1,6 +1,6 @@
 import { DEFAULT_CHAPTERS_LIST_CLASSES } from '../../../constants/defaults'
 import type { ChaptersListClasses, ClassOverrides } from '../../../types/video-player/defaults.types'
-import { TimelineChapter } from '../../../types/video-player/player.types'
+import type { TimelineChapter } from '../../../types/video-player/player.types'
 import { combineClasses, mergeClasses } from '../../../utilities/mergers'
 import { formatDuration, getSpritesheetThumbnailStyle } from '../../../utilities/video-player/helpers'
 import type { TimelinePreviewProps } from '../timeline/TimelinePreviewContainer'

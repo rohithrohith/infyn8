@@ -1,4 +1,3 @@
-import React from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
 import ControlBar from './ControlBar'
 import ControlsBarTop from './ControlsBarTop'
@@ -30,7 +29,7 @@ export default function Controls () {
     const actions = useVideoPlayerStore( ( state ) => state.actions )
     const interactionAreaVisible = useVideoPlayerStore( ( state ) => state.layout.interactionArea?.enabled !== false )
 
-    const { setControlsContainerRef, eventHandlers: { handlePointerEnter, handlePointerLeave } } = actions
+    const { setControlsContainerRef, eventHandlers: { handlePointerEnter, handlePointerLeave, handleControlsFocus } } = actions
 
     return (
         <div
@@ -38,6 +37,7 @@ export default function Controls () {
             onPointerEnter={handlePointerEnter}
             onPointerMove={handlePointerEnter}
             onPointerLeave={handlePointerLeave}
+            onFocus={handleControlsFocus}
             className={classes.controls.container}
         >
 

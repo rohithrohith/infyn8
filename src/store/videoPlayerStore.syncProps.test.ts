@@ -4,7 +4,7 @@ import { createVideoPlayerStore } from './videoPlayerStore'
 
 describe( 'video player syncProps', () => {
 	afterEach( () => {
-		configurePlayer( { seekStep: undefined, options: { volume: true } } )
+		configurePlayer( { seekStep: undefined, options: { volume: true }, preview: undefined } )
 	} )
 
 	it( 'layers props over configurePlayer() over the built-ins', () => {
@@ -28,6 +28,18 @@ describe( 'video player syncProps', () => {
 		syncProps( getPlayerConfig(), {} )
 		expect( store.getState().seekStep ).toBe( 5 )
 		expect( store.getState().options.volume ).toBe( true )
+	} )
+
+	it( 'layers the preview prop over the configured preview, field by field', () => {
+		configurePlayer( { preview: { variant: 'spritesheet', src: 'config.jpg', columns: 10 } } )
+		const store = createVideoPlayerStore()
+		const { syncProps } = store.getState().actions
+
+		syncProps( getPlayerConfig(), { preview: { src: 'prop.jpg' } } )
+		expect( store.getState().previewConfig ).toEqual( { variant: 'spritesheet', src: 'prop.jpg', columns: 10 } )
+
+		syncProps( getPlayerConfig(), {} )
+		expect( store.getState().previewConfig ).toEqual( { variant: 'spritesheet', src: 'config.jpg', columns: 10 } )
 	} )
 
 	it( 'keeps the previous reference for values that did not change', () => {

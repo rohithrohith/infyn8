@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
+import type { PointerEvent as ReactPointerEvent, ReactNode, TouchEvent as ReactTouchEvent } from 'react'
+import type { VideoPlayerClasses, VideoPlayerClassOverrides } from './defaults.types'
 import type { VideoPlayerIcons } from '../../constants/icons'
 import type { VideoPlayerStrings } from '../../video-player/strings'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
@@ -37,6 +37,7 @@ interface CustomTimelineEvent {
 	eventIndex?: number
 	triggerRequired?: boolean
 	data?: Record<string, unknown>
+	pauseOnEnter?: boolean
 }
 
 export type TimelineEvent = CustomTimelineEvent & Omit<TextTrack, keyof CustomTimelineEvent>
@@ -51,12 +52,30 @@ export interface TimelineChapter {
 	playable?: boolean
 	className?: string
 	pauseOnExit?: boolean
+	pauseOnEnter?: boolean
 }
 
 export interface TrackProps extends TextTrack {
 	src: string
 	default?: boolean
 }
+
+/** A text track passed in the `tracks` prop, rendered as a `<track>` in the `<video>`. */
+export interface VideoPlayerTrack {
+	/** The WebVTT file. */
+	src: string
+	/** The track's language tag, e.g. `'en'` (the `<track srclang>`). */
+	language?: string
+	/** The name shown in the captions menu. */
+	label?: string
+	/** Default `'subtitles'`. */
+	kind?: TextTrackKind
+	/** Shown by default. */
+	default?: boolean
+}
+
+/** A pointer or touch event, native or React: the timeline handlers are both document listeners and element props. */
+export type PointerOrTouchEvent = PointerEvent | TouchEvent | ReactPointerEvent | ReactTouchEvent
 
 export interface TranscriptCue {
 	id: string
@@ -98,6 +117,7 @@ export interface TimelinePointerDetails {
 	formattedTime: string
 	percent: number
 	positionX: number
+	chapter?: TimelineChapter
 }
 
 export interface CaptionStyles {
@@ -145,13 +165,13 @@ interface CustomVideoPlayerProps {
 	/**
 	 * `<track>` and `<source>` elements go into the `<video>`. Everything else renders in an overlay over the
 	 * video (class `overlay`), inside the player, so it stays visible in fullscreen and can use the exported
-	 * controls and hooks.
+	 * controls and hooks. When `tracks` has entries, it replaces the `<track>` children; `<source>` children stay.
 	 */
 	children?: ReactNode
 	// Extra content rendered inside the player wrapper, outside the native <video> element,
 	// so consumer components (e.g. Transcript) can reach the store via VideoPlayerContext.
 	panel?: ReactNode
-	tracks?: TrackProps[]
+	tracks?: VideoPlayerTrack[]
 
 	// Timeline Data
 	timelineData?:
@@ -167,6 +187,7 @@ interface CustomVideoPlayerProps {
 	/** Keyboard shortcuts; layered over configurePlayer(). `false` disables them. */
 	keyboard?: boolean | KeyboardOptions
 	seekStep?: number
+	/** Thumbnails above the timeline while hovering or seeking; layered over configurePlayer() per field. */
 	preview?: Partial<TimelinePreviewProps>
 	/** Ms of inactivity before the controls hide; overrides configurePlayer(). Default 5000, `0` never hides them. */
 	controlsHideDelay?: number
@@ -313,17 +334,18 @@ export interface VideoPlayerStoreState {
 		eventHandlers: {
 
 			// Global Event Handlers
-			handlePointerUp: ( event: any ) => Promise<void>,
-			handlePointerMove: ( event: any ) => Promise<void>,
+			handlePointerUp: () => Promise<void>,
+			handlePointerMove: ( event: PointerOrTouchEvent ) => Promise<void>,
 
 			// Timeline
-			handleMouseDownOnTimeline: ( event: any ) => Promise<void>
-			handlePointerMoveOnTimeline: ( event: any ) => Promise<void>
+			handleMouseDownOnTimeline: ( event: PointerOrTouchEvent ) => Promise<void>
+			handlePointerMoveOnTimeline: ( event: PointerOrTouchEvent ) => Promise<void>
 
 			// Controls
-			handlePointerLeave: ( controlsOrEvent?: any ) => void
-			handlePointerEnter: ( event: any ) => void
+			handlePointerLeave: () => void
+			handlePointerEnter: ( event: ReactPointerEvent ) => void
 			handleInteractionAreaTap: () => void
+			handleControlsFocus: () => void
 
 			// Tracks
 			syncVideoTracks: ( event?: TrackEvent | Event ) => void
@@ -339,8 +361,8 @@ export interface VideoPlayerStoreState {
 
 		// Event handlers
 		updateTimelineCssVars: () => void
-		handleEventMarkerPointerDown: ( event: any, eventId: string | number ) => void
-		handleEventDrag: ( event: any ) => void
+		handleEventMarkerPointerDown: ( event: PointerOrTouchEvent, eventId: string | number ) => void
+		handleEventDrag: ( event: PointerOrTouchEvent ) => void
 		handleAddEventClick: () => void
 		handleEventDragStop: () => void
 
@@ -392,19 +414,19 @@ export interface VideoPlayerStoreState {
 
 		// Tracks
 		setTracks: ( tracks: TrackProps[] ) => void
-		setActiveTrack: ( trackId: string | number | null, source?: string ) => void
+		setActiveTrack: ( trackId: string | number | null ) => void
 		toggleCaptions: ( newState?: boolean ) => void
 		/** Shows the subtitles/captions track at `index` in `video.textTracks`, or turns captions off for `null`. */
 		selectCaptions: ( index: number | null ) => void
 
 		// Video player controls
 		setCaptionStyles: ( updates: Partial<CaptionStyles> ) => void
-		handlePiPToggle: ( event: any ) => Promise<void>
-		seekPlayback: ( event: any, source?: SeekSource ) => Promise<void>
+		handlePiPToggle: () => Promise<void>
+		seekPlayback: ( event: PointerOrTouchEvent, source?: SeekSource ) => Promise<void>
 		setSeeking: ( isSeeking: boolean ) => void
 		setPlaybackRate: ( value: number ) => void
 		setVolume: ( value: number ) => void
-		endSeeking: ( event: any ) => void
+		endSeeking: () => void
 		toggleTimeDisplayType: () => void
 		// Seeks to `time`, clamped to the duration and redirected by the seek resolvers. Like the seek actions
 		// below, returns the signed seconds actually moved (0 when cancelled by 'before:seek').

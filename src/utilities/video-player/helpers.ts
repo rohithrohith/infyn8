@@ -1,6 +1,6 @@
 // Data normalizers and other helper functions for the VideoPlayer component
 
-import { TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
+import type { PointerOrTouchEvent, TimelineChapter, TimelineEvent } from '../../types/video-player/player.types'
 import type { TimelinePreviewProps } from '../../components/video-player/timeline/TimelinePreviewContainer'
 import type { CSSProperties } from 'react'
 
@@ -91,7 +91,7 @@ export const _resolveChapterPlayableState = ( chapters: TimelineChapter[], time:
 }
 
 export const getSpritesheetThumbnailStyle = ( time: number, config: Partial<TimelinePreviewProps> ): CSSProperties | null => {
-    if ( config.variant === 'native' || !config.src ) return null
+    if ( config.variant !== 'spritesheet' || !config.src ) return null
 
     const {
         src,
@@ -140,7 +140,7 @@ export const formatDuration = ( totalSeconds: number ) => {
     const paddedSeconds = String( seconds ).padStart( 2, '0' )
 
     // 3. Determine the time string based on whether hours exist
-    let timeString = ''
+    let timeString: string
     if ( hours === 0 ) {
         timeString = `${paddedMinutes}:${paddedSeconds}`
     } else {
@@ -163,7 +163,7 @@ export const formatClockTime = ( totalSeconds: number ) => {
     return hours > 0 ? `${hours}:${String( minutes ).padStart( 2, '0' )}:${seconds}` : `${minutes}:${seconds}`
 }
 
-export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
+export const getClientX = ( event: PointerOrTouchEvent ) => {
     if ( 'clientX' in event && typeof event.clientX === 'number' ) {
         return event.clientX
     }
@@ -176,7 +176,7 @@ export const getClientX = ( event: React.TouchEvent | React.PointerEvent ) => {
     return 0
 }
 
-export const getClientY = ( event: React.TouchEvent | React.PointerEvent ) => {
+export const getClientY = ( event: PointerOrTouchEvent ) => {
     if ( 'clientX' in event && typeof event.clientX === 'number' ) {
         return event.clientY
     }

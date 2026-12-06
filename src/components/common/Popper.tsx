@@ -129,7 +129,7 @@ export default function Popper ( { preventPropagation = true, isOpen, onClose, a
             window.removeEventListener( 'resize', updatePosition )
             window.removeEventListener( 'scroll', updatePosition, true )
         }
-    }, [isOpen, anchorRef, placement, position, container] )
+    }, [isOpen, anchorRef, placement, position, container, offset] )
 
     useEffect( () => {
         if ( !isOpen ) return

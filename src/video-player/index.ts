@@ -102,9 +102,15 @@ export type { VideoPlayerState, VideoPlayerCaptionsState, VideoPlayerTextTrack, 
 // Logging
 export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'
 
+// Timeline preview (hover thumbnails)
+export type { TimelinePreviewProps as VideoPlayerPreviewOptions } from '../components/video-player/timeline/TimelinePreviewContainer'
+
 // Chapters list (standalone, prop-driven)
 export { default as ChaptersList, type ChaptersListProps } from '../components/video-player/chapters/ChaptersList'
 
 // Transcript (standalone, prop-driven)
 export { default as Transcript, type TranscriptProps } from '../components/video-player/transcript/Transcript'
 export type { TranscriptCue } from '../types/video-player/player.types'
+
+// Text tracks (the `tracks` prop)
+export type { VideoPlayerTrack } from '../types/video-player/player.types'

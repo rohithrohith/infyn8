@@ -1,4 +1,3 @@
-import React from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { useShallow } from 'zustand/react/shallow'
@@ -18,7 +17,6 @@ export default function FullscreenButton () {
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             onClick={() => toggleFullScreen()}
             icon={isInFullscreen ? icons.exitFullscreen : icons.enterFullscreen}
             aria-label={label}

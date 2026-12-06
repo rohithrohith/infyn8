@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerComponents, useVideoPlayerStore } from '../../contexts/VideoPlayerContext'
-import { VideoPlayerButtonProps } from '../../types/video-player/components.types'
+import type { VideoPlayerButtonProps } from '../../types/video-player/components.types'
 import DefaultTooltip from './defaults/Tooltip'
 import { useControlRowPlacement } from '../../contexts/ControlRowPlacementContext'
 

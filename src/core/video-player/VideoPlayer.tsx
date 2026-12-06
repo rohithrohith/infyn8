@@ -21,14 +21,16 @@ import { isStructurallyEqual } from '../../shared/utils/equal'
 import { useStableValue } from './useStableValue'
 
 /** `<track>`/`<source>` children belong in the `<video>`; the rest (custom controls, badges) render over it. */
-function splitChildren ( children: ReactNode ): { media: ReactNode[], overlay: ReactNode[] } {
-    const media: ReactNode[] = []
+function splitChildren ( children: ReactNode ): { sources: ReactNode[], tracks: ReactNode[], overlay: ReactNode[] } {
+    const sources: ReactNode[] = []
+    const tracks: ReactNode[] = []
     const overlay: ReactNode[] = []
     Children.forEach( children, ( child ) => {
-        if ( isValidElement( child ) && ( child.type === 'track' || child.type === 'source' ) ) media.push( child )
+        if ( isValidElement( child ) && child.type === 'source' ) sources.push( child )
+        else if ( isValidElement( child ) && child.type === 'track' ) tracks.push( child )
         else if ( child !== null && child !== undefined && typeof child !== 'boolean' ) overlay.push( child )
     } )
-    return { media, overlay }
+    return { sources, tracks, overlay }
 }
 
 function VideoPlayerInner ( props: VideoPlayerProps ) {
@@ -88,7 +90,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         setVideoContainerRef: setContainerElement,
         setVideoPlayerRef: setVideoElement,
         setControlsContainerRef,
-        eventHandlers: { syncVideoTracks, handlePointerEnter, handlePointerLeave },
+        eventHandlers: { syncVideoTracks, handlePointerEnter, handlePointerLeave, handleControlsFocus },
         initHls,
         destroyHls,
         loadChaptersFromArray,
@@ -136,14 +138,14 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const trackIdPrefix = useId()
 
     const hasTracksProp = Array.isArray( tracks ) && tracks.length > 0
-    const { media: mediaChildren, overlay: overlayChildren } = splitChildren( children )
+    const { sources: sourceChildren, tracks: trackChildren, overlay: overlayChildren } = splitChildren( children )
 
     useEffect( () => {
         if ( !videoElement || !src ) return
 
         initHls( videoElement, src )
         return destroyHls
-    }, [videoElement, src] )
+    }, [videoElement, src, initHls, destroyHls] )
 
     useEffect( () => {
         if ( !videoElement || !containerElement ) return
@@ -155,7 +157,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             emitter: store.emitter,
             logger: store.logger,
         } )
-    }, [videoElement, containerElement] )
+    }, [videoElement, containerElement, store] )
 
     useEffect( () => {
         if ( !containerElement ) return
@@ -203,7 +205,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         return () => {
             videoElement.removeEventListener( 'loadedmetadata', handleInitialLoad )
         }
-    }, [timelineData, src, videoElement] )
+    }, [timelineData, src, videoElement, loadChaptersFromArray, loadTimelineEvents] )
 
     useEffect( () => {
         if ( !videoElement ) return
@@ -217,7 +219,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
             videoElement.textTracks.removeEventListener( 'change', syncVideoTracks )
             videoElement.textTracks.removeEventListener( 'addtrack', syncVideoTracks )
         }
-    }, [videoElement, src, tracks] )
+    }, [videoElement, src, tracks, syncVideoTracks] )
 
     return (
         <div
@@ -250,6 +252,8 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                     preload="metadata"
                     {...videoProps}
                 >
+                    {/* The tracks prop replaces only the <track> children; <source>s must come first. */}
+                    {sourceChildren}
                     {hasTracksProp ? (
                         tracks.map( ( track, index ) => (
                             <track
@@ -264,7 +268,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                             />
                         ) )
                     ) : (
-                        mediaChildren
+                        trackChildren
                     )}
                 </video>
 
@@ -279,6 +283,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
                         onPointerEnter={controls ? undefined : handlePointerEnter}
                         onPointerMove={controls ? undefined : handlePointerEnter}
                         onPointerLeave={controls ? undefined : handlePointerLeave}
+                        onFocus={controls ? undefined : handleControlsFocus}
                     >
                         {overlayChildren}
                     </div>

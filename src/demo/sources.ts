@@ -1,4 +1,5 @@
-import type { TimelineChapter } from '../types/video-player/player.types'
+import type { TimelineChapter, TimelineEvent } from '../types/video-player/player.types'
+import type { VideoPlayerPreviewOptions } from '../video-player'
 
 const ED = '/test-files/video/Elephants Dream'
 
@@ -18,8 +19,37 @@ export interface SourcePreset {
 	tracks?: SourceTrack[]
 	/** Passed as `timelineData.chapters` while the locked-chapter toggle is on; the second chapter gets `playable: false`. */
 	chapters?: TimelineChapter[]
+	events?: TimelineEvent[]
+	/** Passed as `preview` while the timeline-preview toggle is on. */
+	preview?: VideoPlayerPreviewOptions
 	note?: string
 }
+
+
+
+const timelineEvents = [
+	{
+		id: "evt-pop-1",
+		title: "Product Feature Tooltip",
+		startTime: 60,
+		endTime: 60,
+		description: "Display overlay linking to documentation",
+	},
+	{
+		id: "evt-analytics-half",
+		title: "50% Retention Milestone",
+		startTime: 180,
+		endTime: 185,
+		description: "Track user reaching the midpoint"
+	},
+	{
+		id: "evt-cta-btn",
+		title: "Buy Now Overlay Button",
+		startTime: 220,
+		endTime: 220,
+		description: "Injects an interactive button overlay onto the player canvas"
+	}
+] as TimelineEvent[]
 
 export const SOURCE_PRESETS: readonly SourcePreset[] = [
 	{
@@ -30,15 +60,17 @@ export const SOURCE_PRESETS: readonly SourcePreset[] = [
 			{ kind: 'subtitles', src: `${ED}/subtitles/en.vtt`, srcLang: 'en', label: 'English', default: true },
 			{ kind: 'subtitles', src: `${ED}/subtitles/fr.vtt`, srcLang: 'fr', label: 'French' },
 			{ kind: 'subtitles', src: `${ED}/subtitles/hi.vtt`, srcLang: 'hi', label: 'Hindi' },
-			{ kind: 'chapters', src: `${ED}/chapters/chapters.vtt`, srcLang: 'en', label: 'Chapters', default: true },
 		],
 		chapters: [
-			{ id: 'ch-1', title: 'Introduction', startTime: 0, endTime: 10 },
-			{ id: 'ch-2', title: 'Locked: Zustand store', startTime: 10, endTime: 30 },
-			{ id: 'ch-3', title: 'Props vs children', startTime: 30, endTime: 40 },
-			{ id: 'ch-4', title: 'Subtitle selector', startTime: 40, endTime: 60 },
-			{ id: 'ch-5', title: 'The rest', startTime: 60, endTime: 653 },
+			{ id: 'ch-1', title: 'Introduction', startTime: 0, endTime: 60, pauseOnExit: true },
+			{ id: 'ch-2', title: 'Locked: Zustand store', startTime: 60, endTime: 150 },
+			{ id: 'ch-3', title: 'Props vs children', startTime: 150, endTime: 190, pauseOnEnter: true, },
+			{ id: 'ch-4', title: 'Subtitle selector', startTime: 190, endTime: 250 },
+			{ id: 'ch-5', title: 'The rest', startTime: 250, endTime: 653 },
 		],
+		events: timelineEvents,
+		// 20 x 17 tiles of 160 x 90 px, one every 2 s: the preview defaults, so only the source is needed.
+		preview: { variant: 'spritesheet', src: `${ED}/preview/spritesheet.jpg` },
 	},
 	{
 		id: 'hls',

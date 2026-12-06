@@ -1,4 +1,4 @@
-@use 'components';
+@use "components";
 
 :root {
   --infyn8-controls-padding-y: 5px;
@@ -24,7 +24,7 @@
   --infyn8-caption-color: #fff;
   --infyn8-caption-size: 14px;
   --infyn8-caption-padding: 2px 5px;
-  --infyn8-caption-font-family: "'sans-serif'";
+  --infyn8-caption-font-family: sans-serif;
   --infyn8-caption-bg-opacity: 0.75;
   --infyn8-caption-opacity: 1;
 }
@@ -38,6 +38,59 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
   font-family: var(--infyn8-font-family);
 }
 
+// The root is what goes fullscreen (unless `fullscreenElement` is set): fill the screen and
+// letterbox the video, so the controls sit at the screen's bottom edge. Not `[data-fullscreen]`,
+// which is also set when a consumer's own element is fullscreen and lays the player out itself.
+@mixin fullscreen-layout {
+  display: flex;
+  flex-direction: column;
+  background: #000;
+
+  > .infyn8__wrapper {
+    flex: 1;
+    min-height: 0;
+    background: #000;
+  }
+
+  .infyn8__video {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+// Separate rules: a selector list with an unsupported pseudo-class is dropped whole.
+.infyn8:fullscreen {
+  @include fullscreen-layout;
+}
+
+.infyn8:-webkit-full-screen {
+  @include fullscreen-layout;
+}
+
+// Pseudo-fullscreen, where there's no element Fullscreen API (iPhone): the same box the browser gives a
+// fullscreen element, so `!important` like the browser's own :fullscreen rules.
+[data-infyn8-pseudo-fullscreen] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+.infyn8[data-infyn8-pseudo-fullscreen] {
+  @include fullscreen-layout;
+}
+
+html[data-infyn8-scroll-lock],
+html[data-infyn8-scroll-lock] body {
+  overflow: hidden;
+}
+
 .infyn8__wrapper {
   position: relative;
   user-select: none;
@@ -47,7 +100,6 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 
   .infyn8__video {
     width: 100%;
-    max-width: 1024px;
     display: block;
     aspect-ratio: 16 / 9;
 
@@ -56,7 +108,7 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
       font-family: var(--infyn8-caption-font-family, sans-serif);
       font-size: var(--infyn8-caption-size, 1rem);
       background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
-      color: var(--infyn8-caption-color, #fff);
+      color: color-mix(in srgb, var(--infyn8-caption-color, #fff) calc(var(--infyn8-caption-opacity, 1) * 100%), transparent);
     }
   }
 
@@ -491,7 +543,7 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
       object-fit: cover;
     }
 
-    .infyn8__timeline-preview-time {
+    .infyn8__timeline-preview-text {
       color: var(--infyn8-text);
       font-size: 12px;
       font-family: inherit;
@@ -500,6 +552,11 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
       padding: 2px 6px;
       border-radius: calc(var(--infyn8-radius) * 0.4);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      max-width: var(--infyn8-internal-preview-width, 160px);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      text-align: center;
     }
   }
 }
@@ -781,12 +838,11 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 
   .infyn8__captions-text {
     background: color-mix(in srgb, var(--infyn8-caption-bg, #000) calc(var(--infyn8-caption-bg-opacity, 0.75) * 100%), transparent);
-    color: var(--infyn8-caption-color, #ffffff);
+    color: color-mix(in srgb, var(--infyn8-caption-color, #ffffff) calc(var(--infyn8-caption-opacity, 1) * 100%), transparent);
     padding: var(--infyn8-caption-padding, 6px 16px);
-    font-family: var(--infyn8-caption-font-family, "sans-serif");
+    font-family: var(--infyn8-caption-font-family, sans-serif);
     border-radius: 4px;
     font-size: var(--infyn8-caption-size, 18px);
-    font-family: sans-serif;
     margin-top: 4px;
     // box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
     word-wrap: break-word;
@@ -809,12 +865,9 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 .infyn8__settings-submenu {
   width: 100%;
   display: flex;
+  flex-direction: column;
   flex-grow: 1;
   overflow: auto;
-
-  .infyn8__menu-list {
-    width: 100%;
-  }
 }
 
 .infyn8__settings-popper {
@@ -833,9 +886,28 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 @media (hover: none) and (pointer: coarse) {
   // The touch target size plus the pill's own 2px top/bottom padding, so
   // the button doesn't overflow the pill and trigger its `overflow: auto`
-  // scrollbar (the pill's padding is declared above, at :447).
-  .infyn8__control-bar .infyn8__control-btns-group {
+  // scrollbar (the pill's padding is declared in _components.scss).
+  // Every pill: the bottom bar, the top bar and the top-right row.
+  .infyn8__control-btns-group {
     height: calc(var(--infyn8-touch-target-size) + 4px);
+  }
+
+  :where([data-narrow]) .infyn8__control-btns-group {
+    height: calc(min(var(--infyn8-touch-target-size), 36px) + 4px);
+  }
+
+  // Tighter than the desktop spacing, so the larger buttons still fit side by side.
+  .infyn8__control-bar,
+  .infyn8__control-bar-top {
+    gap: 8px;
+  }
+
+  .infyn8__control-bar .infyn8__controls--left,
+  .infyn8__control-bar .infyn8__controls--right,
+  .infyn8__control-bar-top .infyn8__controls-top--left,
+  .infyn8__control-bar-top .infyn8__controls-top--right,
+  .infyn8__top-right-controls {
+    gap: 4px;
   }
 
   .infyn8__chapters-list-item,

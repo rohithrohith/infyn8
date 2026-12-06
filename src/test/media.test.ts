@@ -117,6 +117,21 @@ describe( 'media stubs', () => {
 			expect( onCueChange ).toHaveNthReturnedWith( 2, [] )
 		} )
 
+		it( 'setActiveCues calls onexit on cues that stop being active, before cuechange', () => {
+			const track = video.addTextTrack( 'chapters' )
+			const intro = addCue( track, 'intro', 0, 10 )
+			const main = addCue( track, 'main', 10, 20 )
+			const calls: string[] = []
+			intro.onexit = () => calls.push( 'exit intro' )
+			main.onexit = () => calls.push( 'exit main' )
+			track.addEventListener( 'cuechange', () => calls.push( 'cuechange' ) )
+
+			setActiveCues( track, ['intro'] )
+			setActiveCues( track, ['main'] )
+
+			expect( calls ).toEqual( ['cuechange', 'exit intro', 'cuechange'] )
+		} )
+
 		it( 'restore removes the VTTCue stub', () => {
 			restore()
 			restore = () => {}

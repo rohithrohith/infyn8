@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { DEFAULT_TRANSCRIPT_CLASSES } from '../../../constants/defaults'
 import type { ClassOverrides, TranscriptClasses } from '../../../types/video-player/defaults.types'
-import { TranscriptCue } from '../../../types/video-player/player.types'
+import type { TranscriptCue } from '../../../types/video-player/player.types'
 import { combineClasses, mergeClasses } from '../../../utilities/mergers'
 import { formatDuration } from '../../../utilities/video-player/helpers'
 

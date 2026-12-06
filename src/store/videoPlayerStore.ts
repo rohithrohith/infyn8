@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState } from '../types/video-player/player.types'
+import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState, PointerOrTouchEvent, CaptionStyles } from '../types/video-player/player.types'
 import { createIcons } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
 import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
@@ -8,9 +8,11 @@ import { mergeClasses } from '../utilities/mergers'
 import { DEFAULT_STRINGS, mergeStrings } from '../video-player/strings'
 import { isStructurallyEqual } from '../shared/utils/equal'
 import { isTouchDevice } from '../core/useIsTouchDevice'
+import { isPseudoFullscreen, setPseudoFullscreen } from '../video-player/pseudoFullscreen'
 import { resolveKeyboardOptions } from '../video-player/keyboard/resolve'
 import { detectPlatform } from '../video-player/keyboard/binding'
 import { handleKeyboardEvent } from '../video-player/keyboard/dispatcher'
+import { INTERACTION_AREA_ATTRIBUTE } from '../video-player/keyboard/guard'
 import { createLogger, type LoggerOptions } from '../shared/logger'
 import { createEmitter } from '../shared/events/emitter'
 import type { VideoPlayerEventMap } from '../video-player/events'
@@ -39,6 +41,7 @@ type PrefixedFullscreenElement = HTMLElement & {
 	msRequestFullscreen?: () => void
 }
 type PrefixedFullscreenDocument = Document & {
+	webkitFullscreenElement?: Element | null
 	webkitExitFullscreen?: () => void
 	msExitFullscreen?: () => void
 }
@@ -87,21 +90,16 @@ const normalizeEvents = ( events: TimelineEvent[] = [] ) => {
 }
 
 
-const getButtons = ( event: MouseEvent | TouchEvent ) => {
+const getButtons = ( event: PointerOrTouchEvent ) => {
 	return 'buttons' in event && typeof event.buttons === 'number' ? event.buttons : 1
-}
-
-const getSafePosition = ( time: number, duration: number ) => {
-	if ( !duration || duration <= 0 ) return 0
-	return Math.min( 100, Math.max( 0, ( time / duration ) * 100 ) )
 }
 
 type GetVideoPlayerState = () => VideoPlayerStoreState
 type SetVideoPlayerState = ( partial: Partial<VideoPlayerStoreState> ) => void
 
-// Shared by handlePointerEnter, handlePointerLeave, and handleInteractionAreaTap -
-// all three need to cancel whatever auto-hide timer is already pending before
-// deciding what happens next.
+// Shared by handlePointerEnter, handlePointerLeave, handleInteractionAreaTap, and
+// handleControlsFocus - all need to cancel whatever auto-hide timer is already
+// pending before deciding what happens next.
 function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
 	const { controlsVisibilityTimeoutId } = get()
 	if ( controlsVisibilityTimeoutId ) {
@@ -110,9 +108,19 @@ function clearControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPla
 	}
 }
 
-// Shared by the same three handlers - arms the `controlsHideDelay` timer that
-// hides the controls again. While a popper (settings/chapters menu, etc.) is
-// open, the viewer is seeking, or playback is paused, it waits another delay
+// Keyboard focus on a control keeps the controls up. A click focuses too, so only
+// :focus-visible counts - and never the video area, which takes focus on click
+// and turns :focus-visible after a key press on it.
+function hasKeyboardFocusInControls ( get: GetVideoPlayerState ): boolean {
+	const { controlsContainerRef } = get()
+	const focused = controlsContainerRef?.ownerDocument.activeElement
+	return !!controlsContainerRef && !!focused && controlsContainerRef.contains( focused )
+		&& !focused.closest( `[${INTERACTION_AREA_ATTRIBUTE}]` ) && focused.matches( ':focus-visible' )
+}
+
+// Shared by the same handlers - arms the `controlsHideDelay` timer that hides
+// the controls again. While a popper (settings/chapters menu, etc.) is open, the
+// viewer is seeking, or a control has keyboard focus, it waits another delay
 // instead. A delay of 0 never hides them.
 function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlayerState ) {
 	const { controlsHideDelay } = get()
@@ -121,8 +129,8 @@ function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlaye
 	const timeoutId = window.setTimeout( () => {
 		set( { controlsVisibilityTimeoutId: null } )
 
-		const { openPopperCount, isSeeking, draggingTime, isPaused } = get()
-		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || isPaused ) {
+		const { openPopperCount, isSeeking, draggingTime } = get()
+		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || hasKeyboardFocusInControls( get ) ) {
 			armControlsAutoHideTimer( get, set )
 			return
 		}
@@ -388,6 +396,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const keyboardChanged = !previous || previous.config.keyboard !== config.keyboard || previous.props.keyboard !== props.keyboard
 
 				const { chapters, events } = props.timelineData ?? {}
+				const preview = { ...config.preview, ...props.preview }
 				const classes = mergeClasses( config.classes, props.classes )
 				const layout = layerLayouts( config.layout, props.layout )
 				for ( const problem of findLayoutProblems( layout ) ) {
@@ -405,7 +414,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					seekStep: props.seekStep ?? config.seekStep,
 					controlsHideDelay: props.controlsHideDelay ?? config.controlsHideDelay,
 					castEnabled: props.cast ?? config.cast,
-					previewConfig: props.preview ?? null,
+					previewConfig: Object.keys( preview ).length ? preview : null,
 					layout,
 					playbackRateOptions: config.playbackRateOptions,
 					_timelineChapters: Array.isArray( chapters ) ? chapters : EMPTY_ARRAY,
@@ -475,7 +484,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				videoElement.volume = volume
 				videoElement.muted = volume === 0
 				set( { lastVolume: volume } )
+				// The start point counts as watched, so the forward seek restriction doesn't undo it.
 				if ( defaults?.start ) {
+					set( { maxTimeWatched: Math.max( get().maxTimeWatched, defaults.start ) } )
 					videoElement.currentTime = defaults?.start || 0
 				} else if ( typeof defaults?.start_percent === 'number' ) {
 					let startTime = ( ( defaults?.start_percent ?? 0 ) / 100 ) * videoElement.duration
@@ -483,6 +494,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						startTime -= 10
 						startTime = startTime < 0 ? 0 : startTime
 					}
+					set( { maxTimeWatched: Math.max( get().maxTimeWatched, startTime ) } )
 					videoElement.currentTime = startTime
 				}
 			},
@@ -527,13 +539,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					// Keep a copy formatted for your internal UI state tracking
 					formattedChapters.push( {
-						startTime: ch.startTime,
-						endTime: ch.endTime,
-						title: ch.title,
+						...ch,
 						id: cueId,
-						description: ch.description,
-						thumbnail: ch.thumbnail,
-						playable: ch.playable,
 					} )
 				} )
 
@@ -547,10 +554,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			loadTimelineEvents: ( customEvents: TimelineEvent[] ) => {
-				const { videoElement, actions, videoDuration, duration } = get()
+				const { videoElement, actions } = get()
 				if ( !videoElement ) return
-
-				// const currentDuration = videoDuration || duration || videoElement.duration
 
 				const nativeTrack = _resetLoaderTrack( videoElement, 'metadata', 'TimelineEventsTrack' )
 
@@ -566,13 +571,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					cue.onenter = () => {
 						emitter.fire( 'timeline:event', { event: evt } )
 					}
-
-					// cue.onexit = () => {
-					// 	const currentActions = get().actions
-					// 	if ( currentActions?.eventHandlers?.onTimelineEventExit ) {
-					// 		currentActions.eventHandlers.onTimelineEventExit( evt )
-					// 	}
-					// }
 
 					nativeTrack.addCue( cue )
 
@@ -597,7 +595,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 			setCaptionStyles: ( updates ) => {
 				const { captionStyles, captionCssVars } = get()
-				const newValues = { ...captionStyles } as any
+				const newValues: CaptionStyles = { ...captionStyles, ...updates }
 				const cssVars = { ...captionCssVars }
 
 				for ( const key in updates ) {
@@ -608,7 +606,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					const propertySetter = captionSettingsToCssVarsMap[k]
 
 					cssVars[propertySetter] = String( updates[k]?.value )
-					newValues[k] = updates[k]
 				}
 
 				// Rendered as inline custom properties on this player's root, so each player keeps its own caption style.
@@ -723,7 +720,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					if ( emitter.fire( 'before:seek', { from, to: guardedTargetTime, requestedTo: targetTime, source } ).defaultPrevented ) return
 
-					let currentVideoPausedState = videoElement.paused
+					const currentVideoPausedState = videoElement.paused
 					let storedVideoPausedState = wasPaused
 
 					try {
@@ -813,13 +810,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				set( { seekFlash: { side, amount }, seekFlashTimeoutId: timeoutId } )
 			},
-			// `isInFullscreenMode` is set by the fullscreenchange binding, not here.
+			// `isInFullscreenMode` is set by the fullscreenchange binding, not here, except for pseudo-fullscreen,
+			// which has no native event.
 			toggleFullScreen: async () => {
 				const { fullscreenElement, videoContainerRef } = get()
 				const container: PrefixedFullscreenElement | null = fullscreenElement || videoContainerRef
 				if ( !container ) return
 				const doc: PrefixedFullscreenDocument = document
-				const enter = !document.fullscreenElement
+				const pseudo = isPseudoFullscreen( container )
+				const enter = !pseudo && !( doc.fullscreenElement ?? doc.webkitFullscreenElement )
 				if ( emitter.fire( 'before:fullscreen', { enter } ).defaultPrevented ) return
 				if ( enter ) {
 					if ( container.requestFullscreen ) {
@@ -828,6 +827,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						container.webkitRequestFullscreen()
 					} else if ( container.msRequestFullscreen ) {
 						container.msRequestFullscreen()
+					} else {
+						setPseudoFullscreen( container, true )
+						get().actions.setIsFullscreen( true )
+						emitter.fire( 'fullscreen:change', { active: true } )
 					}
 					if ( isTouchDevice() ) {
 						try {
@@ -837,6 +840,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 							fullscreenLogger.debug( 'Screen orientation lock failed', err )
 						}
 					}
+				} else if ( pseudo ) {
+					setPseudoFullscreen( container, false )
+					get().actions.setIsFullscreen( false )
+					emitter.fire( 'fullscreen:change', { active: false } )
 				} else {
 					if ( doc.exitFullscreen ) {
 						await doc.exitFullscreen()
@@ -884,7 +891,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const previous = timelineChapters.filter( ( chapter ) => chapter.playable !== false && chapter.startTime < time - CHAPTER_RESTART_THRESHOLD ).at( -1 )
 				return previous ? actions.seekTo( previous.startTime, source ) : 0
 			},
-			setActiveTrack: ( trackId, source ) => {
+			setActiveTrack: ( trackId ) => {
 
 				const { videoElement, selectedTrack, activeTrack, areCaptionsEnabled, actions } = get()
 
@@ -1023,8 +1030,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			eventHandlers: {
 
 				// Glabal Event Handlers
-				handlePointerUp: async ( event ) => {
-					get().actions.endSeeking( event )
+				handlePointerUp: async () => {
+					get().actions.endSeeking()
 				},
 				handlePointerMove: async ( event ) => {
 					get().actions.seekPlayback( event )
@@ -1048,7 +1055,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				},
 
 				handlePointerMoveOnTimeline: async ( event ) => {
-					const { videoElement, timelineContainerRef, wasPaused, maxTimeWatched, options, actions, isSeeking } = get()
+					const { videoElement, timelineContainerRef, timelineChapters } = get()
 
 					if ( !timelineContainerRef || !videoElement ) return
 
@@ -1057,17 +1064,20 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					const clientX = getClientX( event )
 
-					let percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
+					const percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
 
 					timelineContainerRef.style.setProperty( "--infyn8-internal-preview-ratio", `${percent}` )
 
 					const hoveredTime = duration * percent
+
+					const hoveredChapter = timelineChapters?.find( ch => hoveredTime >= ch.startTime && hoveredTime < ch.endTime )
 
 					const newData = {
 						time: hoveredTime,
 						formattedTime: formatDuration( hoveredTime ),
 						percent: percent, // 0-1
 						positionX: clientX,
+						chapter: hoveredChapter
 					}
 					set( { timelinePointerMetadata: newData } )
 
@@ -1085,7 +1095,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					// elsewhere (timeline, control bar) keep this ambient
 					// reveal/keep-alive behavior unchanged, e.g. so a scrub drag
 					// doesn't let the 5s timer hide controls mid-gesture.
-					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( '[data-infyn8-interaction-area]' ) ) {
+					if ( event.pointerType === 'touch' && event.target instanceof Element && event.target.closest( `[${INTERACTION_AREA_ATTRIBUTE}]` ) ) {
 						return
 					}
 
@@ -1098,7 +1108,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					}
 				},
 
-				handlePointerLeave: ( event ) => {
+				handlePointerLeave: () => {
 					clearControlsAutoHideTimer( get, set )
 					armControlsAutoHideTimer( get, set )
 				},
@@ -1116,6 +1126,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					}
 
 					set( { controlsVisible: true } )
+					armControlsAutoHideTimer( get, set )
+				},
+
+				// Keyboard focus moving onto a control (e.g. Tab) reveals hidden controls.
+				handleControlsFocus: () => {
+					if ( !hasKeyboardFocusInControls( get ) ) return
+
+					clearControlsAutoHideTimer( get, set )
+					if ( !get().controlsVisible ) set( { controlsVisible: true } )
 					armControlsAutoHideTimer( get, set )
 				},
 
@@ -1219,30 +1238,38 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 									// An index into `timelineChapters`, not the cue list: that list also holds filler chapters for the
 									// gaps between cues, so the two only line up when the chapters leave no gaps. Matched by start time.
-									let currentChapter = -1
+									let currentChapterIndex = -1
 									Array.from( cues || [] ).forEach( ( cue ) => {
 										if ( !activeCues.getCueById( cue.id ) ) return
 
 										const start = Math.max( 0, cue.startTime )
 										const index = timelineChapters.findIndex( ( ch ) => start >= ch.startTime && start < ch.endTime )
-										if ( index !== -1 ) currentChapter = index
+										if ( index !== -1 ) {
+											currentChapterIndex = index
+											const chapter = timelineChapters[index]
+											if ( chapter.pauseOnExit )
+												cue.onexit = () => {
+													videoElement.pause()
+												}
+										}
 									} )
 
-									set( { currentChapterIndex: currentChapter } )
-									if ( currentChapter !== announcedChapterIndex ) {
-										set( { announcedChapterIndex: currentChapter } )
+									set( { currentChapterIndex: currentChapterIndex } )
+									if ( currentChapterIndex !== announcedChapterIndex ) {
+										set( { announcedChapterIndex: currentChapterIndex } )
 										emitter.fire( 'chapter:change', {
-											index: currentChapter,
+											index: currentChapterIndex,
 											previousIndex: announcedChapterIndex ?? -1,
-											chapter: timelineChapters[currentChapter] ?? null,
+											chapter: timelineChapters[currentChapterIndex] ?? null,
 										} )
 									}
 
-									const chapter = timelineChapters[currentChapter]
+									const chapter = timelineChapters[currentChapterIndex]
 									if ( chapter && !_resolveChapterPlayableState( timelineChapters, videoElement.currentTime ) ) {
 										videoElement.pause()
 										videoElement.currentTime = chapter.startTime
-									}
+									} else if ( chapter && chapter.pauseOnEnter )
+										videoElement.pause()
 								}
 							}
 

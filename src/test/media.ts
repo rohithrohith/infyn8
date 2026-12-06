@@ -18,9 +18,10 @@ export type MediaState = {
 	duration: number
 	paused: boolean
 	readyState: number
+	seeking: boolean
 }
 
-const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0 } )
+const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0, seeking: false } )
 
 const states = new WeakMap<HTMLMediaElement, MediaState>()
 
@@ -36,6 +37,7 @@ const stateOf = ( media: HTMLMediaElement ): MediaState => {
 class StubCue extends EventTarget {
 	id = ''
 	pauseOnExit = false
+	onexit: ( ( this: TextTrackCue, ev: Event ) => unknown ) | null = null
 	track: TextTrack | null = null
 	startTime: number
 	endTime: number
@@ -139,7 +141,7 @@ const textTracksOf = ( media: HTMLMediaElement ): StubTextTrackList => {
 	return list
 }
 
-const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'textTracks', 'addTextTrack'] as const
+const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'textTracks', 'addTextTrack'] as const
 
 const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 	configurable: true,
@@ -193,6 +195,7 @@ export const installMediaStubs = (): ( () => void ) => {
 		duration: stateAccessor( 'duration' ),
 		paused: stateAccessor( 'paused' ),
 		readyState: stateAccessor( 'readyState' ),
+		seeking: stateAccessor( 'seeking' ),
 		textTracks: {
 			configurable: true,
 			get( this: HTMLMediaElement ) {
@@ -235,9 +238,14 @@ export const dispatchMediaEvent = ( media: HTMLMediaElement, type: string ): voi
 	media.dispatchEvent( new Event( type ) )
 }
 
-/** Makes the cues with `cueIds` the track's active cues and fires `cuechange`, as playback reaching them would. */
+/**
+ * Makes the cues with `cueIds` the track's active cues and fires `cuechange`, as playback reaching them would.
+ * Cues that stop being active get their `onexit` called first, as in the browser.
+ */
 export const setActiveCues = ( track: TextTrack, cueIds: string[] ): void => {
 	const active = Array.from( track.cues ?? [] ).filter( ( cue ) => cueIds.includes( cue.id ) )
+	const exited = Array.from( track.activeCues ?? [] ).filter( ( cue ) => !active.includes( cue ) )
+	exited.forEach( ( cue ) => cue.onexit?.call( cue, new Event( 'exit' ) ) )
 	Object.assign( track, { activeCues: new StubCueList( active ) } )
 	track.dispatchEvent( new Event( 'cuechange' ) )
 }

@@ -1,5 +1,5 @@
 // components/video-player/CustomCaptionRenderer.tsx
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
@@ -7,13 +7,18 @@ import { getClientX, getClientY, sanitizeCueHtml } from '../../../utilities/vide
 
 type DragEvent = React.PointerEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
 
-export default function CustomCaptionRenderer () {
-    // 1. Locally compute active cues to keep store footprint small and fast
-    const [activeCues, setActiveCues] = useState<string[]>( [] )
+const EMPTY_CUES_JSON = '[]'
 
+// The active cues' texts as one JSON string: a snapshot that compares by value, so a re-render
+// without a cue change keeps the same snapshot. Active cues are read here, not kept in the store.
+const activeCueTextsJson = ( track: TextTrack | undefined ) => track?.activeCues
+    ? JSON.stringify( Array.from( track.activeCues, ( cue ) => ( cue as VTTCue ).text ) )
+    : EMPTY_CUES_JSON
+
+export default function CustomCaptionRenderer () {
     const grabOffsetRef = useRef<{ x: number, y: number }>( { x: 0, y: 0 } )
-    const captionsContainerRef = useRef<any>( null )
-    const captionsRootRef = useRef<any>( null )
+    const captionsContainerRef = useRef<HTMLDivElement>( null )
+    const captionsRootRef = useRef<HTMLDivElement>( null )
     const [isDragging, setIsDragging] = useState( false )
 
     const { videoElement, activeTrack, isEditingCaptionStyles, classes, areCaptionsEnabled } = useVideoPlayerStore(
@@ -27,6 +32,7 @@ export default function CustomCaptionRenderer () {
     )
 
     const resetCaptionsPosition = () => {
+        if ( !captionsRootRef.current || !captionsContainerRef.current ) return
         const boundaryRect = captionsRootRef.current.getBoundingClientRect()
         const containerRect = captionsContainerRef.current.getBoundingClientRect()
         captionsContainerRef.current.style.left = `${( boundaryRect.width - containerRect.width ) / 2}px`
@@ -82,7 +88,7 @@ export default function CustomCaptionRenderer () {
         captionsContainerRef.current.style.top = `${targetY}px`
     }
 
-    const handleDragEnd = ( event: any ) => {
+    const handleDragEnd = ( event: DragEvent ) => {
 
         event.preventDefault()
         event.stopPropagation()
@@ -90,49 +96,21 @@ export default function CustomCaptionRenderer () {
         setIsDragging( false )
     }
 
-    // Encapsulated Subtitle Engine Sync Lifecycle
-    useEffect( () => {
-        if ( !videoElement || activeTrack === null ) {
-            setActiveCues( [] )
-            return
-        }
+    // The selected subtitles or captions track, matched by the token setActiveTrack stores
+    const activeNativeTrack = videoElement && activeTrack !== null
+        ? Array.from( videoElement.textTracks ).find( ( t ) => t.id === activeTrack || t.label === activeTrack || t.language === activeTrack )
+        : undefined
 
-        // Locate the target subtitle or caption engine matching the selected token
-        const activeNativeTrack = Array.from( videoElement.textTracks ).find(
-            ( t ) => t.id === activeTrack || t.label === activeTrack || t.language === activeTrack
-        )
+    const subscribeToCues = useCallback( ( onCueChange: () => void ) => {
+        if ( !activeNativeTrack ) return () => {}
+        activeNativeTrack.addEventListener( 'cuechange', onCueChange )
+        return () => activeNativeTrack.removeEventListener( 'cuechange', onCueChange )
+    }, [activeNativeTrack] )
 
+    const activeCuesJson = useSyncExternalStore( subscribeToCues, () => activeCueTextsJson( activeNativeTrack ), () => EMPTY_CUES_JSON )
 
-        if ( !activeNativeTrack ) {
-            setActiveCues( [] )
-            return
-        }
-
-        const handleCueMutation = () => {
-
-            if ( !activeNativeTrack.activeCues ) {
-                setActiveCues( [] )
-                return
-            }
-
-            // Extract ongoing text payloads from active VTT tracks, sanitized to the
-            // WebVTT-safe tag allowlist before this ever reaches dangerouslySetInnerHTML
-            const lines = Array.from( activeNativeTrack.activeCues ).map(
-                ( cue: any ) => sanitizeCueHtml( cue.text )
-            )
-            setActiveCues( lines )
-        }
-
-        // Attach event listener directly onto the target track mapping frame
-        activeNativeTrack.addEventListener( 'cuechange', handleCueMutation )
-
-        // Immediate baseline processing check
-        handleCueMutation()
-
-        return () => {
-            activeNativeTrack.removeEventListener( 'cuechange', handleCueMutation )
-        }
-    }, [videoElement, activeTrack] )
+    // Sanitized to the WebVTT-safe tag allowlist before this ever reaches dangerouslySetInnerHTML
+    const activeCues = useMemo( () => ( JSON.parse( activeCuesJson ) as string[] ).map( sanitizeCueHtml ), [activeCuesJson] )
 
 
     if ( !areCaptionsEnabled )

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useSyncExternalStore } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
@@ -9,20 +9,21 @@ interface PiPButtonProps {
     onSelect?: () => void
 }
 
+const subscribe = () => () => {}
+
+const isPiPSupported = () => 'pictureInPictureEnabled' in document
+
+// Not shown on the server and while hydrating, so the server markup matches.
+const isPiPSupportedOnServer = () => false
+
 const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
 
-    const [isSupported, setIsSupported] = useState<boolean>( false )
+    const isSupported = useSyncExternalStore( subscribe, isPiPSupported, isPiPSupportedOnServer )
 
     const icons = useVideoPlayerIcons()
     const strings = useVideoPlayerStrings()
     const isPiPActive = useVideoPlayerStore( state => state.isPiPActive )
     const handlePiPToggle = useVideoPlayerStore( state => state.actions.handlePiPToggle )
-
-    useEffect( () => {
-        if ( typeof document !== 'undefined' && 'pictureInPictureEnabled' in document ) {
-            setIsSupported( true )
-        }
-    }, [] )
 
     if ( !isSupported ) return null
 
@@ -30,16 +31,15 @@ const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
         return (
             <MenuButton
                 item={{ value: 'pip', label: isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture, icon: icons.pip }}
-                onClick={() => { handlePiPToggle( undefined ); onSelect?.() }}
+                onClick={() => { handlePiPToggle(); onSelect?.() }}
             />
         )
     }
 
     return (
         <VideoPlayerButton
-            variant="stretched"
             icon={icons.pip}
-            onClick={handlePiPToggle}
+            onClick={() => handlePiPToggle()}
             aria-label={strings.pictureInPicture}
             aria-pressed={isPiPActive}
             tooltip={isPiPActive ? strings.exitPictureInPicture : strings.pictureInPicture}

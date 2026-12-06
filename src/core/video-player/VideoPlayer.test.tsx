@@ -7,6 +7,7 @@ import type { TimelineChapter, TimelineEvent } from '../../types/video-player/pl
 import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
+import { INTERACTION_AREA_ATTRIBUTE } from '../../video-player/keyboard/guard'
 import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps, type VideoPlayerTheme } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
@@ -155,6 +156,73 @@ describe( '<VideoPlayer>', () => {
 			expect( player().state.currentChapterIndex ).toBe( -1 )
 		} )
 
+		it( "adds a chapter's className to its timeline bar", () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30, className: 'my-chapter' },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const { container, video } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+
+			const blocks = container.querySelectorAll( '.infyn8__timeline-chapter-block' )
+			expect( Array.from( blocks ).map( ( block ) => block.classList.contains( 'my-chapter' ) ) ).toEqual( [true, false] )
+		} )
+
+		it( "shows the hovered chapter's title after the time in the timeline preview, but not a gap's", () => {
+			// The player fills the gap 60-100 with a generic chapter, which has no title of the user's.
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 60 },
+			]
+			const { container, video } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
+			if ( !timeline ) throw new Error( 'No timeline root' )
+			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
+			const previewText = () => container.querySelector( '.infyn8__timeline-preview-text' )?.textContent?.trim()
+
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBe( '00:25 · Intro' )
+
+			fireEvent.pointerMove( timeline, { clientX: 160 } )
+			expect( previewText() ).toBe( '01:20' )
+		} )
+
+		it( 'pauses where a pauseOnEnter chapter starts, without jumping back', async () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
+				{ id: 'quiz', title: 'Quiz', startTime: 30, endTime: 100, pauseOnEnter: true },
+			]
+			const { video, player } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+			await act( () => player().play() )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			expect( video.paused ).toBe( false )
+
+			setMediaState( video, { currentTime: 30.2 } )
+			act( () => setActiveCues( track, ['2'] ) )
+			expect( video.paused ).toBe( true )
+			expect( video.currentTime ).toBe( 30.2 )
+		} )
+
+		it( 'pauses when playback leaves a pauseOnExit chapter', async () => {
+			const chapters: TimelineChapter[] = [
+				{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30, pauseOnExit: true },
+				{ id: 'main', title: 'Main', startTime: 30, endTime: 100 },
+			]
+			const { video, player } = renderPlayer( { timelineData: { chapters } } )
+			loadMedia( video )
+			const track = chaptersTrack( video )
+			await act( () => player().play() )
+
+			act( () => setActiveCues( track, ['1'] ) )
+			expect( video.paused ).toBe( false )
+
+			act( () => setActiveCues( track, ['2'] ) )
+			expect( video.paused ).toBe( true )
+		} )
+
 		it( 'calls only the latest inline handler after a re-render', async () => {
 			const first = vi.fn()
 			const second = vi.fn()
@@ -273,6 +341,76 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'forward seek restriction', () => {
+		const restricted = { options: { seekingforward: false } }
+
+		// A seek the player didn't start, e.g. from the PiP window or the native controls.
+		const externalSeek = ( video: HTMLVideoElement, time: number ) => {
+			setMediaState( video, { currentTime: time } )
+			fire( video, 'seeking' )
+		}
+
+		it( 'undoes an outside seek past the furthest point watched', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 80 )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'a timeupdate during the seek does not raise the furthest point watched', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			setMediaState( video, { seeking: true } )
+			timeUpdate( video, 80 )
+			fire( video, 'seeking' )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'leaves outside seeks backward alone', () => {
+			const { video } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 5 )
+
+			expect( video.currentTime ).toBe( 5 )
+		} )
+
+		it( 'leaves outside seeks alone when forward seeking is allowed', () => {
+			const { video } = renderPlayer()
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			externalSeek( video, 80 )
+
+			expect( video.currentTime ).toBe( 80 )
+		} )
+
+		it( 'caps seekTo() from the API too', () => {
+			const { video, player } = renderPlayer( restricted )
+			loadMedia( video )
+			timeUpdate( video, 20 )
+
+			act( () => player().seekTo( 60 ) )
+
+			expect( video.currentTime ).toBe( 20 )
+		} )
+
+		it( 'starts at defaults.start and keeps it', () => {
+			const { video } = renderPlayer( { ...restricted, defaults: { start: 30 } } )
+			loadMedia( video )
+			fire( video, 'seeking' )
+
+			expect( video.currentTime ).toBe( 30 )
+		} )
+	} )
+
 	describe( 'two players on one page', () => {
 		const renderTwo = ( a: Partial<VideoPlayerProps> = {}, b: Partial<VideoPlayerProps> = {} ) => {
 			const refA: PlayerRef = createRef()
@@ -386,9 +524,9 @@ describe( '<VideoPlayer>', () => {
 				const { actions } = storeA.getState()
 				act( () => {
 					actions.setIsEditModeActive( true )
-					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } }, 'e1' )
+					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } } as PointerEvent, 'e1' )
 				} )
-				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } ) )
+				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } as PointerEvent ) )
 
 				expect( rootA ).toHaveAttribute( 'data-seeking' )
 				expect( rootB ).not.toHaveAttribute( 'data-seeking' )
@@ -590,6 +728,75 @@ describe( '<VideoPlayer>', () => {
 			expect( box ).not.toHaveAttribute( 'data-grabbing' )
 		} )
 
+		describe( 'caption text', () => {
+			const addCue = ( track: TextTrack, id: string, text: string ) => {
+				const cue = new VTTCue( 0, 10, text )
+				cue.id = id
+				track.addCue( cue )
+			}
+
+			const shownCaptions = ( root: Element ) => Array.from( root.querySelectorAll( '.infyn8__captions-text' ), ( element ) => element.innerHTML )
+
+			const renderWithTracks = () => {
+				const rendered = renderPlayer()
+				const tracks: TextTrack[] = []
+				act( () => {
+					tracks.push( rendered.video.addTextTrack( 'captions', 'English', 'en' ), rendered.video.addTextTrack( 'captions', 'French', 'fr' ) )
+				} )
+				const [en, fr] = tracks
+				addCue( en, 'e1', 'Hello' )
+				addCue( en, 'e2', 'World' )
+				addCue( en, 'e3', '<b>Bold</b><script>alert(1)</script>' )
+				addCue( fr, 'f1', 'Bonjour' )
+				return { ...rendered, en, fr, root: rootOf( rendered.player() ) }
+			}
+
+			it( "shows the selected track's active cues and follows cuechange", () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+
+				act( () => setActiveCues( en, ['e1'] ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello'] )
+
+				act( () => setActiveCues( en, ['e1', 'e2'] ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello', 'World'] )
+
+				act( () => setActiveCues( en, [] ) )
+				expect( shownCaptions( root ) ).toEqual( [] )
+			} )
+
+			it( 'shows the cues already active when a track is selected, and switches with the track', () => {
+				const { player, en, fr, root } = renderWithTracks()
+				act( () => {
+					setActiveCues( en, ['e1'] )
+					setActiveCues( fr, ['f1'] )
+				} )
+
+				act( () => player().selectCaptions( 0 ) )
+				expect( shownCaptions( root ) ).toEqual( ['Hello'] )
+
+				act( () => player().selectCaptions( 1 ) )
+				expect( shownCaptions( root ) ).toEqual( ['Bonjour'] )
+			} )
+
+			it( 'shows nothing once captions are turned off', () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+				act( () => setActiveCues( en, ['e1'] ) )
+
+				act( () => player().selectCaptions( null ) )
+				expect( shownCaptions( root ) ).toEqual( [] )
+			} )
+
+			it( 'keeps the allowed cue markup and drops other tags, keeping their text', () => {
+				const { player, en, root } = renderWithTracks()
+				act( () => player().selectCaptions( 0 ) )
+				act( () => setActiveCues( en, ['e3'] ) )
+
+				expect( shownCaptions( root ) ).toEqual( ['<b>Bold</b>alert(1)'] )
+			} )
+		} )
+
 		it( 'data-error is present after a media error', () => {
 			vi.spyOn( console, 'error' ).mockImplementation( () => { } )
 			const { video, player } = renderPlayer()
@@ -653,15 +860,60 @@ describe( '<VideoPlayer>', () => {
 			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
 		} )
 
-		it( 'stay while paused, then hide once playback resumes', () => {
-			const { video, player } = renderPlayer()
+		// jsdom never matches :focus-visible; this stands in for the browser's keyboard-focus heuristic.
+		const stubFocusVisible = () => {
+			const matches = Element.prototype.matches
+			vi.spyOn( Element.prototype, 'matches' ).mockImplementation( function ( this: Element, selector: string ) {
+				return selector === ':focus-visible' ? this === document.activeElement : matches.call( this, selector )
+			} )
+		}
+
+		it( 'hide after the delay while paused too, and come back on pointer move', () => {
+			const { player } = renderPlayer()
 			const root = rootOf( player() )
 
 			hover( root )
+			wait( 4999 )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+			wait( 1 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+
+			hover( root )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'keyboard focus on a control reveals them and keeps them until it leaves', () => {
+			stubFocusVisible()
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
+			fire( video, 'play' )
+			const settings = screen.getByRole( 'button', { name: 'Settings' } )
+
+			act( () => settings.focus() )
+			expect( root ).toHaveAttribute( 'data-controls-visible' )
 			wait( 20000 )
 			expect( root ).toHaveAttribute( 'data-controls-visible' )
 
+			act( () => settings.blur() )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+		} )
+
+		it( 'focus from a click, or on the video area, does not keep them', () => {
+			const { video, player } = renderPlayer()
+			const root = rootOf( player() )
 			fire( video, 'play' )
+
+			// A clicked button is focused but not :focus-visible.
+			hover( root )
+			act( () => screen.getByRole( 'button', { name: 'Settings' } ).focus() )
+			wait( 5000 )
+			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
+
+			// The video area turns :focus-visible after a key press on it, yet it is the video, not a control.
+			stubFocusVisible()
+			hover( root )
+			act( () => partOf( root, `[${INTERACTION_AREA_ATTRIBUTE}]` ).focus() )
 			wait( 5000 )
 			expect( root ).not.toHaveAttribute( 'data-controls-visible' )
 		} )
@@ -702,7 +954,7 @@ describe( '<VideoPlayer>', () => {
 			const { video, player } = renderPlayer()
 			const root = rootOf( player() )
 			fire( video, 'play' )
-			const area = partOf( root, '[data-infyn8-interaction-area]' )
+			const area = partOf( root, `[${INTERACTION_AREA_ATTRIBUTE}]` )
 			// A single tap is confirmed once the 300ms double-tap window has passed.
 			const tap = () => {
 				fireEvent.pointerDown( area, { pointerType: 'touch' } )
@@ -841,6 +1093,61 @@ describe( '<VideoPlayer>', () => {
 			expect( onBeforeFullscreen.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ enter: true }] )
 			expect( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) ).toBeInTheDocument()
 			expect( screen.queryByRole( 'button', { name: 'Enter fullscreen' } ) ).not.toBeInTheDocument()
+		} )
+
+		// jsdom has no element Fullscreen API, like iPhone Safari.
+		it( 'without the element Fullscreen API, fills the page instead and locks its scroll', async () => {
+			const onFullscreenChange = vi.fn()
+			const { player } = renderPlayer( { onFullscreenChange } )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+			expect( player().state.fullscreen ).toBe( true )
+			expect( player().container ).toHaveAttribute( 'data-fullscreen' )
+			expect( player().container ).toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+			expect( document.documentElement ).toHaveAttribute( 'data-infyn8-scroll-lock' )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) )
+			expect( player().state.fullscreen ).toBe( false )
+			expect( player().container ).not.toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+			expect( document.documentElement ).not.toHaveAttribute( 'data-infyn8-scroll-lock' )
+
+			expect( onFullscreenChange.mock.calls.map( ( [e] ) => e.detail ) ).toEqual( [{ active: true }, { active: false }] )
+		} )
+
+		it( 'unlocks the page scroll when unmounted in page fullscreen', async () => {
+			const { unmount } = renderPlayer()
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+			unmount()
+
+			expect( document.documentElement ).not.toHaveAttribute( 'data-infyn8-scroll-lock' )
+		} )
+
+		it( 'uses the element Fullscreen API when there is one', async () => {
+			const { player } = renderPlayer()
+			const requestFullscreen = vi.fn( async () => {} )
+			Object.assign( player().container!, { requestFullscreen } )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Enter fullscreen' } ) )
+
+			expect( requestFullscreen ).toHaveBeenCalledOnce()
+			expect( player().container ).not.toHaveAttribute( 'data-infyn8-pseudo-fullscreen' )
+		} )
+
+		it( 'exits fullscreen when only the prefixed API reports it', async () => {
+			const webkitExitFullscreen = vi.fn()
+			const { player } = renderPlayer()
+			const requestFullscreen = vi.fn()
+			Object.assign( player().container!, { webkitRequestFullscreen: requestFullscreen } )
+			Object.assign( document, { webkitExitFullscreen, webkitFullscreenElement: player().container } )
+			changeFullscreen( null, 'webkitfullscreenchange' )
+
+			await userEvent.click( screen.getByRole( 'button', { name: 'Exit fullscreen' } ) )
+
+			expect( webkitExitFullscreen ).toHaveBeenCalledOnce()
+			expect( requestFullscreen ).not.toHaveBeenCalled()
+			Reflect.deleteProperty( document, 'webkitExitFullscreen' )
+			Reflect.deleteProperty( document, 'webkitFullscreenElement' )
 		} )
 	} )
 
@@ -991,6 +1298,12 @@ describe( '<VideoPlayer>', () => {
 			} )
 		} )
 
+		it( 'has no picture-in-picture button where the browser has no picture-in-picture', () => {
+			renderPlayer()
+
+			expect( screen.queryByRole( 'button', { name: 'Picture-in-picture' } ) ).not.toBeInTheDocument()
+		} )
+
 		it( 'the chapters button names the current chapter and opens a labelled chapter list', async () => {
 			const user = userEvent.setup()
 			const chapters: TimelineChapter[] = [
@@ -1075,6 +1388,40 @@ describe( '<VideoPlayer>', () => {
 			act( () => screen.getByRole( 'button', { name: 'Play' } ).focus() )
 
 			await user.keyboard( ' ' )
+
+			expect( video.paused ).toBe( false )
+		} )
+
+		it( 'Space on the video area (focused by clicking the video) toggles play', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( false )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( true )
+		} )
+
+		it( 'keys on the video area follow the togglePlay bindings', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused( { keyboard: { bindings: { togglePlay: 'p' } } } )
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( ' ' )
+			expect( video.paused ).toBe( true )
+
+			await user.keyboard( 'p' )
+			expect( video.paused ).toBe( false )
+		} )
+
+		it( 'a held Space on the video area toggles play once', async () => {
+			const user = userEvent.setup()
+			const { video } = renderFocused()
+			act( () => screen.getByRole( 'button', { name: 'Play video' } ).focus() )
+
+			await user.keyboard( '{ >3/}' )
 
 			expect( video.paused ).toBe( false )
 		} )
@@ -1281,6 +1628,22 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	describe( 'timeline preview in the chapters list', () => {
+		it( 'shows spritesheet tiles only for the spritesheet variant', async () => {
+			const user = userEvent.setup()
+			const chapters: TimelineChapter[] = [{ id: 'intro', title: 'Intro', startTime: 0, endTime: 100 }]
+			const { video, rerenderWith } = renderPlayer( { timelineData: { chapters }, preview: { src: 'movie.mp4' } } )
+			loadMedia( video )
+
+			await user.click( screen.getByRole( 'button', { name: /^Chapters/ } ) )
+			const item = () => within( screen.getByRole( 'dialog', { name: 'Chapters' } ) ).getByText( 'Intro' ).closest( '.infyn8__chapters-list-item' )!
+			expect( item().querySelector( '.infyn8__chapters-list-item-thumbnail' ) ).toBeNull()
+
+			rerenderWith( { timelineData: { chapters }, preview: { variant: 'spritesheet', src: 'sheet.jpg' } } )
+			expect( item().querySelector( '.infyn8__chapters-list-item-thumbnail' ) ).toHaveStyle( { backgroundImage: 'url("sheet.jpg")' } )
+		} )
+	} )
+
 	describe( 'empty src attributes', () => {
 		it( 'renders no preview video until the preview prop gives it a source', () => {
 			const { container, rerenderWith } = renderPlayer()
@@ -1297,6 +1660,23 @@ describe( '<VideoPlayer>', () => {
 
 			expect( container.querySelector( 'track' ) ).not.toHaveAttribute( 'src' )
 			expect( consoleError.mock.calls.flat().join( ' ' ) ).not.toMatch( /empty string/i )
+		} )
+	} )
+
+	describe( 'media children', () => {
+		it( 'the tracks prop replaces <track> children but keeps <source> children, before the tracks', () => {
+			const { video } = renderPlayer( {
+				src: undefined,
+				tracks: [{ src: 'en.vtt', language: 'en', label: 'English' }],
+				children: [
+					<track key="fr" src="fr.vtt" srcLang="fr" label="French" />,
+					<source key="mp4" src="a.mp4" type="video/mp4" />,
+				],
+			} )
+
+			expect( Array.from( video.children, ( child ) => child.tagName ) ).toEqual( ['SOURCE', 'TRACK'] )
+			expect( video.querySelector( 'source' ) ).toHaveAttribute( 'src', 'a.mp4' )
+			expect( video.querySelector( 'track' ) ).toHaveAttribute( 'srclang', 'en' )
 		} )
 	} )
 
@@ -1456,6 +1836,18 @@ describe( '<VideoPlayer>', () => {
 			const dialog = screen.getByRole( 'dialog', { name: 'Chapters' } )
 			expect( dialog ).toHaveClass( 'infyn8__popper-wrapper', 'my-menu', 'infyn8__chapters-popper' )
 			expect( within( dialog ).getByText( 'Intro' ).closest( '.infyn8__chapters-list-item' ) ).toHaveClass( 'my-chapter' )
+		} )
+
+		it( 'gives every built-in icon button the iconButton class, once', () => {
+			const { video, container } = renderPlayer( { classes: { buttons: { iconButton: 'my-icon-button' } } } )
+			loadMedia( video )
+
+			const iconButtons = [...container.querySelectorAll<HTMLButtonElement>( '.infyn8__control-bar button, .infyn8__top-right-controls button' )]
+				.filter( ( button ) => !button.classList.contains( 'infyn8__button--text' ) )
+			expect( iconButtons.map( ( button ) => button.getAttribute( 'aria-label' ) ) ).toEqual( expect.arrayContaining( ['Play', 'Mute', 'Settings', 'Enter fullscreen'] ) )
+			for ( const button of iconButtons ) {
+				expect( button.className, button.getAttribute( 'aria-label' ) ?? '' ).toBe( 'infyn8__button infyn8__button--icon my-icon-button' )
+			}
 		} )
 	} )
 

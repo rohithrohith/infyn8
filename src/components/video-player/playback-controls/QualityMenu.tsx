@@ -1,5 +1,5 @@
 // src/components/video-player/playback-controls/QualityMenu.tsx
-import React, { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
@@ -9,7 +9,7 @@ import Popper from '../../common/Popper'
 import { levelLabel, qualityLabel } from '../../../video-player/hls/quality'
 import { useControlRowPlacement } from '../../../contexts/ControlRowPlacementContext'
 
-import { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
+import type { PlaybackControllerProps, MenuItem } from '../../../types/video-player/components.types'
 
 export default function QualityMenu ( { variant = 'icon-button', onNavigateBack }: PlaybackControllerProps ) {
 
@@ -93,7 +93,6 @@ export default function QualityMenu ( { variant = 'icon-button', onNavigateBack 
 
             <div ref={controllerRef}>
                 <VideoPlayerButton
-                    variant="stretched"
                     icon={icons.quality}
                     onClick={togglePopper}
                     aria-label={strings.quality}

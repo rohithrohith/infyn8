@@ -1,7 +1,7 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { EMPTY_ARRAY } from '../../../constants/defaults'
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import TimelinePreviewContainer from './TimelinePreviewContainer'
 import { combineClasses } from '../../../utilities/mergers'
 import { formatClockTime } from '../../../utilities/video-player/helpers'
@@ -18,7 +18,7 @@ const Timeline = () => {
         highlightedEventId,
         previewConfig,
         actions
-    } =useVideoPlayerStore( useShallow( ( state ) => ( {
+    } = useVideoPlayerStore( useShallow( ( state ) => ( {
         classes: state.classes,
         timelineChapters: state.timelineChapters,
         timelineEvents: state.timelineEvents,
@@ -99,11 +99,11 @@ const Timeline = () => {
                                         ? `${chapterWidthPct}%`
                                         : `calc(${chapterWidthPct}% - var(--infyn8-timeline-chapter-gap, 4px))`,
                                     position: 'relative',
-                                    ['--infyn8-internal-chapter-start-seconds' as any]: chapter.startTime ?? 0,
-                                    ['--infyn8-internal-chapter-end-seconds' as any]: chapter.endTime || videoDuration,
-                                }}
+                                    '--infyn8-internal-chapter-start-seconds': chapter.startTime ?? 0,
+                                    '--infyn8-internal-chapter-end-seconds': chapter.endTime || videoDuration,
+                                } as CSSProperties}
                             >
-                                <div className={combineClasses( classes.timeline.chapterBlock, chapter.playable === false && classes.timeline.chapterLocked )}>
+                                <div className={combineClasses( classes.timeline.chapterBlock, chapter.className, chapter.playable === false && classes.timeline.chapterLocked )}>
                                     <div className={classes.timeline.buffer} />
                                     <div className={classes.timeline.progress} />
                                 </div>
@@ -117,9 +117,9 @@ const Timeline = () => {
                             style={{
                                 width: '100%',
                                 position: 'relative',
-                                ['--infyn8-internal-chapter-start-seconds' as any]: 0,
-                                ['--infyn8-internal-chapter-end-seconds' as any]: videoDuration,
-                            }}
+                                '--infyn8-internal-chapter-start-seconds': 0,
+                                '--infyn8-internal-chapter-end-seconds': videoDuration,
+                            } as CSSProperties}
                         >
                             <div className={classes.timeline.chapterBlock}>
                                 <div className={classes.timeline.buffer} />

@@ -5,7 +5,8 @@ import CustomCaptionRenderer from '../captions/CustomCaptionRenderer'
 import DefaultSpinner from '../defaults/Spinner'
 import DefaultSeekFlash from '../defaults/SeekFlash'
 import DefaultCenterPlayButton from '../defaults/CenterPlayButton'
-import { getClientX, isDoubleTap, resolveTapSide, TapRecord, TapSide } from '../../../utilities/video-player/helpers'
+import { getClientX, isDoubleTap, resolveTapSide, type TapRecord, type TapSide } from '../../../utilities/video-player/helpers'
+import { INTERACTION_AREA_ATTRIBUTE } from '../../../video-player/keyboard/guard'
 
 // Gap allowed between two taps on the same side to count as one double-tap.
 const DOUBLE_TAP_WINDOW_MS = 300
@@ -63,7 +64,7 @@ const InteractionArea = () => {
 
     const seekFlashVisible = seekFlash !== null && interactionAreaLayout?.seekFlash?.enabled !== false
 
-    const handleDoubleClickOnInteractiveArea = ( event: React.MouseEvent ) => {
+    const handleDoubleClickOnInteractiveArea = () => {
         if ( lastPointerTypeRef.current !== 'touch' ) {
             toggleFullScreen()
             return
@@ -124,7 +125,7 @@ const InteractionArea = () => {
             tabIndex={0}
             role="button"
             aria-label={isPlaying ? strings.pauseVideo : strings.playVideo}
-            data-infyn8-interaction-area
+            {...{ [INTERACTION_AREA_ATTRIBUTE]: '' }}
             onPointerDown={( event ) => {
                 lastPointerTypeRef.current = event.pointerType
                 lastPointerXRef.current = getClientX( event )

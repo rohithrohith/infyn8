@@ -80,7 +80,7 @@ const BUILT_IN_ACTIONS: Record<KeyboardAction, ( run: BuiltInRun ) => unknown> =
 	volumeDown: ( { ctx } ) => ctx.actions.stepVolume( -VOLUME_STEP ),
 	toggleMute: ( { ctx } ) => ctx.actions.toggleMute(),
 	toggleFullscreen: ( { ctx } ) => ctx.actions.toggleFullScreen(),
-	togglePiP: ( { ctx, event } ) => ctx.actions.handlePiPToggle( event ),
+	togglePiP: ( { ctx } ) => ctx.actions.handlePiPToggle(),
 	toggleCaptions: ( { ctx } ) => ctx.actions.toggleCaptions(),
 	seekToPercent: ( { ctx, binding, flash } ) => flash( ctx.actions.seekToPercent( percentDigit( binding, ctx.keyboard.bindings.seekToPercent ) * 10, 'keyboard' ) ),
 	seekToStart: ( { ctx, flash } ) => flash( ctx.actions.seekToStart( 'keyboard' ) ),
