@@ -1,6 +1,31 @@
 {
 	"name": "@infyn8/react",
 	"version": "0.0.0",
+	"description": "Customizable, ejectable media players for React",
+	"keywords": [
+		"react",
+		"video",
+		"video-player",
+		"media-player",
+		"player",
+		"hls",
+		"captions",
+		"chapters",
+		"transcript"
+	],
+	"license": "MIT",
+	"author": "rohithrohith",
+	"homepage": "https://rohithrohith.github.io/infyn8/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/rohithrohith/infyn8.git"
+	},
+	"bugs": {
+		"url": "https://github.com/rohithrohith/infyn8/issues"
+	},
+	"engines": {
+		"node": ">=20"
+	},
 	"type": "module",
 	"main": "./dist/index.cjs",
 	"module": "./dist/index.js",
@@ -43,7 +68,8 @@
 		"dist"
 	],
 	"publishConfig": {
-		"access": "public"
+		"access": "public",
+		"provenance": true
 	},
 	"scripts": {
 		"dev": "vite --host",
