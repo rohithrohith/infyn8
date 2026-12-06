@@ -20,7 +20,7 @@ export type ControllerOptionValue = boolean | 'disabled'
 // Shared by the double-tap seek flash (feature 11d) and the keyboard-seek flash
 // (feature 14) - both sides of the same transient indicator, triggered from
 // different places but rendered identically.
-export interface SeekFlashState {
+interface SeekFlashState {
 	side: TapSide
 	amount: number
 }
@@ -112,7 +112,7 @@ export interface VideoPlayerDefaults {
 	volume?: number
 }
 
-export interface TimelinePointerDetails {
+interface TimelinePointerDetails {
 	time: number
 	formattedTime: string
 	percent: number

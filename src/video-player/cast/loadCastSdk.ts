@@ -2,7 +2,7 @@ import { createLogger, type Logger } from '../../shared/logger'
 import { castWindow } from './castGlobals'
 
 export const CAST_SDK_URL = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1'
-export const CAST_SDK_TIMEOUT_MS = 10_000
+const CAST_SDK_TIMEOUT_MS = 10_000
 
 const defaultLogger = createLogger( undefined, 'video-player' )
 

@@ -1,3 +1,4 @@
+import type { AnyPlayerEvent, CustomPlayerEvent, WildcardHandler } from '../shared/events/emitter'
 import type { EventHandler, EventPropName, PlayerEvent } from '../shared/events/types'
 import type { VideoPlayerInstance } from './instance'
 import type { KeyboardAction } from './keyboard/defaults'
@@ -76,6 +77,15 @@ export type VideoPlayerEvent<K extends keyof VideoPlayerEventMap> = PlayerEvent<
 
 /** A listener for video player event `K`. */
 export type VideoPlayerEventHandler<K extends keyof VideoPlayerEventMap> = EventHandler<VideoPlayerEventMap, K, VideoPlayerInstance>
+
+/** Any event the video player can fire, declared or custom: what a `'*'` listener receives. */
+export type VideoPlayerAnyEvent = AnyPlayerEvent<VideoPlayerEventMap, VideoPlayerInstance>
+
+/** A `'*'` listener: receives every event, after that event's specific listeners. */
+export type VideoPlayerWildcardHandler = WildcardHandler<VideoPlayerEventMap, VideoPlayerInstance>
+
+/** An event whose name is not in {@link VideoPlayerEventMap}; its `detail` is `unknown`. */
+export type VideoPlayerCustomEvent = CustomPlayerEvent<VideoPlayerInstance>
 
 /**
  * Prop names for events whose generic conversion would not match React's casing (`onTimeupdate` → `onTimeUpdate`).

@@ -11,7 +11,7 @@ export const SHORTCUTS_OVERLAY_ATTRIBUTE = 'data-infyn8-shortcuts'
 export const INTERACTION_AREA_ATTRIBUTE = 'data-infyn8-interaction-area'
 
 /** Why a key press does not run a shortcut. Only `'repeat'` is still the player's key, so its default is still prevented. */
-export type IgnoreReason = 'prevented' | 'composing' | 'editable' | 'slider' | 'menu' | 'button' | 'repeat' | 'modifier'
+type IgnoreReason = 'prevented' | 'composing' | 'editable' | 'slider' | 'menu' | 'button' | 'repeat' | 'modifier'
 
 type GuardedAction = KeyboardAction | ResolvedCustomKeyboardAction
 

@@ -81,6 +81,8 @@ const unsubscribe = player.subscribe( ( s ) => s.ended, ( ended ) => {
 | `off( type, handler? ): void` | Removes `handler` for `type`, or every listener for `type` when `handler` is left out. |
 | `fire( type, detail?, nativeEvent? ): event` | Fires an event, usually a custom one, to every listener and the matching handler prop. Returns the event, so `fire( … ).defaultPrevented` tells you whether a listener canceled it. |
 
+To type a helper around these, import from `@infyn8/react/video-player`: `VideoPlayerEventHandler<K>` for a declared event's listener, `VideoPlayerWildcardHandler` (it receives a `VideoPlayerAnyEvent`) for `'*'`, `VideoPlayerCustomEvent` for a custom event, `ListenerOptions` for `options`, and `Dispose` for the returned function.
+
 See [Events](./events.md) for every event and its `detail`.
 
 ## Elements

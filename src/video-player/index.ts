@@ -91,19 +91,28 @@ export type {
 	VideoPlayerEventHandler,
 	VideoPlayerEventHandlerProps,
 	VideoPlayerEventPropNames,
+	VideoPlayerEventPropName,
+	VideoPlayerAnyEvent,
+	VideoPlayerWildcardHandler,
+	VideoPlayerCustomEvent,
 	SeekSource,
 } from './events'
+export type { ListenerOptions, Dispose } from '../shared/events/emitter'
 export type { VideoPlayerInstance } from './instance'
 
 // State
 export { useVideoPlayerState } from '../core/useVideoPlayerState'
 export type { VideoPlayerState, VideoPlayerCaptionsState, VideoPlayerTextTrack, VideoPlayerError } from './state'
+export type { QualityLevel, NormalizedTrackState } from '../types/video-player/player.types'
 
 // Logging
 export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'
 
 // Timeline preview (hover thumbnails)
 export type { TimelinePreviewProps as VideoPlayerPreviewOptions } from '../components/video-player/timeline/TimelinePreviewContainer'
+
+// Control options (the `options`, `editOptions` and `defaults` props)
+export type { VideoPlayerOptions, ControllerOptionValue, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
 
 // Timeline data (the `timelineData` prop)
 export type { TimelineData, TimelineChapter, TimelineEvent } from '../types/video-player/player.types'

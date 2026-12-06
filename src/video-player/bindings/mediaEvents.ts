@@ -7,7 +7,7 @@ import type { VideoPlayerInstance } from '../instance'
 import { VIDEO_PLAYER_STATUS } from '../../store/videoPlayerStore'
 import { isPseudoFullscreen, setPseudoFullscreen } from '../pseudoFullscreen'
 
-export interface MediaEventBindingOptions {
+interface MediaEventBindingOptions {
 	video: HTMLVideoElement
 	container: HTMLElement
 	store: StoreApi<VideoPlayerStoreState>

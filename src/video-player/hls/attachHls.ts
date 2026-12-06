@@ -4,9 +4,9 @@ import type { Logger } from '../../shared/logger'
 import type { QualityLevel } from '../../types/video-player/player.types'
 import { levelLabel } from './quality'
 
-export const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
+const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
 
-export const isHlsSource = ( src: string ): boolean => src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
+const isHlsSource = ( src: string ): boolean => src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
 
 export interface AttachHlsOptions {
 	video: HTMLVideoElement

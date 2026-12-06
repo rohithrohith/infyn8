@@ -1,6 +1,6 @@
 import type { KeyboardScope } from './types'
 
-export interface KeyboardScopeTarget {
+interface KeyboardScopeTarget {
 	/** The player's root element. */
 	container: HTMLElement
 	/** Read on every key press, so a changed `keyboard.scope` applies without re-registering. */

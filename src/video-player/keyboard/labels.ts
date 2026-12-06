@@ -70,7 +70,7 @@ export function toAriaKeyShortcuts ( binding: KeyBinding | ParsedBinding, platfo
 }
 
 /** The resolved bindings of a built-in or custom action; empty when it is unbound or unknown. */
-export function getActionBindings ( keyboard: ResolvedKeyboard, action: ShortcutAction ): ResolvedBinding[] {
+function getActionBindings ( keyboard: ResolvedKeyboard, action: ShortcutAction ): ResolvedBinding[] {
 	if ( Object.hasOwn( keyboard.bindings, action ) ) return keyboard.bindings[action as KeyboardAction]
 	return keyboard.actions.find( ( custom ) => custom.name === action )?.bindings ?? []
 }

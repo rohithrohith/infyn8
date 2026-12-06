@@ -23,7 +23,7 @@ export interface ListenerOptions {
 /** Removes the listener it was returned for. Calling it more than once is a no-op. */
 export type Dispose = () => void
 
-export interface EmitterOptions<TPlayer> {
+interface EmitterOptions<TPlayer> {
 	/** Called on every `fire` to fill in `PlayerEvent.player`. */
 	getPlayer: () => TPlayer
 	logger: Logger
