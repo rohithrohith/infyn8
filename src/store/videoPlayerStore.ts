@@ -570,6 +570,9 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					cue.onenter = () => {
 						emitter.fire( 'timeline:event', { event: evt } )
+						if ( evt.pauseOnEnter ) {
+							videoElement.pause()
+						}
 					}
 
 					nativeTrack.addCue( cue )

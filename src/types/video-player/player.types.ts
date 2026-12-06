@@ -36,7 +36,6 @@ export interface TimelineEvent {
 	type?: 'info-chip' | 'custom' | string
 	description?: string
 	eventIndex?: number
-	triggerRequired?: boolean
 	data?: Record<string, unknown>
 	pauseOnEnter?: boolean
 }
