@@ -3,6 +3,7 @@ import type { KeyboardOptions, VideoPlayerProps } from '../video-player'
 import { HINDI_STRINGS } from './hindiStrings'
 import { LAYOUT_PRESETS, QA_COMPONENTS, type LayoutPreset } from './overrides'
 import { findPreset } from './sources'
+import type { PlaygroundTheme } from './theme'
 
 export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
@@ -23,6 +24,7 @@ export interface PlaygroundConfig {
 	restrictSeekForward: boolean
 	sideBySide: boolean
 	strictMode: boolean
+	theme: PlaygroundTheme
 }
 
 export const DEFAULT_CONFIG: PlaygroundConfig = {
@@ -40,7 +42,8 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	timelinePreview: true,
 	restrictSeekForward: false,
 	sideBySide: false,
-	strictMode: true
+	strictMode: true,
+	theme: 'system',
 }
 
 
@@ -75,7 +78,7 @@ const KEYBOARD: Record<KeyboardMode, false | KeyboardOptions> = {
 export function toPlayerProps ( config: PlaygroundConfig ): Omit<VideoPlayerProps, 'ref' | 'children'> {
 	const preset = findPreset( config.source )
 	const lockedChapters = config.lockedChapter && preset.chapters
-		? preset.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: "qa-locked-chapter" } : chapter )
+		? preset.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
 		: undefined
 
 	return {

@@ -1,41 +1,221 @@
-.qa {
-  font-family: system-ui, sans-serif;
-  font-size: 14px;
-  color: #18181b;
-  background: #fafafa;
-  min-height: 100vh;
-  padding: 12px;
+// Playground styles. Everything is scoped under `.pg` and never targets the player's own elements;
+// the only rule that touches the player is `.pg-locked-chapter`, a class the playground passes in.
 
-  h1 {
-    font-size: 18px;
+.pg {
+  --pg-bg: #f5f5f7;
+  --pg-surface: #ffffff;
+  --pg-surface-2: #ececf0;
+  --pg-border: #dfdfe5;
+  --pg-text: #18181b;
+  --pg-text-muted: #6b6b76;
+  --pg-accent: #7f77dd;
+  --pg-accent-contrast: #ffffff;
+  --pg-radius: 10px;
+  --pg-space-1: 4px;
+  --pg-space-2: 8px;
+  --pg-space-3: 12px;
+  --pg-space-4: 16px;
+  --pg-space-5: 24px;
+  --pg-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pg-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pg-inspector-width: 340px;
+  --pg-topbar-height: 56px;
+
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pg-inspector-width);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "top top"
+    "stage inspector"
+    "dev inspector";
+  min-height: 100vh;
+  font: 14px/1.45 var(--pg-font);
+  color: var(--pg-text);
+  background: var(--pg-bg);
+
+  &[data-pg-theme="dark"] {
+    --pg-bg: #0f0f13;
+    --pg-surface: #18181e;
+    --pg-surface-2: #212128;
+    --pg-border: #2e2e37;
+    --pg-text: #ececf1;
+    --pg-text-muted: #9a9aa7;
+
+    color-scheme: dark;
   }
+
   h2 {
     font-size: 15px;
-    margin-bottom: 8px;
+    margin-bottom: var(--pg-space-2);
   }
   h3 {
     font-size: 13px;
-    margin-bottom: 4px;
+    margin-bottom: var(--pg-space-1);
   }
   small {
     font-weight: normal;
-    color: #71717a;
+    color: var(--pg-text-muted);
     margin-left: 6px;
+  }
+  a {
+    color: inherit;
   }
 }
 
-// Scoped to the cards: these must never reach the player's own buttons.
-.qa-card {
+.pg-muted {
+  color: var(--pg-text-muted);
+}
+
+// Top bar
+
+.pg-topbar {
+  grid-area: top;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pg-space-2) var(--pg-space-3);
+  min-height: var(--pg-topbar-height);
+  padding: var(--pg-space-2) var(--pg-space-4);
+  background: var(--pg-surface);
+  border-bottom: 1px solid var(--pg-border);
+}
+
+.pg-brand {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.pg-topbar__title {
+  color: var(--pg-text-muted);
+  font-weight: 500;
+}
+
+.pg-badge {
+  padding: 2px var(--pg-space-2);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--pg-text-muted);
+  background: var(--pg-surface-2);
+}
+
+.pg-topbar__links {
+  display: flex;
+  gap: var(--pg-space-4);
+  margin-left: auto;
+
+  a {
+    color: var(--pg-text-muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--pg-text);
+  }
+}
+
+.pg-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius);
+  color: var(--pg-text);
+  background: var(--pg-surface);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pg-surface-2);
+  }
+}
+
+// Stage: a subtle surface, so a letterboxed player reads as a framed object.
+
+.pg-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pg-space-2);
+  min-width: 0;
+  padding: var(--pg-space-4);
+  background: var(--pg-surface-2);
+}
+
+.pg-stage__caption {
+  font-size: 13px;
+}
+
+.pg-players {
+  display: grid;
+  gap: var(--pg-space-3);
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+
+  &--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+}
+
+.pg-player {
+  min-width: 0;
+}
+
+.pg-player__label {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: var(--pg-space-1);
+}
+
+.pg-locked-chapter {
+  background:
+    repeating-linear-gradient(-45deg, var(--pg-accent) 0 2px, transparent 2px 6px),
+    rgb(255 255 255 / 0.25) !important;
+}
+
+// Inspector and dev panel
+
+.pg-inspector {
+  grid-area: inspector;
+  align-self: start;
+  min-width: 0;
+  padding: var(--pg-space-3);
+  border-left: 1px solid var(--pg-border);
+}
+
+.pg-devpanel {
+  grid-area: dev;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pg-space-3);
+  align-items: start;
+  min-width: 0;
+  padding: var(--pg-space-3);
+}
+
+.pg-card {
+  min-width: 0;
+  padding: var(--pg-space-3);
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius);
+
+  // Scoped to the cards: these must never reach the player's own buttons.
   button,
   select,
   input[type="number"],
   input[type="search"] {
     font: inherit;
-    padding: 6px 10px;
-    border: 1px solid #d4d4d8;
-    border-radius: 6px;
-    background: #fff;
     min-height: 36px;
+    padding: 6px 10px;
+    color: var(--pg-text);
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: 6px;
   }
 
   button {
@@ -47,66 +227,28 @@
   }
 }
 
-.qa-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 12px;
-  margin-bottom: 12px;
-}
-
-.qa-locked-chapter {
-  background: repeating-linear-gradient(-45deg, #a8b4c7 0 2px, /* bar: 2px wide */ rgb(235, 5, 5) 2px 6px /* gap: 2px wide */) !important;
-}
-
-.qa-muted {
-  color: #71717a;
-}
-
-.qa-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 12px;
-  align-items: start;
-}
-
-.qa-main,
-.qa-side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.qa-card {
-  background: #fff;
-  border: 1px solid #e4e4e7;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.qa-row {
+.pg-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--pg-space-2);
 }
 
-.qa-grid {
+.pg-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 8px 0;
+  gap: var(--pg-space-2);
+  margin: var(--pg-space-2) 0;
 }
 
-.qa-field {
+.pg-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--pg-space-1);
 
   > span:first-child {
     font-size: 12px;
-    color: #52525b;
+    color: var(--pg-text-muted);
   }
   select,
   input[type="number"] {
@@ -114,14 +256,14 @@
   }
 }
 
-.qa-toggles {
+.pg-toggles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
+  gap: 6px var(--pg-space-2);
   margin-bottom: 10px;
 }
 
-.qa-toggle {
+.pg-toggle {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -131,73 +273,56 @@
     width: 18px;
     height: 18px;
     flex-shrink: 0;
+    accent-color: var(--pg-accent);
   }
 }
 
-.qa-players {
-  display: grid;
-  gap: 12px;
-
-  &--two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.qa-player {
-  min-width: 0;
-}
-
-.qa-player__label {
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.qa-log {
+.pg-log {
   list-style: none;
-  max-height: 320px;
+  max-height: 50vh;
   overflow-y: auto;
-  margin-top: 8px;
-  padding: 8px;
-  font: 12px/1.5 ui-monospace, monospace;
-  background: #f4f4f5;
+  margin-top: var(--pg-space-2);
+  padding: var(--pg-space-2);
+  font: 12px/1.5 var(--pg-font-mono);
+  background: var(--pg-surface-2);
   border-radius: 6px;
 
   li {
     padding: 2px 0;
-    border-bottom: 1px solid #e4e4e7;
+    border-bottom: 1px solid var(--pg-border);
     overflow-wrap: anywhere;
   }
 }
 
-.qa-states {
+.pg-states {
   display: grid;
-  gap: 8px;
+  gap: var(--pg-space-2);
 
   &--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.qa-state {
-  max-height: 420px;
-  overflow: auto;
+.pg-state {
   margin: 0;
-  padding: 8px;
-  font: 11px/1.4 ui-monospace, monospace;
-  background: #f4f4f5;
+  padding: var(--pg-space-2);
+  font: 11px/1.4 var(--pg-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--pg-surface-2);
   border-radius: 6px;
 }
 
 // Component overrides under test.
-.qa-spinner {
+
+.pg-spinner {
   position: absolute;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--pg-space-2);
+  padding: var(--pg-space-2) var(--pg-space-3);
   border-radius: 999px;
   background: rgba(124, 58, 237, 0.9);
   color: #fff;
@@ -205,15 +330,15 @@
   pointer-events: none;
 }
 
-.qa-spinner__dot {
+.pg-spinner__dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
   background: #fff;
-  animation: qa-pulse 0.8s ease-in-out infinite alternate;
+  animation: pg-pulse 0.8s ease-in-out infinite alternate;
 }
 
-@keyframes qa-pulse {
+@keyframes pg-pulse {
   from {
     opacity: 0.2;
   }
@@ -222,15 +347,15 @@
   }
 }
 
-.qa-error-overlay {
+.pg-error-overlay {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--pg-space-2);
+  padding: var(--pg-space-4);
   background: repeating-linear-gradient(45deg, #450a0a, #450a0a 12px, #7f1d1d 12px, #7f1d1d 24px);
   color: #fff;
   text-align: center;
@@ -240,43 +365,121 @@
   }
 }
 
-.qa-custom-bar {
+.pg-custom-bar {
   position: absolute;
   inset: auto 0 0 0;
-  padding: 4px 12px;
+  padding: var(--pg-space-1) var(--pg-space-3);
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
 }
 
-.qa-custom-bar__row {
+.pg-custom-bar__row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--pg-space-1);
+}
+
+// Desktop: the app is exactly the viewport. The inspector and the dev panel cards scroll on their own,
+// and the player is sized to fit the stage.
+@media (min-width: 1200px) {
+  .pg {
+    grid-template-rows: var(--pg-topbar-height) minmax(0, 1fr) minmax(240px, 38%);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pg-topbar {
+    flex-wrap: nowrap;
+    padding-block: 0;
+  }
+
+  .pg-inspector {
+    align-self: stretch;
+    overflow-y: auto;
+  }
+
+  .pg-stage {
+    min-height: 0;
+  }
+
+  .pg-players {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: none;
+  }
+
+  // 16:9 at the largest size whose height still fits the stage (the label takes ~22px with two players).
+  .pg-player {
+    width: min(100cqw, 100cqh * 16 / 9);
+  }
+
+  .pg-players--two .pg-player {
+    width: min((100cqw - var(--pg-space-3)) / 2, (100cqh - 22px) * 16 / 9);
+  }
+
+  .pg-devpanel {
+    align-items: stretch;
+    min-height: 0;
+    border-top: 1px solid var(--pg-border);
+  }
+
+  // The card is fixed; only its log or state list scrolls.
+  .pg-devpanel > .pg-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .pg-log,
+  .pg-states {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 900px) {
-  .qa {
-    padding: 8px;
-  }
-  .qa-layout {
+  .pg {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "top"
+      "stage"
+      "inspector"
+      "dev";
   }
-  // One column on a phone: players, then setup and state, then the event log.
-  .qa-main {
-    display: contents;
+
+  .pg-stage {
+    padding: var(--pg-space-2);
   }
-  .qa-side {
-    order: 1;
+
+  .pg-inspector {
+    align-self: auto;
+    padding: var(--pg-space-2);
+    border-left: none;
   }
-  .qa-main > .qa-card {
-    order: 2;
+
+  .pg-devpanel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--pg-space-2);
   }
 }
 
 @media (max-width: 600px) {
-  .qa-players--two,
-  .qa-states--two,
-  .qa-grid,
-  .qa-toggles {
+  .pg-topbar__links {
+    margin-left: 0;
+  }
+
+  .pg-players--two,
+  .pg-states--two,
+  .pg-grid,
+  .pg-toggles {
     grid-template-columns: minmax(0, 1fr);
   }
 }

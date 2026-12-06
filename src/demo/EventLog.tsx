@@ -10,9 +10,9 @@ export function EventLog ( { log }: { log: EventLogStore } ) {
 	const shown = terms.length === 0 ? entries : entries.filter( ( entry ) => terms.some( ( term ) => entry.type.toLowerCase().includes( term ) ) )
 
 	return (
-		<section className="qa-card">
+		<section className="pg-card">
 			<h2>Event log <small>ref.on('*'), newest first, last {EVENT_LOG_LIMIT}</small></h2>
-			<div className="qa-row">
+			<div className="pg-row">
 				<input
 					type="search"
 					placeholder="Filter by name, e.g. seek, chapter"
@@ -31,13 +31,13 @@ export function EventLog ( { log }: { log: EventLogStore } ) {
 					timeupdate &amp; progress
 				</label>
 				<button type="button" onClick={log.clear}>Clear</button>
-				<span className="qa-muted">{shown.length}/{entries.length}</span>
+				<span className="pg-muted">{shown.length}/{entries.length}</span>
 			</div>
-			<ol className="qa-log" data-testid="event-log">
-				{shown.length === 0 && <li className="qa-muted">No events.</li>}
+			<ol className="pg-log" data-testid="event-log">
+				{shown.length === 0 && <li className="pg-muted">No events.</li>}
 				{shown.map( ( entry ) => (
 					<li key={entry.id}>
-						<span className="qa-muted">{entry.player} {entry.at}s</span>
+						<span className="pg-muted">{entry.player} {entry.at}s</span>
 						{' '}
 						<strong>{entry.type}</strong>
 						{entry.detail && <span> {entry.detail}</span>}

@@ -27,11 +27,12 @@ export function PlayerSlot ( { name, config, log, stateHost }: PlayerSlotProps )
 	} ) ), [log, name] )
 
 	return (
-		<div className="qa-player">
-			<div className="qa-player__label">
-				Player {name}
-				{preset.note && <span className="qa-muted"> · {preset.note}</span>}
-			</div>
+		<div className="pg-player">
+			{config.sideBySide && (
+				<div className="pg-player__label">
+					Player {name}
+				</div>
+			)}
 			<VideoPlayer
 				ref={playerRef}
 				{...toPlayerProps( config )}
@@ -39,12 +40,13 @@ export function PlayerSlot ( { name, config, log, stateHost }: PlayerSlotProps )
 			>
 				{tracks?.map( ( track ) => (
 					<track
-key={track.src}
-kind={track.kind}
-src={track.src}
-srcLang={track.srcLang}
-label={track.label}
-default={track.default} />
+						key={track.src}
+						kind={track.kind}
+						src={track.src}
+						srcLang={track.srcLang}
+						label={track.label}
+						default={track.default}
+					/>
 				) )}
 				{!config.controls && <QaCustomControlsBar />}
 			</VideoPlayer>

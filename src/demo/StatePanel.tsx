@@ -12,5 +12,5 @@ const toJson = ( state: Readonly<VideoPlayerState> ) =>
 export function StatePanel ( { host }: { host: HTMLElement | null } ) {
 	const json = useVideoPlayerState( toJson )
 	if ( !host ) return null
-	return createPortal( <pre className="qa-state">{json}</pre>, host )
+	return createPortal( <pre className="pg-state">{json}</pre>, host )
 }

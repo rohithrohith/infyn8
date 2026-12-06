@@ -13,7 +13,7 @@ interface ControlPanelProps {
 
 function Field ( { label, children }: { label: string, children: ReactNode } ) {
 	return (
-		<label className="qa-field">
+		<label className="pg-field">
 			<span>{label}</span>
 			{children}
 		</label>
@@ -22,7 +22,7 @@ function Field ( { label, children }: { label: string, children: ReactNode } ) {
 
 function Toggle ( { label, checked, onChange }: { label: string, checked: boolean, onChange: ( checked: boolean ) => void } ) {
 	return (
-		<label className="qa-toggle">
+		<label className="pg-toggle">
 			<input type="checkbox" checked={checked} onChange={( e ) => onChange( e.target.checked )} />
 			{label}
 		</label>
@@ -43,7 +43,7 @@ const LOG_LEVELS: readonly LogLevel[] = ['debug', 'info', 'warn', 'error', 'sile
 
 export function ControlPanel ( { config, onChange, onRemount, onReset }: ControlPanelProps ) {
 	return (
-		<section className="qa-card">
+		<section className="pg-card">
 			<h2>Setup</h2>
 
 			<Field label="Source">
@@ -52,7 +52,7 @@ export function ControlPanel ( { config, onChange, onRemount, onReset }: Control
 				</select>
 			</Field>
 
-			<div className="qa-grid">
+			<div className="pg-grid">
 				<Field label="Keyboard">
 					<Select value={config.keyboard} options={KEYBOARD_MODES} onChange={( keyboard ) => onChange( { keyboard } )} />
 				</Field>
@@ -72,14 +72,14 @@ export function ControlPanel ( { config, onChange, onRemount, onReset }: Control
 					/>
 				</Field>
 				<Field label="Theme accent">
-					<span className="qa-row">
+					<span className="pg-row">
 						<input type="color" value={config.accent || '#ff3b30'} onChange={( e ) => onChange( { accent: e.target.value } )} />
 						<button type="button" disabled={!config.accent} onClick={() => onChange( { accent: '' } )}>Default</button>
 					</span>
 				</Field>
 			</div>
 
-			<div className="qa-toggles">
+			<div className="pg-toggles">
 				<Toggle label="Built-in controls" checked={config.controls} onChange={( controls ) => onChange( { controls } )} />
 				<Toggle label="Cast" checked={config.cast} onChange={( cast ) => onChange( { cast } )} />
 				<Toggle label="Hindi strings" checked={config.hindi} onChange={( hindi ) => onChange( { hindi } )} />
@@ -91,7 +91,7 @@ export function ControlPanel ( { config, onChange, onRemount, onReset }: Control
 				<Toggle label="StrictMode" checked={config.strictMode} onChange={( strictMode ) => onChange( { strictMode } )} />
 			</div>
 
-			<div className="qa-row">
+			<div className="pg-row">
 				<button type="button" onClick={onRemount}>Remount players</button>
 				<button type="button" onClick={onReset}>Reset setup</button>
 			</div>
