@@ -5,7 +5,7 @@ import infyn8SourcePlugin from './plugins/infyn8-source'
 
 // GitHub Pages deployment. Change these to match the repository that hosts the docs.
 const GITHUB_ORG = 'rohithrohith'
-const GITHUB_REPO = 'buffed-renderer'
+const GITHUB_REPO = 'infyn8'
 
 const config: Config = {
 	title: 'infyn8',
