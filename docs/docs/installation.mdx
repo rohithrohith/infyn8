@@ -30,7 +30,7 @@ Install the package with your package manager:
 
 ## Peer dependencies
 
-`@infyn8/react` requires **React 19**, plus `react-dom` and `zustand` (version 4 or 5). Install them if your project doesn't have them yet:
+`@infyn8/react` requires **React 19** (`react` and `react-dom` `^19.0.0`) and `zustand` (`^4.4.0 || ^5.0.0`). Install them if your project doesn't have them yet:
 
 <Tabs groupId="package-manager">
 	<TabItem value="npm" label="npm" default>
@@ -52,7 +52,7 @@ Install the package with your package manager:
 
 ### hls.js (optional, for HLS)
 
-[hls.js](https://github.com/video-dev/hls.js) is an optional peer dependency. Install it if you play HLS (`.m3u8`) streams. It is loaded on demand, only for HLS sources in browsers that can't play HLS natively. Without it, those browsers fall back to native playback, which usually fails, and the player logs a warning. See [Streaming (HLS)](./streaming.md).
+[hls.js](https://github.com/video-dev/hls.js) (`^1.6.0`) is an optional peer dependency. Install it if you play HLS (`.m3u8`) streams. It is loaded on demand, only for HLS sources in browsers that can't play HLS natively. Without it, those browsers fall back to native playback, which usually fails, and the player logs a warning. See [Streaming (HLS)](./streaming.md).
 
 <Tabs groupId="package-manager">
 	<TabItem value="npm" label="npm" default>
@@ -93,3 +93,7 @@ import '@infyn8/react/video-player/styles.css'
 `@infyn8/react/video-player` is a client module (it starts with `"use client"`), so you can render `VideoPlayer` directly from a Server Component, such as a Next.js App Router page.
 
 `@infyn8/react` is not a client module. Call `configurePlayer` and `configureLogger` in client code, for example in a `"use client"` providers file: a call in a Server Component runs only on the server and never reaches the player in the browser.
+
+## Other dependencies
+
+`lucide-react` (the default icons) is a regular dependency and installs with the package; nothing to do. See [Browser support](./browser-support.md) for the browsers the player targets, and the [changelog](https://github.com/rohithrohith/infyn8/blob/main/CHANGELOG.md) for what changed in each release.

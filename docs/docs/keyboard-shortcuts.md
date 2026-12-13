@@ -273,15 +273,15 @@ Remove it by unbinding its action. While `showShortcuts` is unbound, or shortcut
 <VideoPlayer src="/video.mp4" keyboard={{ bindings: { showShortcuts: null } }} />
 ```
 
-Restyle it with the `classes.shortcutsOverlay` entries (`root`, `dialog`, `header`, `title`, `closeButton`, `body`, `group`, `groupTitle`, `list`, `item`, `description`, `keys`, `key`) or these CSS variables:
+Restyle it with the `classes.shortcutsOverlay` entries (`root`, `dialog`, `header`, `title`, `closeButton`, `body`, `group`, `groupTitle`, `list`, `item`, `description`, `keys`, `key`) or these [theme tokens](./theming.mdx):
 
-| Variable | Default | Used for |
+| Token | CSS variable | Used for |
 | --- | --- | --- |
-| `--infyn8-shortcuts-backdrop` | `rgba(0, 0, 0, 0.5)` | Backdrop over the video. |
-| `--infyn8-shortcuts-bg` | `rgba(20, 20, 20, 0.92)` | Dialog background. |
-| `--infyn8-shortcuts-color` | `#fff` | Dialog text. |
-| `--infyn8-shortcuts-key-bg` | `rgba(255, 255, 255, 0.12)` | Key caps. |
-| `--infyn8-shortcuts-key-border` | `rgba(255, 255, 255, 0.3)` | Key cap borders. |
+| `backdrop` | `--infyn8-backdrop` | Backdrop over the video. |
+| `text` | `--infyn8-text` | Dialog text and key caps. |
+| `textMuted` | `--infyn8-text-muted` | Group titles. |
+| `divider` | `--infyn8-divider` | Line under the title. |
+| `radius` | `--infyn8-radius` | Dialog corners; key caps use 0.4×. |
 
 ## Custom shortcuts
 

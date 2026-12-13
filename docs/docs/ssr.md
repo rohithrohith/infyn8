@@ -10,7 +10,18 @@ Playback happens on the client only. The server markup is the player's shell (ro
 
 ## Next.js (App Router)
 
-The player uses hooks, so render it from a Client Component:
+`@infyn8/react/video-player` starts with `"use client"`, so a Server Component can render `VideoPlayer` directly when it only passes serializable props:
+
+```tsx title="app/page.tsx"
+import { VideoPlayer } from '@infyn8/react/video-player'
+import '@infyn8/react/video-player/styles.css'
+
+export default function Page () {
+	return <VideoPlayer src="https://example.com/stream.m3u8" />
+}
+```
+
+Event handlers (`onPlay`, `onChapterChange`, ...), a `ref` and custom components are functions, which can't cross from a Server Component to a Client Component. Pass those from a Client Component of your own:
 
 ```tsx title="app/components/Player.tsx"
 'use client'
@@ -23,7 +34,7 @@ export default function Player ( props: VideoPlayerProps ) {
 }
 ```
 
-Use it from any Server Component or page:
+Use it from any Server Component or page, and add the handlers inside it:
 
 ```tsx title="app/page.tsx"
 import Player from './components/Player'

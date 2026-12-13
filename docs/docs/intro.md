@@ -5,7 +5,7 @@ title: Introduction
 
 # Introduction
 
-`@infyn8/react` is an open-source React package of highly customizable media components: a Video Player, an Audio Player and an Image renderer.
+`@infyn8/react` is an open-source React package of highly customizable media components. This release ships the Video Player; an Audio Player and an Image renderer are planned.
 
 The video player is **ejectable**: use it as a ready-made player, or take its parts and build your own layout. It supports the features a modern player needs:
 

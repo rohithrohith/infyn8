@@ -96,6 +96,7 @@ const config: Config = {
 					items: [
 						{ label: 'GitHub', href: `https://github.com/${GITHUB_ORG}/${GITHUB_REPO}` },
 						{ label: 'npm', href: 'https://www.npmjs.com/package/@infyn8/react' },
+						{ label: 'Changelog', href: `https://github.com/${GITHUB_ORG}/${GITHUB_REPO}/blob/main/CHANGELOG.md` },
 					],
 				},
 			],
