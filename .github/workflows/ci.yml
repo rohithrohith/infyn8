@@ -73,3 +73,18 @@ jobs:
       - name: Build docs
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run docs:build
+
+      # The zustand peer range accepts 4 and 5; development uses 4. Swap in zustand 5 without
+      # use-sync-external-store (an app on zustand 5 doesn't have it) and re-run the checks.
+      - name: Switch to zustand 5
+        id: zustand5
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          rm -rf node_modules/zustand node_modules/use-sync-external-store
+          mkdir node_modules/zustand
+          npm pack zustand@5 --silent --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/zustand-5.*.tgz -C node_modules/zustand --strip-components=1
+
+      - name: Typecheck, test and build on zustand 5
+        if: ${{ !cancelled() && steps.zustand5.outcome == 'success' }}
+        run: npm run typecheck && npm test && npm run build && npm run check:package

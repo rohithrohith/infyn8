@@ -1,4 +1,5 @@
-import { useStoreWithEqualityFn } from 'zustand/traditional'
+import { useRef } from 'react'
+import { useStore } from 'zustand'
 
 import { useVideoPlayerStoreInstance } from '../contexts/VideoPlayerContext'
 import type { VideoPlayerState } from '../video-player/state'
@@ -13,5 +14,13 @@ export function useVideoPlayerState<T> (
 	isEqual: ( a: T, b: T ) => boolean = Object.is,
 ): T {
 	const store = useVideoPlayerStoreInstance( 'useVideoPlayerState' )
-	return useStoreWithEqualityFn( store, () => selector( store.getPublicState() ), isEqual )
+	// Hands back the previous value while `isEqual` holds, so the selection is stable and nothing re-renders.
+	// Built on `useStore` rather than `zustand/traditional`, which needs an extra package on zustand 5.
+	const previous = useRef<{ value: T } | null>( null )
+	return useStore( store, () => {
+		const next = selector( store.getPublicState() )
+		if ( previous.current && isEqual( previous.current.value, next ) ) return previous.current.value
+		previous.current = { value: next }
+		return next
+	} )
 }
