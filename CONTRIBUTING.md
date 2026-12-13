@@ -23,6 +23,7 @@ npm run typecheck
 npm --prefix docs run typecheck
 npm run build
 npm run check:package
+npm run size
 npm run check:types-public
 npm run docs:build
 ```

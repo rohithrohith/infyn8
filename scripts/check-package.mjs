@@ -5,12 +5,15 @@
 // zustand: the peer range accepts v4 and v5, and the built code imports only the zustand entries that
 // need no extra package on either (v5's `zustand/traditional` needs `use-sync-external-store`).
 // No source maps: they'd embed the whole TypeScript source, and the built code is unminified.
+// Externals: the built code imports only the peers and lucide-react; hls.js only through the lazy
+// `import('hls.js')`, so apps without HLS sources never load it.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 import { CLIENT_ENTRIES, DIRECTIVE } from './use-client.mjs'
 
 const REPOSITORY_URL = 'git+https://github.com/rohithrohith/infyn8.git'
 const ZUSTAND_ENTRIES = [ 'zustand', 'zustand/vanilla', 'zustand/react/shallow' ]
+const STATIC_EXTERNALS = [ 'react', 'react-dom', 'zustand', 'lucide-react' ]
 // React APIs a file without "use client" may use: they work in server components too. The shared
 // chunk stays directive-free so the root entry (configurePlayer, logger) can run on the server.
 const SERVER_SAFE_REACT_APIS = [ 'isValidElement' ]
@@ -56,6 +59,10 @@ for ( const file of distFiles.filter( ( file ) => file.endsWith( '.map' ) ) ) {
 const builtFiles = distFiles.filter( ( file ) => /\.c?js$/.test( file ) )
 for ( const file of builtFiles ) {
 	const code = readFileSync( file, 'utf8' )
+	for ( const [ , specifier ] of code.matchAll( /(?:from |require\()['"]([^'".][^'"]*)['"]/g ) ) {
+		const name = specifier.split( '/' )[0]
+		if ( !STATIC_EXTERNALS.includes( name ) ) errors.push( `${file}: statically imports ${specifier}; only ${STATIC_EXTERNALS.join( ', ' )} may be (hls.js loads lazily)` )
+	}
 	for ( const [ , entry ] of code.matchAll( /(?:from |require\()['"](zustand[^'"]*)['"]/g ) ) {
 		if ( !ZUSTAND_ENTRIES.includes( entry ) ) errors.push( `${file}: imports ${entry}, which zustand 5 can't load without an extra package` )
 	}
@@ -72,4 +79,4 @@ if ( errors.length > 0 ) {
 	process.exit( 1 )
 }
 
-console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; shared chunks are server-safe; package.json metadata ok; zustand 4 and 5 supported; no source maps.` )
+console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; shared chunks are server-safe; package.json metadata ok; zustand 4 and 5 supported; no source maps; only ${STATIC_EXTERNALS.join( ', ' )} imported statically.` )

@@ -1,0 +1,23 @@
+[
+	{
+		"name": "@infyn8/react",
+		"path": "dist/index.js",
+		"limit": "4.15 kB",
+		"gzip": true,
+		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
+	},
+	{
+		"name": "@infyn8/react/video-player",
+		"path": "dist/video-player/index.js",
+		"limit": "39.5 kB",
+		"gzip": true,
+		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
+	},
+	{
+		"name": "@infyn8/react/video-player/styles.css",
+		"path": "dist/video-player/styles.css",
+		"limit": "5.75 kB",
+		"gzip": true,
+		"rolldown": false
+	}
+]

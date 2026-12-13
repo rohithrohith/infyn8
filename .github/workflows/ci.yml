@@ -71,6 +71,11 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run check:package
 
+      # Budgets in .size-limit.json: minified + gzipped, peers excluded, lucide-react included.
+      - name: Check bundle size
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run size
+
       - name: Check public types
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run check:types-public
