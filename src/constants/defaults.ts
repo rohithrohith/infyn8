@@ -3,7 +3,6 @@ import type { ChaptersListClasses, TranscriptClasses, VideoPlayerClasses } from 
 
 export const EMPTY_ARRAY = []
 export const EMPTY_OBJECT = {}
-export const EMPTY_ARROW_FN = () => { }
 
 // How long the seek-amount flash (double-tap and keyboard seeks) stays on screen.
 // Keep in sync with the 600ms animation duration at src/styles/video-player.scss:106 (infyn8-seek-flash-fade)

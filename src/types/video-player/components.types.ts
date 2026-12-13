@@ -43,15 +43,6 @@ export interface MenuListProps {
     onChange?: ( newValue: string | number ) => void
 }
 
-export interface PreviewOptions {
-    variant: 'spritesheet' | 'native'
-    src: string
-    interval?: number
-    columns?: number
-    thumbWidth?: number
-    thumbHeight?: number
-}
-
 export interface CaptionsButtonProps {
     variant?: 'menu' | 'switch-toggle' | 'popper' | 'settings-menu',
     onNavigateBack?: () => void

@@ -8,8 +8,6 @@ import type { VideoPlayerStrings } from '../video-player/strings'
 import type { VideoPlayerComponents } from '../video-player/components'
 import { getAriaKeyShortcuts, getShortcutLabel, type ShortcutAction } from '../video-player/keyboard/labels'
 import type { Logger } from '../shared/logger'
-import type { Emitter } from '../shared/events/emitter'
-import type { VideoPlayerEventMap } from '../video-player/events'
 import type { VideoPlayerInstance } from '../video-player/instance'
 import { useKeyboardPlatform } from '../core/useKeyboardPlatform'
 
@@ -60,10 +58,6 @@ export function useVideoPlayerComponents (): Partial<VideoPlayerComponents> {
 
 export function useVideoPlayerLogger (): Logger {
     return useVideoPlayerStoreInstance( 'useVideoPlayerLogger' ).logger
-}
-
-export function useVideoPlayerEmitter (): Emitter<VideoPlayerEventMap, VideoPlayerInstance> {
-    return useVideoPlayerStoreInstance( 'useVideoPlayerEmitter' ).emitter
 }
 
 /**
