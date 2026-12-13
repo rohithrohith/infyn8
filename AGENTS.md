@@ -51,6 +51,7 @@ other features expected of a modern player.
 - Typecheck: `npm run typecheck` (library), `npm --prefix docs run typecheck` (docs site)
 - Generate API docs: `npm run docs`
 - Tests: `npm test` (once), `npm run test:watch`, `npm run test:coverage`
+- Changeset for a user-facing change: `npx changeset` (see `RELEASING.md`)
 
 ## Testing
 

@@ -51,6 +51,12 @@ one app.
 One change per commit, with a [Conventional Commits](https://www.conventionalcommits.org/) message:
 `type(area): summary`, for example `fix(timeline): keep the preview inside the player`.
 
+## Changesets
+If your change affects what users get (a fix, a feature or a breaking change in the package), run
+`npx changeset` and commit the file it creates. It sets the version bump and the changelog entry.
+Docs, tests and CI changes don't need one. [RELEASING.md](RELEASING.md) explains how releases
+are made.
+
 ## Licence
 By contributing you agree that your contributions are licensed under the [MIT licence](LICENSE).
 The sample media in `public/test-files` has its own licence: see
