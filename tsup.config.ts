@@ -10,7 +10,7 @@ export default defineConfig({
   dts: true,
   clean: true,
   minify: false,
-  sourcemap: true,
+  sourcemap: false,
   external: ['react', 'react-dom', 'zustand', 'hls.js'],
   target: 'es2022',
   splitting: true,

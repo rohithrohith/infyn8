@@ -3,6 +3,7 @@
 // package.json has the metadata that publishing relies on (npm provenance needs the repository).
 // zustand: the peer range accepts v4 and v5, and the built code imports only the zustand entries that
 // need no extra package on either (v5's `zustand/traditional` needs `use-sync-external-store`).
+// No source maps: they'd embed the whole TypeScript source, and the built code is unminified.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 import { CLIENT_ENTRIES, DIRECTIVE } from './use-client.mjs'
@@ -27,9 +28,13 @@ for ( const major of [ 4, 5 ] ) {
 	}
 }
 
-const builtFiles = readdirSync( 'dist', { recursive: true } )
+const distFiles = readdirSync( 'dist', { recursive: true } )
 	.map( ( file ) => `dist/${file.replaceAll( '\\', '/' )}` )
-	.filter( ( file ) => /\.c?js$/.test( file ) )
+for ( const file of distFiles.filter( ( file ) => file.endsWith( '.map' ) ) ) {
+	errors.push( `${file}: source maps must not be published` )
+}
+
+const builtFiles = distFiles.filter( ( file ) => /\.c?js$/.test( file ) )
 for ( const file of builtFiles ) {
 	const code = readFileSync( file, 'utf8' )
 	for ( const [ , entry ] of code.matchAll( /(?:from |require\()['"](zustand[^'"]*)['"]/g ) ) {
@@ -43,4 +48,4 @@ if ( errors.length > 0 ) {
 	process.exit( 1 )
 }
 
-console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; package.json metadata ok; zustand 4 and 5 supported.` )
+console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; package.json metadata ok; zustand 4 and 5 supported; no source maps.` )
