@@ -38,5 +38,9 @@ CLAUDE.md
 coverage
 plans/
 
+# Smoke test apps, when built in place
+scripts/smoke/*/.next
+scripts/smoke/*/next-env.d.ts
+
 # Sample media for the dev page and playground (kept local, not in git)
 public/test-files/

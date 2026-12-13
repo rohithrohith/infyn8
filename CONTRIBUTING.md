@@ -28,6 +28,11 @@ npm run check:types-public
 npm run docs:build
 ```
 
+`npm run smoke` packs the package, installs it into the Vite and Next.js apps in
+`scripts/smoke/` and builds them. It takes a few minutes; CI runs it on pull requests. Run it
+when you change the build, `package.json` or the public types. `npm run smoke -- next-app` runs
+one app.
+
 ## Tests
 - Vitest, Testing Library and jsdom. Tests live next to their source as `*.test.ts(x)`.
 - A change that adds or changes behaviour adds or updates tests in the same commit.

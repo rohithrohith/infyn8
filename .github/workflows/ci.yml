@@ -98,3 +98,22 @@ jobs:
       - name: Typecheck, test and build on zustand 5
         if: ${{ !cancelled() && steps.zustand5.outcome == 'success' }}
         run: npm run typecheck && npm test && npm run build && npm run check:package
+
+  # Installs the packed package into the apps in scripts/smoke/ (Vite, Next.js App Router) and runs
+  # their production builds: strict type-check against the published types, bundling, SSR prerender.
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install library dependencies
+        run: npm ci
+
+      - name: Consumer smoke tests
+        run: npm run smoke

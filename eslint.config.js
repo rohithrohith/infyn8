@@ -7,8 +7,9 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import stylistic from '@stylistic/eslint-plugin'
 
 export default defineConfig( [
-  // The docs site is skipped, except the playground, which keeps the root rules.
-  globalIgnores( ['dist', 'api-docs', 'coverage', 'docs/*', '!docs/src/', 'docs/src/*', '!docs/src/playground/'] ),
+  // The docs site is skipped, except the playground, which keeps the root rules. The smoke apps are
+  // separate consumer projects with their own tsconfig.
+  globalIgnores( ['dist', 'scripts/smoke', 'api-docs', 'coverage', 'docs/*', '!docs/src/', 'docs/src/*', '!docs/src/playground/'] ),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

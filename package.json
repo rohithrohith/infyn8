@@ -80,6 +80,7 @@
 		"check:package": "node scripts/check-package.mjs && publint --strict && attw --pack . --exclude-entrypoints ./video-player/styles.css",
 		"check:types-public": "node scripts/check-types-public.mjs",
 		"size": "size-limit",
+		"smoke": "npm run build && node scripts/smoke/run.mjs",
 		"docs": "typedoc",
 		"docs:dev": "npm --prefix docs run start",
 		"docs:build": "npm --prefix docs run build",
