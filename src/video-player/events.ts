@@ -58,7 +58,6 @@ export interface VideoPlayerEventMap {
 	'fullscreen:change': { active: boolean }
 	'pip:change': { active: boolean }
 	'timeline:event': { event: TimelineEvent }
-	'timeline:events-change': { events: TimelineEvent[] }
 
 	// Cancelable
 	'before:play': void
@@ -157,7 +156,6 @@ export const VIDEO_PLAYER_EVENT_NAMES = [
 	'fullscreen:change',
 	'pip:change',
 	'timeline:event',
-	'timeline:events-change',
 	'before:play',
 	'before:pause',
 	'before:seek',

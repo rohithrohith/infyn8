@@ -72,22 +72,6 @@ const toTrackState = ( videoElement: HTMLVideoElement, track: TrackProps | TextT
 	}
 }
 
-const normalizeEvents = ( events: TimelineEvent[] = [] ) => {
-	if ( !Array.isArray( events ) ) return []
-	return events
-		.sort( ( e1, e2 ) => e1.startTime - e2.startTime )
-		.map( ( event, index ) => ( {
-			...event,
-			id: String( event.id ?? index ),
-			eventIndex: index,
-			data: event.data || {},
-			startTime: typeof event.startTime === 'number' ? event.startTime : 0,
-			title: event.title ?? `Event ${index + 1}`,
-			displayLabel: event.displayLabel,
-			description: event.description,
-			type: event.type,
-		} ) )
-}
 
 
 const getButtons = ( event: PointerOrTouchEvent ) => {
@@ -129,8 +113,8 @@ function armControlsAutoHideTimer ( get: GetVideoPlayerState, set: SetVideoPlaye
 	const timeoutId = window.setTimeout( () => {
 		set( { controlsVisibilityTimeoutId: null } )
 
-		const { openPopperCount, isSeeking, draggingTime } = get()
-		if ( openPopperCount > 0 || isSeeking || draggingTime !== null || hasKeyboardFocusInControls( get ) ) {
+		const { openPopperCount, isSeeking } = get()
+		if ( openPopperCount > 0 || isSeeking || hasKeyboardFocusInControls( get ) ) {
 			armControlsAutoHideTimer( get, set )
 			return
 		}
@@ -214,7 +198,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		attachmentDataLoading: false,
 		isInFullscreenMode: false,
 		areCaptionsEnabled: false,
-		isEditModeActive: false,
 		showReplayBtn: false,
 		loadingStatus: true,
 		isPiPActive: false,
@@ -238,9 +221,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		isShortcutsOverlayOpen: false,
 		openPopperCount: 0,
 		triggeredEvents: new Set(),
-		draggingEventId: null,
-		draggingTime: null,
-		editableEvents: [],
 		maxTimeWatched: 0,
 		videoProgress: 0,
 		videoDuration: 0,
@@ -286,14 +266,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		// User preferenced configs
 		defaults: playerConfig.defaults,
 		options: playerConfig.options,
-		editOptions: playerConfig.editOptions,
 		keyboard: resolveKeyboardOptions( [playerConfig.keyboard], logger ),
 		seekStep: playerConfig.seekStep,
 		controlsHideDelay: playerConfig.controlsHideDelay,
 		castEnabled: initial.cast ?? playerConfig.cast,
 		previewConfig: null,
 		layout: playerConfig.layout,
-		editModePossible: false,
 		playbackRateOptions: playerConfig.playbackRateOptions,
 
 		// Defaults, user values mergables
@@ -409,7 +387,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					strings: mergeStrings( config.strings, props.strings ),
 					components: layerComponents( config.components, props.components ),
 					options: { ...config.options, ...props.options },
-					editOptions: { ...config.editOptions, ...props.editOptions },
 					defaults: { ...config.defaults, ...props.defaults },
 					seekStep: props.seekStep ?? config.seekStep,
 					controlsHideDelay: props.controlsHideDelay ?? config.controlsHideDelay,
@@ -441,7 +418,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			setAttachmentDataLoading: ( value ) => set( { attachmentDataLoading: value } ),
 			setIsPaused: ( value ) => set( { isPaused: value } ),
 			setIsPiPActive: ( value ) => set( { isPiPActive: value } ),
-			setIsEditModeActive: ( value ) => set( { isEditModeActive: value } ),
 			setWasPaused: ( value ) => set( { wasPaused: value } ),
 
 			setError: ( value ) => {
@@ -464,19 +440,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 			// Data setters
 			setMaxTimeWatched: ( value ) => set( { maxTimeWatched: value } ),
-			setDraggingEventId: ( id ) => set( { draggingEventId: id } ),
-			setDraggingTime: ( time ) => set( { draggingTime: time } ),
-			updateEditableEvents: ( events ) => {
-				set( { editableEvents: normalizeEvents( events ), triggeredEvents: new Set() } )
-			},
-			updateEventList: ( nextEvents ) => {
-				const normalized = normalizeEvents( nextEvents )
-				set( {
-					editableEvents: normalized,
-					timelineEvents: normalized.map( ( event ) => ( { ...event } ) ),
-				} )
-				emitter.fire( 'timeline:events-change', { events: normalized.map( ( event ) => ( { ...event } ) ) } )
-			},
 			loadDefaults: () => {
 				const { videoElement, defaults } = get()
 				if ( !videoElement ) return
@@ -1005,21 +968,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 
 			// Timeline events actions
-			handleAddEvent: () => {
-				const { videoElement, duration, editableEvents, actions } = get()
-				const currentTime = videoElement?.currentTime || 0
-				const newEvent = {
-					id: `event-${Date.now()}`,
-					startTime: Math.min( currentTime, duration ),
-					endTime: Math.min( currentTime, duration ),
-					title: `Event ${editableEvents.length + 1}`,
-				} as TimelineEvent
-				actions.updateEventList( [...editableEvents, newEvent].sort( ( a, b ) => a.startTime - b.startTime ) )
-			},
-			handleDeleteEvent: ( id ) => {
-				const { editableEvents, actions } = get()
-				actions.updateEventList( editableEvents.filter( ( event ) => event.id !== id ) )
-			},
 			handleClickOnEventChip: ( event ) => {
 				if ( eventHighlightTimeoutId ) window.clearTimeout( eventHighlightTimeoutId )
 				set( { highlightedEventId: String( event.id ) } )
@@ -1379,51 +1327,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				}
 			},
 
-			// Event handeler
-			handleAddEventClick: () => {
-				const { editOptions, actions } = get()
-				if ( editOptions?.canAddTimelineEvents ) {
-					actions.handleAddEvent()
-				}
-			},
-			handleEventMarkerPointerDown: ( event, eventId ) => {
-				const { isEditModeActive, timelineContainerRef, editOptions, actions } = get()
-				if ( !isEditModeActive || !timelineContainerRef || editOptions?.canScrubTimelineEvents === false ) return
-				event.preventDefault()
-				event.stopPropagation()
-				actions.setDraggingEventId( eventId + '' )
-			},
-			handleEventDrag: ( event ) => {
-				const { draggingEventId, timelineContainerRef, videoElement, duration, editableEvents, actions } = get()
-				if ( !draggingEventId || !timelineContainerRef || !videoElement ) return
-				const boundary = timelineContainerRef!.getBoundingClientRect()
-				const offsetX = Math.min( Math.max( 0, getClientX( event ) - boundary.left ), boundary.width )
-				const percent = boundary.width > 0 ? offsetX / boundary.width : 0
-				const time = percent * duration
-				actions.setDraggingTime( time )
-				videoElement!.currentTime = time
-				const updated = editableEvents.map( ( item ) => (
-					item.id === draggingEventId
-						? { ...item, startTime: time, endTime: time + ( ( item.endTime ?? item.startTime ) - item.startTime ) }
-						: item
-				) )
-				actions.updateEventList( updated )
-			},
-			handleEventDragStop: () => {
-				const { draggingEventId, videoContainerRef, actions } = get()
-				const draggedId = draggingEventId
-				actions.setDraggingEventId( null )
-				actions.setDraggingTime( null )
-				if ( draggedId && videoContainerRef ) {
-					// Only this player's elements; event ids are not unique across players.
-					const element = Array.from( videoContainerRef.querySelectorAll<HTMLElement>( '[data-event-id]' ) )
-						.find( ( el ) => el.dataset.eventId === draggedId )
-					if ( element ) {
-						element.focus( { preventScroll: true } )
-						element.scrollIntoView?.( { inline: 'center', behavior: 'smooth' } )
-					}
-				}
-			},
 			updateTimelineCssVars: () => {
 				const { timelineContainerRef, mousePositionOnTimeline } = get()
 				const boundary = timelineContainerRef?.getBoundingClientRect()
@@ -1446,7 +1349,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					attachmentDataLoading: false,
 					isInFullscreenMode: false,
 					videoPlayerStatus: VIDEO_PLAYER_STATUS.LOADING,
-					isEditModeActive: false,
 					showReplayBtn: false,
 					isBuffering: true,
 					isSeeking: false,
@@ -1463,9 +1365,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					isShortcutsOverlayOpen: false,
 					openPopperCount: 0,
 					triggeredEvents: new Set(),
-					draggingEventId: null,
-					draggingTime: null,
-					editableEvents: [],
 					maxTimeWatched: 0,
 					videoProgress: 0,
 					currentTime: 0,
@@ -1475,7 +1374,6 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					volume: 1,
 					lastVolume: 1,
 					timelineEvents: [],
-					editModePossible: false,
 				} )
 				get().actions.syncProps( getPlayerConfig(), props )
 			},

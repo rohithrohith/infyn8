@@ -111,8 +111,8 @@ export { useVideoPlayerLogger } from '../contexts/VideoPlayerContext'
 // Timeline preview (hover thumbnails)
 export type { TimelinePreviewProps as VideoPlayerPreviewOptions } from '../components/video-player/timeline/TimelinePreviewContainer'
 
-// Control options (the `options`, `editOptions` and `defaults` props)
-export type { VideoPlayerOptions, ControllerOptionValue, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
+// Control options (the `options` and `defaults` props)
+export type { VideoPlayerOptions, ControllerOptionValue, VideoPlayerDefaults } from '../types/video-player/player.types'
 
 // Timeline data (the `timelineData` prop)
 export type { TimelineData, TimelineChapter, TimelineEvent } from '../types/video-player/player.types'

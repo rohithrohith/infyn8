@@ -1,5 +1,5 @@
 import type { VideoPlayerClasses, VideoPlayerClassOverrides } from '../types/video-player/defaults.types'
-import type { VideoPlayerOptions, VideoPlayerEditOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
+import type { VideoPlayerOptions, VideoPlayerDefaults } from '../types/video-player/player.types'
 import { DEFAULT_LAYOUT, layerLayouts, type VideoPlayerLayout } from '../video-player/layout'
 import type { KeyboardOptions } from '../video-player/keyboard/types'
 import type { VideoPlayerTheme } from '../video-player/theme'
@@ -21,7 +21,6 @@ export interface ResolvedPlayerConfig {
 	/** Only the configured components; each falls back to its own default. */
 	components: Partial<VideoPlayerComponents>
 	options: VideoPlayerOptions
-	editOptions: VideoPlayerEditOptions
 	defaults: VideoPlayerDefaults
 	playbackRateOptions: number[]
 	seekStep: number
@@ -46,7 +45,6 @@ export interface PlayerConfig {
 	/** Replacement internal components for every player, by name. Repeated calls merge per component. */
 	components?: Partial<VideoPlayerComponents>
 	options?: VideoPlayerOptions
-	editOptions?: VideoPlayerEditOptions
 	defaults?: VideoPlayerDefaults
 	playbackRateOptions?: number[]
 	// Reserved for build-plan feature 4 (+x/-x seek buttons) - not consumed yet.
@@ -72,12 +70,6 @@ const BUILT_IN_OPTIONS: VideoPlayerOptions = {
 	seekMinus10: true,
 	forward: true,
 	backward: true,
-}
-
-const BUILT_IN_EDIT_OPTIONS: VideoPlayerEditOptions = {
-	canScrubTimelineEvents: false,
-	canDeleteTimelineEvents: false,
-	canAddTimelineEvents: false,
 }
 
 const BUILT_IN_DEFAULTS: VideoPlayerDefaults = {
@@ -122,7 +114,6 @@ export function configurePlayer ( config: PlayerConfig ): void {
 		strings: { ...configuredPlayerConfig.strings, ...config.strings },
 		components: layerComponents( configuredPlayerConfig.components, config.components ),
 		options: { ...configuredPlayerConfig.options, ...config.options },
-		editOptions: { ...configuredPlayerConfig.editOptions, ...config.editOptions },
 		defaults: { ...configuredPlayerConfig.defaults, ...config.defaults },
 		keyboard: mergeKeyboardLayers( configuredPlayerConfig.keyboard, config.keyboard ),
 		behaviorFlags: { ...configuredPlayerConfig.behaviorFlags, ...config.behaviorFlags },
@@ -153,7 +144,6 @@ function resolvePlayerConfig (): ResolvedPlayerConfig {
 		strings: mergeStrings( DEFAULT_STRINGS, configuredPlayerConfig.strings ),
 		components: configuredPlayerConfig.components ?? {},
 		options: { ...BUILT_IN_OPTIONS, ...configuredPlayerConfig.options },
-		editOptions: { ...BUILT_IN_EDIT_OPTIONS, ...configuredPlayerConfig.editOptions },
 		defaults: { ...BUILT_IN_DEFAULTS, ...configuredPlayerConfig.defaults },
 		playbackRateOptions: configuredPlayerConfig.playbackRateOptions ?? BUILT_IN_PLAYBACK_RATE_OPTIONS,
 		seekStep: configuredPlayerConfig.seekStep ?? BUILT_IN_SEEK_STEP,

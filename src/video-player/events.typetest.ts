@@ -38,7 +38,6 @@ const EXPECTED = {
 	'fullscreen:change': 'onFullscreenChange',
 	'pip:change': 'onPipChange',
 	'timeline:event': 'onTimelineEvent',
-	'timeline:events-change': 'onTimelineEventsChange',
 	'before:play': 'onBeforePlay',
 	'before:pause': 'onBeforePause',
 	'before:seek': 'onBeforeSeek',

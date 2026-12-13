@@ -479,10 +479,9 @@ describe( '<VideoPlayer>', () => {
 		describe( 'instance isolation', () => {
 			const renderWithStores = () => {
 				const stores: Partial<Record<'a' | 'b', PlayerStore>> = {}
-				const editOptions = { canScrubTimelineEvents: true }
 				const players = renderTwo(
-					{ editOptions, panel: <StoreProbe onStore={( s ) => { stores.a = s }} /> },
-					{ editOptions, panel: <StoreProbe onStore={( s ) => { stores.b = s }} /> },
+					{ panel: <StoreProbe onStore={( s ) => { stores.a = s }} /> },
+					{ panel: <StoreProbe onStore={( s ) => { stores.b = s }} /> },
 				)
 				if ( !stores.a || !stores.b ) throw new Error( 'Stores were not captured' )
 				const rootOf = ( video: HTMLVideoElement ) => {
@@ -503,50 +502,13 @@ describe( '<VideoPlayer>', () => {
 				expect( document.documentElement.style.getPropertyValue( '--infyn8-caption-color' ) ).toBe( '' )
 			} )
 
-			it( "dragging a timeline event changes only that player's markers and state", () => {
+			it( 'highlights the clicked event marker in its own player only', () => {
 				const { storeA, storeB, rootA, rootB } = renderWithStores()
 				// Both players use the same event id, as two embeds of the same video would.
 				const events = [{ id: 'e1', title: 'Quiz', startTime: 10, endTime: 10 }] as TimelineEvent[]
 				act( () => {
-					storeA.getState().actions.updateEventList( events )
-					storeB.getState().actions.updateEventList( events )
-				} )
-				const markerOf = ( root: HTMLElement ) => {
-					const marker = root.querySelector<HTMLElement>( '[data-event-id="e1"]' )
-					if ( !marker ) throw new Error( 'No event marker' )
-					return marker
-				}
-				const timelineA = storeA.getState().timelineContainerRef
-				if ( !timelineA ) throw new Error( 'No timeline' )
-				vi.spyOn( timelineA, 'getBoundingClientRect' ).mockReturnValue( { left: 0, width: 200 } as DOMRect )
-				const focus = vi.spyOn( HTMLElement.prototype, 'focus' )
-
-				const { actions } = storeA.getState()
-				act( () => {
-					actions.setIsEditModeActive( true )
-					actions.handleEventMarkerPointerDown( { preventDefault () { }, stopPropagation () { } } as PointerEvent, 'e1' )
-				} )
-				act( () => storeA.getState().actions.handleEventDrag( { clientX: 100 } as PointerEvent ) )
-
-				expect( rootA ).toHaveAttribute( 'data-seeking' )
-				expect( rootB ).not.toHaveAttribute( 'data-seeking' )
-
-				act( () => storeA.getState().actions.handleEventDragStop() )
-
-				expect( storeA.getState().editableEvents[0].startTime ).toBe( 50 )
-				expect( storeB.getState().editableEvents[0].startTime ).toBe( 10 )
-				expect( markerOf( rootA ).style.left ).toBe( '50%' )
-				expect( markerOf( rootB ).style.left ).toBe( '5%' )
-				expect( rootA ).not.toHaveAttribute( 'data-seeking' )
-				expect( focus.mock.contexts ).toEqual( [markerOf( rootA )] )
-			} )
-
-			it( 'highlights the clicked event marker in its own player only', () => {
-				const { storeA, storeB, rootA, rootB } = renderWithStores()
-				const events = [{ id: 'e1', title: 'Quiz', startTime: 10, endTime: 10 }] as TimelineEvent[]
-				act( () => {
-					storeA.getState().actions.updateEventList( events )
-					storeB.getState().actions.updateEventList( events )
+					storeA.getState().actions.setTimelineEvents( events )
+					storeB.getState().actions.setTimelineEvents( events )
 				} )
 
 				act( () => storeA.getState().actions.handleClickOnEventChip( events[0] ) )

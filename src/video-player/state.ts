@@ -95,7 +95,7 @@ export function selectPublicState ( internal: VideoPlayerStoreState ): VideoPlay
 		playing: internal.isPlaying,
 		ended: internal.showReplayBtn,
 		buffering: internal.isBuffering,
-		seeking: internal.isSeeking || internal.draggingTime !== null,
+		seeking: internal.isSeeking,
 		currentTime: internal.currentTime,
 		duration: internal.duration,
 		bufferedEnd: internal.buffered,

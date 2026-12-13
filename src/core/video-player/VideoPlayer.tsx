@@ -49,7 +49,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
         tracks: tracksProp = EMPTY_ARRAY,
         timelineData: timelineDataProp = EMPTY_OBJECT as NonNullable<typeof props.timelineData>,
         options: optionsProp,
-        editOptions: editOptionsProp,
         defaults: defaultsProp,
         keyboard: keyboardProp,
         seekStep,
@@ -72,7 +71,6 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const strings = useStableValue( stringsProp, isStructurallyEqual )
     const components = useStableValue( componentsProp, isStructurallyEqual )
     const options = useStableValue( optionsProp, isStructurallyEqual )
-    const editOptions = useStableValue( editOptionsProp, isStructurallyEqual )
     const defaults = useStableValue( defaultsProp, isStructurallyEqual )
     const preview = useStableValue( previewProp, isStructurallyEqual )
     const layout = useStableValue( layoutProp, isStructurallyEqual )
@@ -117,13 +115,13 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     const mergedTheme = useMemo( () => ( { ...config.theme, ...theme } ), [config, theme] )
     const rootStyle = useMemo( () => ( { ...themeToCssVars( mergedTheme ), ...captionCssVars } as CSSProperties ), [mergedTheme, captionCssVars] )
 
-    // Public styling API: present = true, absent = false. Dragging a timeline event scrubs too, so it counts as seeking.
+    // Public styling API: present = true, absent = false.
     const mediaState = useStore( useShallow( ( state ) => ( {
         paused: state.isPaused,
         playing: state.isPlaying,
         buffering: state.isBuffering,
         ended: state.showReplayBtn,
-        seeking: state.isSeeking || state.draggingTime !== null,
+        seeking: state.isSeeking,
         fullscreen: state.isInFullscreenMode,
         pip: state.isPiPActive,
         captions: state.areCaptionsEnabled,
@@ -172,10 +170,10 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     // The one prop -> store sync. Every value is re-derived, so removing a prop falls back to configurePlayer().
     useEffect( () => {
         syncProps( config, {
-            classes: classesValue, icons, strings, components, options, editOptions, defaults, keyboard, seekStep, preview,
+            classes: classesValue, icons, strings, components, options, defaults, keyboard, seekStep, preview,
             controlsHideDelay, cast, layout, logger, timelineData,
         } )
-    }, [syncProps, config, classesValue, icons, strings, components, options, editOptions, defaults, keyboard, seekStep, preview,
+    }, [syncProps, config, classesValue, icons, strings, components, options, defaults, keyboard, seekStep, preview,
         controlsHideDelay, cast, layout, logger, timelineData] )
 
     // Only for its unknown-token logs; after syncProps, so they go through this player's `logger` prop.

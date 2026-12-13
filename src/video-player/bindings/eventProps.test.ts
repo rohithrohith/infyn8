@@ -19,7 +19,7 @@ describe( 'isEventHandlerProp', () => {
 		'onPlay',
 		'onError',
 		'onChapterChange',
-		'onTimelineEventsChange',
+		'onTimelineEvent',
 		'onBeforeSeek',
 		'onBeforeRateChange',
 	] )( 'treats declared event prop %s as a player event prop', ( name ) => {

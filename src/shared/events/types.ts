@@ -18,7 +18,7 @@ export interface PlayerEvent<TMap, K extends keyof TMap, TPlayer> {
 /** A listener for a single event of `TMap`. */
 export type EventHandler<TMap, K extends keyof TMap, TPlayer> = ( e: PlayerEvent<TMap, K, TPlayer> ) => void
 
-/** Converts an event name to PascalCase, treating `:` and `-` as word breaks: `'timeline:events-change'` → `'TimelineEventsChange'`. */
+/** Converts an event name to PascalCase, treating `:` and `-` as word breaks: `'quiz:answer-submit'` → `'QuizAnswerSubmit'`. */
 type EventNamePascalCase<S extends string> =
 	S extends `${infer Head}:${infer Tail}`
 		? `${Capitalize<Head>}${EventNamePascalCase<Tail>}`

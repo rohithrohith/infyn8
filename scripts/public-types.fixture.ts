@@ -12,7 +12,6 @@ import type {
 	VideoPlayerAnyEvent,
 	VideoPlayerCustomEvent,
 	VideoPlayerDefaults,
-	VideoPlayerEditOptions,
 	VideoPlayerEventPropName,
 	VideoPlayerInstance,
 	VideoPlayerOptions,
@@ -44,9 +43,8 @@ export function listen ( opts: ListenerOptions ): Dispose[] {
 
 const seeking: ControllerOptionValue = 'disabled'
 const options: VideoPlayerOptions = { seeking }
-const editOptions: VideoPlayerEditOptions = { canAddTimelineEvents: true }
 const defaults: VideoPlayerDefaults = { volume: 0.5 }
-export const configProps: Pick<VideoPlayerProps, 'options' | 'editOptions' | 'defaults'> = { options, editOptions, defaults }
+export const configProps: Pick<VideoPlayerProps, 'options' | 'defaults'> = { options, defaults }
 
 export const config: ResolvedPlayerConfig = {} as ReturnType<typeof getPlayerConfig>
 

@@ -140,12 +140,6 @@ export interface VideoPlayerOptions {
 	backward?: ControllerOptionValue
 }
 
-export interface VideoPlayerEditOptions {
-	canScrubTimelineEvents?: boolean
-	canDeleteTimelineEvents?: boolean
-	canAddTimelineEvents?: boolean
-}
-
 interface CustomVideoPlayerProps {
 	src: string
 	poster?: string
@@ -178,7 +172,6 @@ interface CustomVideoPlayerProps {
 	// Configs
 	defaults?: VideoPlayerDefaults
 	options?: VideoPlayerOptions
-	editOptions?: VideoPlayerEditOptions
 	/** Keyboard shortcuts; layered over configurePlayer(). `false` disables them. */
 	keyboard?: boolean | KeyboardOptions
 	seekStep?: number
@@ -193,7 +186,6 @@ interface CustomVideoPlayerProps {
 	/** Overrides the global configureLogger() settings for this player instance only. */
 	logger?: LoggerOptions
 
-	editMode?: boolean
 	fullscreenElement?: HTMLElement | null
 
 	/** Receives the player's imperative API. Listeners added through it work right away, before the media loads. */
@@ -205,7 +197,7 @@ export type VideoPlayerProps = CustomVideoPlayerProps & VideoPlayerEventHandlerP
 
 /** The props VideoPlayer layers over configurePlayer() through `syncProps`. */
 export type VideoPlayerSyncedProps = Pick<VideoPlayerProps,
-	'classes' | 'icons' | 'strings' | 'components' | 'options' | 'editOptions' | 'defaults' | 'keyboard' | 'seekStep' | 'preview'
+	'classes' | 'icons' | 'strings' | 'components' | 'options' | 'defaults' | 'keyboard' | 'seekStep' | 'preview'
 	| 'controlsHideDelay' | 'cast' | 'layout' | 'logger' | 'timelineData'>
 
 export interface VideoPlayerStoreState {
@@ -228,7 +220,6 @@ export interface VideoPlayerStoreState {
 	isInFullscreenMode: boolean
 	videoPlayerStatus: string
 	loadingStatus: boolean
-	isEditModeActive: boolean
 	showReplayBtn: boolean
 	isBuffering: boolean
 	isPiPActive: boolean
@@ -254,15 +245,12 @@ export interface VideoPlayerStoreState {
 	isShortcutsOverlayOpen: boolean
 	openPopperCount: number
 	triggeredEvents: Set<string | number>
-	editableEvents: TimelineEvent[]
 	areCaptionsAvailable?: boolean
-	draggingEventId: string | null
 	captionStyles: CaptionStyles
 	/** Caption CSS custom properties set through `setCaptionStyles`, rendered on this player's root. */
 	captionCssVars: Record<string, string>
 	/** Timeline event marker briefly highlighted after its chip is clicked. */
 	highlightedEventId: string | null
-	draggingTime: number | null
 	timelinePointerMetadata: TimelinePointerDetails,
 	maxTimeWatched: number
 	videoProgress: number
@@ -306,7 +294,6 @@ export interface VideoPlayerStoreState {
 	// User preferenced configs
 	defaults: VideoPlayerDefaults,
 	options: VideoPlayerOptions,
-	editOptions: VideoPlayerEditOptions
 	keyboard: ResolvedKeyboard
 	seekStep: number
 	controlsHideDelay: number
@@ -314,7 +301,6 @@ export interface VideoPlayerStoreState {
 	previewConfig: Partial<TimelinePreviewProps> | null
 	/** Built-ins <- configurePlayer() <- prop, layered with layerLayouts(). */
 	layout: VideoPlayerLayout
-	editModePossible: boolean
 	areCaptionsEnabled: boolean,
 	playbackRateOptions?: number[]
 	// Defaults, user values mergables
@@ -356,10 +342,6 @@ export interface VideoPlayerStoreState {
 
 		// Event handlers
 		updateTimelineCssVars: () => void
-		handleEventMarkerPointerDown: ( event: PointerOrTouchEvent, eventId: string | number ) => void
-		handleEventDrag: ( event: PointerOrTouchEvent ) => void
-		handleAddEventClick: () => void
-		handleEventDragStop: () => void
 
 		// Ref setters
 		setFullscreenElement: ( element: HTMLElement | null ) => void
@@ -382,7 +364,6 @@ export interface VideoPlayerStoreState {
 		// State setters
 		setAttachmentDataLoading: ( value: boolean ) => void
 		setIsSubtitleEnabled: ( value: boolean ) => void
-		setIsEditModeActive: ( value: boolean ) => void
 		setLoadingStatus: ( value: boolean ) => void
 		setShowReplayBtn: ( value: boolean ) => void
 		setIsFullscreen: ( value: boolean ) => void
@@ -395,10 +376,6 @@ export interface VideoPlayerStoreState {
 		setError: ( value: unknown ) => void
 
 		// Data Setters
-		updateEditableEvents: ( events: TimelineEvent[] ) => void
-		updateEventList: ( nextEvents: TimelineEvent[] ) => void
-		setDraggingEventId: ( id: string | null ) => void
-		setDraggingTime: ( time: number | null ) => void
 		setMaxTimeWatched: ( value: number ) => void
 
 
@@ -457,8 +434,6 @@ export interface VideoPlayerStoreState {
 
 		// Timeline event actions
 		handleClickOnEventChip: ( event: TimelineEvent ) => void
-		handleDeleteEvent: ( id: string | number ) => void
-		handleAddEvent: () => void
 
 		// Fullscreen event handler and toggler
 		toggleFullScreen: () => Promise<void>

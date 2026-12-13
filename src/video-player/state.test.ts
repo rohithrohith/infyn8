@@ -13,12 +13,6 @@ describe( 'selectPublicState', () => {
 		expect( selectPublicState( store.getState() ).quality ).toBe( 2 )
 	} )
 
-	it( 'counts a timeline drag as seeking', () => {
-		const store = createVideoPlayerStore()
-		store.setState( { draggingTime: 12 } )
-		expect( selectPublicState( store.getState() ).seeking ).toBe( true )
-	} )
-
 	it( 'reports no chapter until one is announced, not the internal 0 default', () => {
 		const store = createVideoPlayerStore()
 		expect( selectPublicState( store.getState() ).currentChapterIndex ).toBe( -1 )
