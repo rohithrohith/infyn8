@@ -65,7 +65,10 @@
 		"**/*.css"
 	],
 	"files": [
-		"dist"
+		"dist",
+		"README.md",
+		"LICENSE",
+		"CHANGELOG.md"
 	],
 	"publishConfig": {
 		"access": "public",
@@ -74,7 +77,7 @@
 	"scripts": {
 		"dev": "vite --host",
 		"build": "tsup && node scripts/use-client.mjs && sass --no-source-map src/styles/video-player.scss dist/video-player/styles.css",
-		"check:package": "node scripts/check-package.mjs",
+		"check:package": "node scripts/check-package.mjs && publint --strict && attw --pack . --exclude-entrypoints ./video-player/styles.css",
 		"check:types-public": "node scripts/check-types-public.mjs",
 		"docs": "typedoc",
 		"docs:dev": "npm --prefix docs run start",
@@ -100,6 +103,7 @@
 		}
 	},
 	"devDependencies": {
+		"@arethetypeswrong/cli": "^0.18.6",
 		"@eslint/js": "^10.0.1",
 		"@stylistic/eslint-plugin": "^6.0.1",
 		"@testing-library/dom": "^10.4.2",
@@ -117,6 +121,7 @@
 		"globals": "^17.6.0",
 		"hls.js": "^1.6.16",
 		"jsdom": "^29.1.1",
+		"publint": "^0.3.25",
 		"react": "^19.2.6",
 		"react-dom": "^19.2.6",
 		"sass": "^1.101.0",

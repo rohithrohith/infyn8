@@ -1,5 +1,6 @@
 // Checks the built package. Run after `npm run build`.
-// The client entries (the files with React components) start with the "use client" directive.
+// The client entries (the files with React components) start with the "use client" directive, and
+// every other built file uses only React APIs that also work in server components.
 // package.json has the metadata that publishing relies on (npm provenance needs the repository).
 // zustand: the peer range accepts v4 and v5, and the built code imports only the zustand entries that
 // need no extra package on either (v5's `zustand/traditional` needs `use-sync-external-store`).
@@ -10,6 +11,24 @@ import { CLIENT_ENTRIES, DIRECTIVE } from './use-client.mjs'
 
 const REPOSITORY_URL = 'git+https://github.com/rohithrohith/infyn8.git'
 const ZUSTAND_ENTRIES = [ 'zustand', 'zustand/vanilla', 'zustand/react/shallow' ]
+// React APIs a file without "use client" may use: they work in server components too. The shared
+// chunk stays directive-free so the root entry (configurePlayer, logger) can run on the server.
+const SERVER_SAFE_REACT_APIS = [ 'isValidElement' ]
+
+// The React APIs a built file uses that need "use client": every name imported from `react`
+// (ESM) or read off the `require('react')` binding (CJS), plus any react-dom or JSX runtime import.
+const clientReactApis = ( code ) => {
+	const apis = new Set()
+	for ( const [ , module ] of code.matchAll( /(?:from |require\()['"](react-dom[^'"]*|react\/jsx-runtime)['"]/g ) ) apis.add( module )
+	for ( const [ , names ] of code.matchAll( /import\s*\{([^}]*)\}\s*from\s*['"]react['"]/g ) ) {
+		for ( const name of names.split( ',' ) ) apis.add( name.trim().split( /\s+as\s+/ )[0] )
+	}
+	for ( const [ , binding ] of code.matchAll( /(\w+) = (?:__toESM\()?require\(['"]react['"]\)/g ) ) {
+		for ( const [ , name ] of code.matchAll( new RegExp( `\\b${binding}\\.(\\w+)`, 'g' ) ) ) apis.add( name )
+	}
+	if ( /import\s+(?:\*\s+as\s+)?\w+\s+from\s*['"]react['"]/.test( code ) ) apis.add( 'default/namespace import' )
+	return [ ...apis ].filter( ( api ) => api && !SERVER_SAFE_REACT_APIS.includes( api ) )
+}
 
 const errors = CLIENT_ENTRIES
 	.filter( ( file ) => !existsSync( file ) || !readFileSync( file, 'utf8' ).startsWith( DIRECTIVE ) )
@@ -40,6 +59,11 @@ for ( const file of builtFiles ) {
 	for ( const [ , entry ] of code.matchAll( /(?:from |require\()['"](zustand[^'"]*)['"]/g ) ) {
 		if ( !ZUSTAND_ENTRIES.includes( entry ) ) errors.push( `${file}: imports ${entry}, which zustand 5 can't load without an extra package` )
 	}
+	if ( !CLIENT_ENTRIES.includes( file ) ) {
+		for ( const api of clientReactApis( code ) ) {
+			errors.push( `${file}: uses React ${api} but has no "use client"; keep it out of shared chunks or add the file to CLIENT_ENTRIES` )
+		}
+	}
 }
 
 if ( errors.length > 0 ) {
@@ -48,4 +72,4 @@ if ( errors.length > 0 ) {
 	process.exit( 1 )
 }
 
-console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; package.json metadata ok; zustand 4 and 5 supported; no source maps.` )
+console.log( `check:package: ${CLIENT_ENTRIES.length} client entries start with "use client"; shared chunks are server-safe; package.json metadata ok; zustand 4 and 5 supported; no source maps.` )
