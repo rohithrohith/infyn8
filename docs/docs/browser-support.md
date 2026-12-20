@@ -9,8 +9,8 @@ The player targets current versions of Chrome, Edge, Firefox and Safari, on desk
 | | Chrome / Edge | Firefox | Safari (macOS) | Safari (iPhone) | Safari (iPad) |
 | --- | --- | --- | --- | --- | --- |
 | MP4, WebM | ✓ | ✓ | ✓ (MP4) | ✓ (MP4) | ✓ (MP4) |
-| HLS | hls.js | hls.js | native | native | native |
-| Quality menu | ✓ | ✓ | Auto only | Auto only | Auto only |
+| HLS | hls.js | hls.js | hls.js | native | hls.js |
+| Quality menu | ✓ | ✓ | ✓ | Auto only | ✓ |
 | Fullscreen | ✓ | ✓ | ✓ | fills the page, see below | ✓ |
 | Picture-in-Picture | ✓ | – (button hidden) | ✓ | where supported | where supported |
 | Casting (opt-in) | ✓ | – | – | – | – |
@@ -19,7 +19,7 @@ Other browsers built on Chromium (Opera, Brave, Samsung Internet) behave like Ch
 
 ## HLS
 
-Safari, on macOS and iOS, plays HLS natively, so hls.js is never loaded there. Every other browser needs the optional [hls.js](./installation.mdx#hlsjs-optional-for-hls) peer. With native HLS the browser picks the quality, so the quality menu only offers **Auto**. See [Streaming (HLS)](./streaming.md).
+HLS plays through the optional [hls.js](./installation.mdx#hlsjs-optional-for-hls) peer wherever it can run, including Safari on macOS and iPad, and Chrome versions that can also play HLS themselves. iPhone plays HLS natively, so AirPlay keeps working, and hls.js is never loaded there. With native HLS the browser picks the quality, so the quality menu only offers **Auto**. Without hls.js installed, browsers with their own HLS support still play the stream natively. See [Streaming (HLS)](./streaming.md).
 
 ## Fullscreen
 

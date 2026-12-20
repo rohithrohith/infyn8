@@ -39,6 +39,7 @@ describe( 'attachHls', () => {
 
 	afterEach( () => {
 		vi.doUnmock( 'hls.js' )
+		vi.unstubAllGlobals()
 	} )
 
 	it( 'creates one instance for an HLS source and reports its levels and ABR switches', async () => {
@@ -107,8 +108,21 @@ describe( 'attachHls', () => {
 		expect( second.options.onInstance ).not.toHaveBeenCalled()
 	} )
 
-	it( 'plays natively without importing hls.js when the browser supports HLS', async () => {
+	it.each( ['maybe', 'probably'] as const )( 'uses hls.js even when canPlayType returns "%s"', async ( answer ) => {
 		const attachHls = await importAttachHls()
+		const { options } = setup()
+		vi.spyOn( options.video, 'canPlayType' ).mockReturnValue( answer )
+
+		attachHls( options )
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+
+		expect( FakeHls.instances[0].loadSource ).toHaveBeenCalledWith( options.src )
+		expect( options.video.getAttribute( 'src' ) ).toBeNull()
+	} )
+
+	it( 'keeps native playback without importing hls.js where only ManagedMediaSource exists', async () => {
+		const attachHls = await importAttachHls()
+		vi.stubGlobal( 'ManagedMediaSource', class {} )
 		const { options } = setup()
 		vi.spyOn( options.video, 'canPlayType' ).mockReturnValue( 'maybe' )
 

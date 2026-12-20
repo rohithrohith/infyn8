@@ -11,6 +11,9 @@ const HLS_TYPES = [HLS_MIME_TYPE, 'application/x-mpegurl']
 const isHlsSource = ( src: string, type?: string ): boolean =>
 	( !!type && HLS_TYPES.includes( type.toLowerCase() ) ) || src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
 
+// iPhone: no MediaSource, only ManagedMediaSource. hls.js would run over it and turn off AirPlay.
+const onlyManagedMediaSource = (): boolean => !( 'MediaSource' in window ) && 'ManagedMediaSource' in window
+
 export interface AttachHlsOptions {
 	video: HTMLVideoElement
 	src: string
@@ -85,14 +88,15 @@ function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls
 }
 
 /**
- * Plays `src` on `video`. Non-HLS sources, and HLS in browsers that play it natively, are set as `video.src`.
- * Otherwise hls.js is imported on demand; if it isn't installed, falls back to `video.src` and warns once.
+ * Plays `src` on `video`. Non-HLS sources, and HLS on iPhone (native playback keeps AirPlay), are set as `video.src`.
+ * Otherwise hls.js is imported on demand, even where the browser also plays HLS itself. If it isn't installed,
+ * or can't run in this browser, falls back to `video.src` (warning once when it isn't installed).
  * Returns a detach function that destroys the instance, or discards it if hls.js is still loading.
  */
 export function attachHls ( options: AttachHlsOptions ): () => void {
 	const { video, src, type, logger } = options
 
-	if ( !isHlsSource( src, type ) || video.canPlayType( HLS_MIME_TYPE ) !== '' ) {
+	if ( !isHlsSource( src, type ) || ( onlyManagedMediaSource() && video.canPlayType( HLS_MIME_TYPE ) !== '' ) ) {
 		video.src = src
 		return () => {}
 	}

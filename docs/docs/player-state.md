@@ -40,7 +40,7 @@ import { useVideoPlayerState, type VideoPlayerState } from '@infyn8/react/video-
 | `currentChapterIndex` | `number` | Index into `chapters`; `-1` outside any chapter. |
 | `qualityLevels` | `readonly QualityLevel[]` | HLS quality levels; empty for non-HLS sources. |
 | `quality` | `number \| 'auto'` | The selected level index, or `'auto'` while adaptive bitrate is on. |
-| `activeQuality` | `number` | The level index actually playing; differs from `quality` while it is `'auto'`. `-1` until known (always, for native HLS such as Safari's). |
+| `activeQuality` | `number` | The level index actually playing; differs from `quality` while it is `'auto'`. `-1` until known (always, for native HLS such as iPhone's). |
 | `error` | `{ code, message } \| null` | The last media error: the `MediaError` code (or `'unknown'`) and message. Cleared when a new source loads. |
 | `controlsVisible` | `boolean` | The controls are shown. |
 

@@ -22,9 +22,10 @@ For an HLS URL without `.m3u8`, pass its type:
 
 ## How a stream is played
 
-1. **Browsers that play HLS natively** (Safari, iOS) get the URL as `video.src`. hls.js is not loaded.
-2. **Other browsers** load [hls.js](https://github.com/video-dev/hls.js) on demand, the first time an HLS source is played. Pages without an HLS source never download it.
-3. **hls.js not installed**: the player falls back to `video.src` and logs one warning per page, under the `video-player:hls` scope, with the install command. In browsers without native HLS the stream won't play until you install it.
+1. **hls.js first.** The player loads [hls.js](https://github.com/video-dev/hls.js) on demand, the first time an HLS source is played, and uses it wherever it can run: Chrome, Edge, Firefox, Safari on macOS and iPad. That includes browsers that can also play HLS themselves, so the quality menu and hls.js error recovery work there too. Pages without an HLS source never download it.
+2. **iPhone** plays HLS natively: the URL is set as `video.src` and hls.js is not loaded. There hls.js would run on ManagedMediaSource, which turns off AirPlay.
+3. **hls.js can't run** in the browser: the player falls back to `video.src`, so a browser with its own HLS support still plays the stream.
+4. **hls.js not installed**: the player falls back to `video.src` and logs one warning per page, under the `video-player:hls` scope, with the install command. In browsers without native HLS (Firefox, and Chrome versions without it) the stream won't play until you install it.
 
 hls.js is an optional peer dependency, so install it yourself if you play HLS:
 
@@ -38,7 +39,7 @@ Each player gets its own hls.js instance. Changing `src` or unmounting the playe
 
 Once hls.js has parsed the playlist, the settings menu lists its quality levels. **Auto** (adaptive bitrate) is selected by default and shows the level playing right now, for example `Auto (720p)`. Picking a level locks playback to it; picking **Auto** again turns adaptive switching back on.
 
-Quality is only available through hls.js. With native HLS playback the browser picks the quality, and the menu shows only **Auto**.
+Quality is only available through hls.js. With native HLS playback (iPhone, or anywhere hls.js isn't installed or can't run) the browser picks the quality, and the menu shows only **Auto**.
 
 Two events report quality:
 

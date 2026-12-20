@@ -52,7 +52,7 @@ Install the package with your package manager:
 
 ### hls.js (optional, for HLS)
 
-[hls.js](https://github.com/video-dev/hls.js) (`^1.6.0`) is an optional peer dependency. Install it if you play HLS (`.m3u8`) streams. It is loaded on demand, only for HLS sources in browsers that can't play HLS natively. Without it, those browsers fall back to native playback, which usually fails, and the player logs a warning. See [Streaming (HLS)](./streaming.md).
+[hls.js](https://github.com/video-dev/hls.js) (`^1.6.0`) is an optional peer dependency. Install it if you play HLS (`.m3u8`) streams. It is loaded on demand, only for HLS sources, in every browser except iPhone Safari (which plays HLS natively). Without it, the player falls back to native playback, which fails in browsers without their own HLS support, and logs a warning. See [Streaming (HLS)](./streaming.md).
 
 <Tabs groupId="package-manager">
 	<TabItem value="npm" label="npm" default>

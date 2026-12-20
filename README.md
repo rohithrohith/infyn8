@@ -15,7 +15,7 @@ A customizable, ejectable video player for React 19: HLS, chapters, captions, tr
 npm install @infyn8/react react@^19 react-dom@^19 zustand
 ```
 
-For HLS (`.m3u8`) streams, also install the optional `hls.js` peer. It is loaded only for HLS sources in browsers without native HLS:
+For HLS (`.m3u8`) streams, also install the optional `hls.js` peer. It is loaded only for HLS sources (iPhone plays HLS natively and never loads it):
 
 ```sh
 npm install hls.js
@@ -61,7 +61,7 @@ export default function App () {
 
 ## Browser support
 
-Current Chrome, Edge, Firefox and Safari, on desktop and mobile. Safari plays HLS natively; other browsers use hls.js. On iPhone, pass `playsInline` to keep playback (and the custom controls) inside the page. Details: [Browser support](https://rohithrohith.github.io/infyn8/docs/browser-support).
+Current Chrome, Edge, Firefox and Safari, on desktop and mobile. HLS plays through hls.js, except on iPhone, which plays it natively. On iPhone, pass `playsInline` to keep playback (and the custom controls) inside the page. Details: [Browser support](https://rohithrohith.github.io/infyn8/docs/browser-support).
 
 ## Contributing
 

@@ -7,7 +7,7 @@ import LivePlayer, { HLS_TEST_STREAM } from '@site/src/components/LivePlayer'
 
 # Quick start
 
-Render a `VideoPlayer` with a source. HLS streams (`.m3u8`) play natively where the browser supports it and through hls.js elsewhere ([Streaming (HLS)](./streaming.md)); any other URL is passed straight to the `<video>` element.
+Render a `VideoPlayer` with a source. HLS streams (`.m3u8`) play through hls.js, or natively on iPhone and where hls.js can't run ([Streaming (HLS)](./streaming.md)); any other URL is passed straight to the `<video>` element.
 
 ```tsx
 import { VideoPlayer } from '@infyn8/react/video-player'
