@@ -451,7 +451,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				if ( defaults?.start ) {
 					set( { maxTimeWatched: Math.max( get().maxTimeWatched, defaults.start ) } )
 					videoElement.currentTime = defaults?.start || 0
-				} else if ( typeof defaults?.start_percent === 'number' ) {
+				} else if ( typeof defaults?.start_percent === 'number' && isFinite( videoElement.duration ) ) {
 					let startTime = ( ( defaults?.start_percent ?? 0 ) / 100 ) * videoElement.duration
 					if ( defaults?.start_percent === 100 ) {
 						startTime -= 10
@@ -678,6 +678,8 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				let percent = Math.min( Math.max( 0, clientX - boundary.x ), boundary.width ) / boundary.width
 
 				if ( isSeeking ) {
+					// An unknown duration (e.g. a live stream's Infinity) has no point to seek to.
+					if ( !isFinite( videoElement.duration ) ) return
 
 					const targetTime = percent * videoElement.duration
 

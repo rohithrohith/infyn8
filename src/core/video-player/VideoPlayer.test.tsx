@@ -1609,6 +1609,35 @@ describe( '<VideoPlayer>', () => {
 			expect( container.querySelector( '.infyn8__timeline-marker' ) ).toBeInTheDocument()
 			expect( container.querySelector( '[data-event-id="goal"]' ) ).toBeInTheDocument()
 		} )
+
+		// The target would be a fraction of Infinity, which the browser refuses as a currentTime.
+		it( 'pressing on the timeline does not seek', async () => {
+			const onBeforeSeek = vi.fn()
+			const { video } = renderPlayer( { onBeforeSeek } )
+			loadMedia( video, Infinity )
+			timeUpdate( video, 7 )
+			const slider = screen.getByRole( 'slider', { name: 'Seek' } )
+			const timeline = slider.parentElement
+			if ( !timeline ) throw new Error( 'No timeline root' )
+			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
+
+			await act( async () => {
+				fireEvent.pointerDown( slider, { buttons: 1, clientX: 50 } )
+			} )
+
+			expect( video.currentTime ).toBe( 7 )
+			expect( onBeforeSeek ).not.toHaveBeenCalled()
+		} )
+
+		it( 'defaults.start_percent is ignored, since there is nothing to take a percentage of', () => {
+			const onLoadedMetadata = vi.fn()
+			const { video } = renderPlayer( { defaults: { start_percent: 50 }, onLoadedMetadata } )
+
+			loadMedia( video, Infinity )
+
+			expect( video.currentTime ).toBe( 0 )
+			expect( onLoadedMetadata ).toHaveBeenCalledTimes( 1 )
+		} )
 	} )
 
 	describe( 'timeline preview in the chapters list', () => {
