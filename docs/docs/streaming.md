@@ -67,4 +67,4 @@ Seeking works within the stream's seekable window (`video.seekable`):
 
 ## Errors
 
-hls.js errors fire the `error` event with `source: 'hls'`. Recoverable errors are logged as warnings. For fatal errors the player retries network failures and recovers media errors; anything else destroys the hls.js instance.
+hls.js errors fire the `error` event with `source: 'hls'`. Recoverable errors are logged as warnings. A fatal media error is recovered once, and again only after playback has buffered more of the stream. Any other fatal error, including network errors (hls.js has already retried those), stops playback. The error overlay then shows with Retry, and `state.error` holds the hls.js error's `details` (such as `'manifestLoadError'`) as its `code`.

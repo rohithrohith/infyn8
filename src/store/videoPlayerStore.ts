@@ -309,7 +309,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 						fatal: data.fatal,
 						source: 'hls',
 					} ),
-					onFatalError: () => get().actions.destroyHls(),
+					onFatalError: ( data ) => {
+						const { setError, setLoadingStatus } = get().actions
+						setError( { code: data.details, message: data.error?.message ?? data.details } )
+						setLoadingStatus( false )
+					},
 				} )
 			},
 

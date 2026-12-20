@@ -1,7 +1,8 @@
 import { createRef, StrictMode, type ReactNode } from 'react'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installMediaStubs } from '../../test/media'
+import { dispatchMediaEvent, installMediaStubs } from '../../test/media'
 import { FakeHls, manifestLevels } from '../../test/hls'
 import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import { VideoPlayer, type VideoPlayerInstance, type VideoPlayerProps } from '../../video-player'
@@ -98,6 +99,37 @@ describe( '<VideoPlayer> HLS', () => {
 
 		expect( FakeHls.instances[0].loadSource ).toHaveBeenCalledWith( 'https://lorem.video/hls/bunny/' )
 		expect( container.querySelector( 'video' ) ).not.toHaveAttribute( 'type' )
+	} )
+
+	it( 'shows the error overlay when hls.js gives up, and Retry loads the source again', async () => {
+		const user = userEvent.setup()
+		const { container, ref, state } = renderPlayer( 'https://example.com/missing.m3u8' )
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+		const [first] = FakeHls.instances
+
+		act( () => first.emit( FakeHls.Events.ERROR, {
+			fatal: true,
+			type: FakeHls.ErrorTypes.NETWORK_ERROR,
+			details: 'manifestLoadError',
+			error: new Error( 'HTTP 404' ),
+		} ) )
+
+		expect( screen.getByRole( 'alert' ) ).toBeInTheDocument()
+		expect( ref.current?.state.error ).toEqual( { code: 'manifestLoadError', message: 'HTTP 404' } )
+		expect( state().loadingStatus ).toBe( false )
+		// Destroying would reload the <video>, and its 'emptied' clears the error.
+		expect( first.destroy ).not.toHaveBeenCalled()
+
+		await user.click( screen.getByRole( 'button', { name: 'Retry' } ) )
+
+		expect( first.destroy ).toHaveBeenCalledOnce()
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 2 ) )
+		expect( FakeHls.instances[1].loadSource ).toHaveBeenCalledWith( 'https://example.com/missing.m3u8' )
+		// What the browser fires as hls.js attaches to the <video> again.
+		const video = container.querySelector( 'video' )
+		if ( !video ) throw new Error( 'No <video>' )
+		act( () => dispatchMediaEvent( video, 'emptied' ) )
+		expect( screen.queryByRole( 'alert' ) ).toBeNull()
 	} )
 
 	it( 'setQuality locks a level or returns to auto, and state tracks the playing level', async () => {

@@ -61,7 +61,7 @@ export interface VideoPlayerState {
 	quality: number | 'auto'
 	/** The level index actually playing; differs from `quality` while it is `'auto'`. `-1` until known. */
 	activeQuality: number
-	/** The last media error; `null` once a new source loads. */
+	/** The last error that stopped playback (a media error, or a fatal hls.js error); `null` once a new source loads. */
 	error: VideoPlayerError | null
 	controlsVisible: boolean
 }

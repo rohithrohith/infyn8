@@ -167,21 +167,40 @@ describe( 'attachHls', () => {
 		expect( FakeHls.instances ).toHaveLength( 0 )
 	} )
 
-	it( 'recovers fatal network and media errors, and reports unrecoverable ones', async () => {
+	it.each( [
+		[FakeHls.ErrorTypes.NETWORK_ERROR, 'manifestLoadError'],
+		[FakeHls.ErrorTypes.OTHER_ERROR, 'internalException'],
+	] )( 'gives up on a fatal %s without retrying', async ( type, details ) => {
 		const attachHls = await importAttachHls()
 		const { options } = setup()
 		attachHls( options )
 		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
 		const [hls] = FakeHls.instances
+		const data = { fatal: true, type, details }
 
-		hls.emit( FakeHls.Events.ERROR, { fatal: true, type: FakeHls.ErrorTypes.NETWORK_ERROR, details: 'manifestLoadError' } )
-		hls.emit( FakeHls.Events.ERROR, { fatal: true, type: FakeHls.ErrorTypes.MEDIA_ERROR, details: 'bufferStalledError' } )
-		expect( hls.startLoad ).toHaveBeenCalledOnce()
-		expect( hls.recoverMediaError ).toHaveBeenCalledOnce()
+		hls.emit( FakeHls.Events.ERROR, data )
+
+		expect( options.onError ).toHaveBeenCalledWith( data )
+		expect( options.onFatalError ).toHaveBeenCalledWith( data )
+		expect( hls.startLoad ).not.toHaveBeenCalled()
+	} )
+
+	it( 'recovers a fatal media error once per buffered fragment, then gives up', async () => {
+		const attachHls = await importAttachHls()
+		const { options } = setup()
+		attachHls( options )
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+		const [hls] = FakeHls.instances
+		const mediaError = { fatal: true, type: FakeHls.ErrorTypes.MEDIA_ERROR, details: 'bufferAppendError' }
+
+		hls.emit( FakeHls.Events.ERROR, mediaError )
+		hls.emit( FakeHls.Events.FRAG_BUFFERED, {} )
+		hls.emit( FakeHls.Events.ERROR, mediaError )
+		expect( hls.recoverMediaError ).toHaveBeenCalledTimes( 2 )
 		expect( options.onFatalError ).not.toHaveBeenCalled()
 
-		hls.emit( FakeHls.Events.ERROR, { fatal: true, type: FakeHls.ErrorTypes.OTHER_ERROR, details: 'internalException' } )
-		expect( options.onFatalError ).toHaveBeenCalledOnce()
-		expect( options.onError ).toHaveBeenCalledTimes( 3 )
+		hls.emit( FakeHls.Events.ERROR, mediaError )
+		expect( hls.recoverMediaError ).toHaveBeenCalledTimes( 2 )
+		expect( options.onFatalError ).toHaveBeenCalledWith( mediaError )
 	} )
 } )

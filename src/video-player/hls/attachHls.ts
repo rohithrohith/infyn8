@@ -26,8 +26,11 @@ export interface AttachHlsOptions {
 	/** The level now playing, and whether ABR (auto) picked it. */
 	onLevelSwitched: ( level: number, auto: boolean ) => void
 	onError: ( data: ErrorData ) => void
-	/** A fatal error hls.js can't recover from; the instance should be detached. */
-	onFatalError: () => void
+	/**
+	 * A fatal error the player gave up on; hls.js has stopped loading. The instance stays attached, since
+	 * destroying it reloads the `<video>` (its `emptied` clears the store error).
+	 */
+	onFatalError: ( data: ErrorData ) => void
 }
 
 // The install hint is page-wide, so it is logged once however many players hit it.
@@ -60,6 +63,11 @@ function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls
 
 	hls.on( HlsClass.Events.MANIFEST_PARSED, ( _, data ) => options.onLevels( data.levels.map( toQualityLevel ) ) )
 	hls.on( HlsClass.Events.LEVEL_SWITCHED, ( _, data ) => options.onLevelSwitched( data.level, hls.autoLevelEnabled ) )
+
+	// One media recovery per buffered fragment, so a stream that keeps failing to decode can't loop.
+	let recoveredMedia = false
+	hls.on( HlsClass.Events.FRAG_BUFFERED, () => { recoveredMedia = false } )
+
 	hls.on( HlsClass.Events.ERROR, ( _, data ) => {
 		options.onError( data )
 
@@ -69,17 +77,13 @@ function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls
 		}
 
 		logger.error( `Fatal HLS error (${data.type}): ${data.details}`, data )
-		switch ( data.type ) {
-			case HlsClass.ErrorTypes.NETWORK_ERROR:
-				hls.startLoad()
-				break
-			case HlsClass.ErrorTypes.MEDIA_ERROR:
-				hls.recoverMediaError()
-				break
-			default:
-				options.onFatalError()
-				break
+		// Network errors are fatal only after hls.js's own load retries, so they aren't retried again here.
+		if ( data.type === HlsClass.ErrorTypes.MEDIA_ERROR && !recoveredMedia ) {
+			recoveredMedia = true
+			hls.recoverMediaError()
+			return
 		}
+		options.onFatalError( data )
 	} )
 
 	hls.loadSource( src )

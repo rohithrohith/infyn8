@@ -8,7 +8,7 @@ export class FakeHls {
 	static instances: FakeHls[] = []
 	static supported = true
 	static isSupported = () => FakeHls.supported
-	static Events = { MANIFEST_PARSED: 'hlsManifestParsed', LEVEL_SWITCHED: 'hlsLevelSwitched', ERROR: 'hlsError' }
+	static Events = { MANIFEST_PARSED: 'hlsManifestParsed', LEVEL_SWITCHED: 'hlsLevelSwitched', FRAG_BUFFERED: 'hlsFragBuffered', ERROR: 'hlsError' }
 	static ErrorTypes = { NETWORK_ERROR: 'networkError', MEDIA_ERROR: 'mediaError', OTHER_ERROR: 'otherError' }
 
 	static reset (): void {
