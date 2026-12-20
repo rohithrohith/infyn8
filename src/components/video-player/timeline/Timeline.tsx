@@ -33,7 +33,9 @@ const Timeline = () => {
     const currentSecond = useVideoPlayerStore( ( state ) => Math.floor( state.currentTime ) )
 
     const { eventHandlers, setTimelineContainerRef } = actions
-    const videoDuration = duration && isFinite( duration ) ? duration : 1
+    // Unknown (e.g. a live stream's Infinity) until a finite duration comes in: nothing can be placed on the timeline yet.
+    const hasDuration = !!duration && isFinite( duration )
+    const videoDuration = hasDuration ? duration : 1
     const knownDuration = duration && isFinite( duration ) ? Math.floor( duration ) : 0
     const sliderValue = Math.min( currentSecond, knownDuration )
 
@@ -72,7 +74,7 @@ const Timeline = () => {
 
                 <TimelinePreviewContainer {...previewConfig} />
 
-                {timelineEvents.map( evt => {
+                {hasDuration && timelineEvents.map( evt => {
                     return (
                         <div
                             style={{ left: `${evt.startTime * 100 / videoDuration}%` }}
@@ -130,7 +132,7 @@ const Timeline = () => {
                 </div>
 
                 {/* Global Absolute Playhead Marker (Thumb) */}
-                {videoDuration > 0 && (
+                {hasDuration && (
                     <div className={classes.timeline.currentTimeMarker} />
                 )}
             </div>

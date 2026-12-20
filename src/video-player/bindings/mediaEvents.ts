@@ -148,11 +148,11 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	onVideo( 'timeupdate', ( event ) => {
 		const { timelineContainerRef, duration, lastTime, maxTimeWatched } = getState()
 		const currentTime = video.currentTime
-		const safeDuration = finiteOrZero( duration ) || 1
+		const knownDuration = finiteOrZero( duration )
 
 		if ( timelineContainerRef ) {
 			timelineContainerRef.style.setProperty( '--infyn8-internal-progress-seconds', `${currentTime}` )
-			timelineContainerRef.style.setProperty( '--infyn8-internal-progress-percentage', `${( currentTime / safeDuration ) * 100}%` )
+			timelineContainerRef.style.setProperty( '--infyn8-internal-progress-percentage', `${knownDuration ? ( currentTime / knownDuration ) * 100 : 0}%` )
 		}
 
 		setState( {

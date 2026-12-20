@@ -46,6 +46,10 @@ Two events report quality:
 />
 ```
 
+## Live streams
+
+A live stream has no known duration: `video.duration` is `Infinity`, and the player's `duration` stays `0`. Until a finite duration comes in, the timeline shows no playhead and no event markers.
+
 ## Errors
 
 hls.js errors fire the `error` event with `source: 'hls'`. Recoverable errors are logged as warnings. For fatal errors the player retries network failures and recovers media errors; anything else destroys the hls.js instance.

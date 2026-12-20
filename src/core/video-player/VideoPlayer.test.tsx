@@ -1590,6 +1590,27 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
+	// Live streams report `video.duration` as Infinity until (or unless) a finite duration is known.
+	describe( 'unknown duration', () => {
+		it( 'the timeline shows no playhead or event markers until the duration is known', () => {
+			const { container, video } = renderPlayer( { timelineData: { events: [{ id: 'goal', title: 'Goal', startTime: 5, endTime: 6 }] } } )
+			loadMedia( video, Infinity )
+
+			timeUpdate( video, 7 )
+
+			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
+			expect( timeline?.style.getPropertyValue( '--infyn8-internal-progress-percentage' ) ).toBe( '0%' )
+			expect( container.querySelector( '.infyn8__timeline-marker' ) ).not.toBeInTheDocument()
+			expect( container.querySelector( '[data-event-id="goal"]' ) ).not.toBeInTheDocument()
+
+			setMediaState( video, { duration: 100 } )
+			fire( video, 'durationchange' )
+
+			expect( container.querySelector( '.infyn8__timeline-marker' ) ).toBeInTheDocument()
+			expect( container.querySelector( '[data-event-id="goal"]' ) ).toBeInTheDocument()
+		} )
+	} )
+
 	describe( 'timeline preview in the chapters list', () => {
 		it( 'shows spritesheet tiles only for the spritesheet variant', async () => {
 			const user = userEvent.setup()
