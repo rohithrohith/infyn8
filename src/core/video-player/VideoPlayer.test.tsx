@@ -1638,6 +1638,51 @@ describe( '<VideoPlayer>', () => {
 			expect( video.currentTime ).toBe( 0 )
 			expect( onLoadedMetadata ).toHaveBeenCalledTimes( 1 )
 		} )
+
+		it( 'player.seekTo lands inside the seekable window', () => {
+			const { video, player } = renderPlayer()
+			loadMedia( video, Infinity )
+			setMediaState( video, { seekable: [[100, 130]] } )
+
+			act( () => player().seekTo( 110 ) )
+			expect( video.currentTime ).toBe( 110 )
+
+			act( () => player().seekTo( 200 ) )
+			expect( video.currentTime ).toBe( 130 )
+		} )
+
+		it( "End goes to the live edge, and number keys don't seek", async () => {
+			const user = userEvent.setup()
+			const onBeforeSeek = vi.fn()
+			const { container, video } = renderPlayer( { onBeforeSeek } )
+			loadMedia( video, Infinity )
+			setMediaState( video, { seekable: [[100, 130]], currentTime: 110 } )
+			act( () => ( container.firstElementChild as HTMLElement ).focus() )
+
+			await user.keyboard( '5' )
+			expect( video.currentTime ).toBe( 110 )
+			expect( onBeforeSeek ).not.toHaveBeenCalled()
+
+			await user.keyboard( '{End}' )
+			expect( video.currentTime ).toBe( 130 )
+		} )
+
+		it( 'hovering the timeline shows no preview until the duration is known', () => {
+			const { container, video } = renderPlayer()
+			loadMedia( video, Infinity )
+			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
+			if ( !timeline ) throw new Error( 'No timeline root' )
+			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
+			const previewText = () => container.querySelector( '.infyn8__timeline-preview-text' )?.textContent?.trim()
+
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBeUndefined()
+
+			setMediaState( video, { duration: 100 } )
+			fire( video, 'durationchange' )
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBe( '00:25' )
+		} )
 	} )
 
 	describe( 'timeline preview in the chapters list', () => {
@@ -1658,7 +1703,9 @@ describe( '<VideoPlayer>', () => {
 
 	describe( 'empty src attributes', () => {
 		it( 'renders no preview video until the preview prop gives it a source', () => {
-			const { container, rerenderWith } = renderPlayer()
+			const { container, video, rerenderWith } = renderPlayer()
+			// The preview only renders once the duration is known.
+			loadMedia( video )
 			expect( container.querySelector( '.infyn8__timeline-preview-video' ) ).toBeNull()
 
 			rerenderWith( { preview: { src: 'preview.mp4' } } )

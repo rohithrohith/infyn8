@@ -72,7 +72,7 @@ const Timeline = () => {
                 className={classes.timeline.wrapper}
             >
 
-                <TimelinePreviewContainer {...previewConfig} />
+                {hasDuration && <TimelinePreviewContainer {...previewConfig} />}
 
                 {hasDuration && timelineEvents.map( evt => {
                     return (

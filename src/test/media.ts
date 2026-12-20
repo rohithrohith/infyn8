@@ -19,9 +19,11 @@ export type MediaState = {
 	paused: boolean
 	readyState: number
 	seeking: boolean
+	/** `[start, end]` pairs, read back through `seekable` as a TimeRanges. */
+	seekable: [number, number][]
 }
 
-const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0, seeking: false } )
+const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0, seeking: false, seekable: [] } )
 
 const states = new WeakMap<HTMLMediaElement, MediaState>()
 
@@ -141,7 +143,7 @@ const textTracksOf = ( media: HTMLMediaElement ): StubTextTrackList => {
 	return list
 }
 
-const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'textTracks', 'addTextTrack'] as const
+const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'seekable', 'textTracks', 'addTextTrack'] as const
 
 const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 	configurable: true,
@@ -196,6 +198,13 @@ export const installMediaStubs = (): ( () => void ) => {
 		paused: stateAccessor( 'paused' ),
 		readyState: stateAccessor( 'readyState' ),
 		seeking: stateAccessor( 'seeking' ),
+		seekable: {
+			configurable: true,
+			get( this: HTMLMediaElement ): TimeRanges {
+				const ranges = stateOf( this ).seekable
+				return { length: ranges.length, start: ( index ) => ranges[index][0], end: ( index ) => ranges[index][1] }
+			},
+		},
 		textTracks: {
 			configurable: true,
 			get( this: HTMLMediaElement ) {

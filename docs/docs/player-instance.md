@@ -32,7 +32,7 @@ The methods go through the player, so its rules apply: cancelable `before:*` eve
 | `play(): Promise<void>` | Starts playback. Fires `before:play`. |
 | `pause(): Promise<void>` | Pauses playback. Fires `before:pause`. |
 | `togglePlay(): Promise<void>` | Plays when paused, pauses otherwise. |
-| `seekTo( time: number ): void` | Seeks to `time` seconds, clamped to the duration and to playable chapters. Fires `before:seek`. |
+| `seekTo( time: number ): void` | Seeks to `time` seconds, clamped to the duration (the seekable window while it's unknown, as for a live stream) and to playable chapters. Fires `before:seek`. |
 | `nextChapter(): void` | Seeks to the start of the next playable chapter. Does nothing after the last one. Fires `before:seek`. |
 | `prevChapter(): void` | Seeks to the start of the current chapter; within its first 3 seconds, to the start of the previous playable one. Fires `before:seek`. |
 | `setPlaybackRate( rate: number ): void` | Sets the speed. Fires `before:ratechange`. |

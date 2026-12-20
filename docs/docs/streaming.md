@@ -48,7 +48,13 @@ Two events report quality:
 
 ## Live streams
 
-A live stream has no known duration: `video.duration` is `Infinity`, and the player's `duration` stays `0`. Until a finite duration comes in, the timeline shows no playhead and no event markers, pressing on it doesn't seek, and `defaults.start_percent` is ignored.
+A live stream has no known duration: `video.duration` is `Infinity`, and the player's `duration` stays `0`. Until a finite duration comes in, the timeline shows no playhead, event markers or hover preview, pressing on it doesn't seek, and `defaults.start_percent` is ignored.
+
+Seeking works within the stream's seekable window (`video.seekable`):
+
+- `seekTo( time )` is clamped to the window, so Home goes to its oldest point.
+- `seekToEnd()` and End go to the live edge.
+- `seekToPercent()` and the number keys don't seek, since there's no duration to take a percentage of.
 
 ## Errors
 

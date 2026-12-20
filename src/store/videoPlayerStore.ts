@@ -824,7 +824,11 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 			seekTo: ( time, source = 'api' ) => {
 				const { videoElement, duration, currentTime } = get()
-				const safeTime = Math.max( 0, Math.min( duration || 0, time ) )
+				const seekable = videoElement?.seekable
+				// No duration (e.g. a live stream): the seekable window is the only range there is.
+				const safeTime = !duration && seekable?.length
+					? Math.max( seekable.start( 0 ), Math.min( seekable.end( seekable.length - 1 ), time ) )
+					: Math.max( 0, Math.min( duration || 0, time ) )
 				const from = videoElement?.currentTime ?? currentTime
 				const { to: guardedTime } = resolveSeek( { from, to: safeTime, source } )
 				if ( emitter.fire( 'before:seek', { from, to: guardedTime, requestedTo: safeTime, source } ).defaultPrevented ) return 0
@@ -834,12 +838,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 			seekToPercent: ( percent, source = 'api' ) => {
 				const { actions, duration } = get()
-				return actions.seekTo( ( duration || 0 ) * Math.min( 100, Math.max( 0, percent ) ) / 100, source )
+				// An unknown duration has nothing to take a percentage of.
+				if ( !duration ) return 0
+				return actions.seekTo( duration * Math.min( 100, Math.max( 0, percent ) ) / 100, source )
 			},
 			seekToStart: ( source = 'api' ) => get().actions.seekTo( 0, source ),
 			seekToEnd: ( source = 'api' ) => {
 				const { actions, duration } = get()
-				return actions.seekTo( duration || 0, source )
+				// Without a duration seekTo clamps this to the end of the seekable window: a live stream's live edge.
+				return actions.seekTo( duration || Infinity, source )
 			},
 			frameStep: ( direction, source = 'api' ) => {
 				const { videoElement, actions } = get()
@@ -1013,7 +1020,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					if ( !timelineContainerRef || !videoElement ) return
 
 					const boundary = timelineContainerRef.getBoundingClientRect()
-					const duration = videoElement.duration ?? 0
+					const duration = isFinite( videoElement.duration ) ? videoElement.duration : 0
 
 					const clientX = getClientX( event )
 
