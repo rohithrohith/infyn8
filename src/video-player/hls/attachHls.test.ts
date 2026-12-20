@@ -131,6 +131,17 @@ describe( 'attachHls', () => {
 		expect( hlsModule ).not.toHaveBeenCalled()
 	} )
 
+	it( 'an HLS type makes a URL without `.m3u8` play through hls.js', async () => {
+		const attachHls = await importAttachHls()
+		const { options } = setup( { src: 'https://lorem.video/hls/bunny/', type: 'application/x-mpegURL' } )
+
+		attachHls( options )
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+
+		expect( FakeHls.instances[0].loadSource ).toHaveBeenCalledWith( options.src )
+		expect( options.video.getAttribute( 'src' ) ).toBeNull()
+	} )
+
 	it( 'falls back to native playback when hls.js is installed but unsupported', async () => {
 		const attachHls = await importAttachHls()
 		FakeHls.supported = false

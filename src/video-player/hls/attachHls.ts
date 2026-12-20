@@ -6,11 +6,16 @@ import { levelLabel } from './quality'
 
 const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
 
-const isHlsSource = ( src: string ): boolean => src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
+const HLS_TYPES = [HLS_MIME_TYPE, 'application/x-mpegurl']
+
+const isHlsSource = ( src: string, type?: string ): boolean =>
+	( !!type && HLS_TYPES.includes( type.toLowerCase() ) ) || src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
 
 export interface AttachHlsOptions {
 	video: HTMLVideoElement
 	src: string
+	/** The source's MIME type; an HLS type marks a URL without `.m3u8` as HLS. */
+	type?: string
 	logger: Logger
 	/** The hls.js instance is created and attached. Never called for native playback. */
 	onInstance: ( hls: Hls ) => void
@@ -85,9 +90,9 @@ function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls
  * Returns a detach function that destroys the instance, or discards it if hls.js is still loading.
  */
 export function attachHls ( options: AttachHlsOptions ): () => void {
-	const { video, src, logger } = options
+	const { video, src, type, logger } = options
 
-	if ( !isHlsSource( src ) || video.canPlayType( HLS_MIME_TYPE ) !== '' ) {
+	if ( !isHlsSource( src, type ) || video.canPlayType( HLS_MIME_TYPE ) !== '' ) {
 		video.src = src
 		return () => {}
 	}

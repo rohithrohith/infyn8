@@ -135,6 +135,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 	let detachHls: ( () => void ) | null = null
 	// Not store state - the source retry() reloads, and the pending resume of the last retry.
 	let currentSrc: string | null = null
+	let currentType: string | undefined
 	let resumeAfterRetry: AbortController | null = null
 	const keyboardLogger = logger.child( 'keyboard' )
 	const fullscreenLogger = logger.child( 'fullscreen' )
@@ -283,13 +284,15 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		actions: {
 
 			// HLS: the one place a source is attached; see attachHls for the native / lazy hls.js split.
-			initHls: ( videoElement, src ) => {
+			initHls: ( videoElement, src, type ) => {
 				get().actions.destroyHls()
 				currentSrc = src
+				currentType = type
 
 				detachHls = attachHls( {
 					video: videoElement,
 					src,
+					type,
 					logger: hlsLogger,
 					onInstance: ( hls ) => set( { hlsInstance: hls } ),
 					onLevels: ( levels ) => {
@@ -323,7 +326,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					controller.abort()
 				}, { signal: controller.signal } )
 
-				actions.initHls( videoElement, currentSrc )
+				actions.initHls( videoElement, currentSrc, currentType )
 			},
 
 			setQuality: ( qualityIndex: number ) => {

@@ -15,7 +15,7 @@ function StoreProbe ( { onStore }: { onStore: ( store: PlayerStore ) => void } )
 	return null
 }
 
-const renderPlayer = ( src: string ) => {
+const renderPlayer = ( src: string, props: Partial<VideoPlayerProps> = {} ) => {
 	const ref = createRef<VideoPlayerInstance>()
 	let store: PlayerStore | undefined
 	const element = ( next: Partial<VideoPlayerProps> ) => (
@@ -23,7 +23,7 @@ const renderPlayer = ( src: string ) => {
 			<VideoPlayer ref={ref} src={src} panel={<StoreProbe onStore={( s ) => { store = s }} />} {...next} />
 		</StrictMode>
 	)
-	const utils = render( element( {} ) )
+	const utils = render( element( props ) )
 
 	return {
 		...utils,
@@ -89,6 +89,15 @@ describe( '<VideoPlayer> HLS', () => {
 		unmount()
 
 		expect( second.destroy ).toHaveBeenCalledOnce()
+	} )
+
+	it( 'the type prop sends a URL without `.m3u8` through hls.js, and is not set on the <video>', async () => {
+		const { container } = renderPlayer( 'https://lorem.video/hls/bunny/', { type: 'application/vnd.apple.mpegurl' } )
+
+		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
+
+		expect( FakeHls.instances[0].loadSource ).toHaveBeenCalledWith( 'https://lorem.video/hls/bunny/' )
+		expect( container.querySelector( 'video' ) ).not.toHaveAttribute( 'type' )
 	} )
 
 	it( 'setQuality locks a level or returns to auto, and state tracks the playing level', async () => {

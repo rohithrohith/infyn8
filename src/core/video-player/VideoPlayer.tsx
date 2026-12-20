@@ -37,6 +37,7 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
 
     const {
         src,
+        type,
         poster,
         classes: classesProp,
         theme: themeProp,
@@ -141,9 +142,9 @@ function VideoPlayerInner ( props: VideoPlayerProps ) {
     useEffect( () => {
         if ( !videoElement || !src ) return
 
-        initHls( videoElement, src )
+        initHls( videoElement, src, type )
         return destroyHls
-    }, [videoElement, src, initHls, destroyHls] )
+    }, [videoElement, src, type, initHls, destroyHls] )
 
     useEffect( () => {
         if ( !videoElement || !containerElement ) return

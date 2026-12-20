@@ -142,6 +142,11 @@ export interface VideoPlayerOptions {
 
 interface CustomVideoPlayerProps {
 	src: string
+	/**
+	 * The source's MIME type, like `<source type>`. A URL counts as HLS when it contains `.m3u8` or `format=m3u8`;
+	 * for any other HLS URL set `application/x-mpegURL` (or `application/vnd.apple.mpegurl`).
+	 */
+	type?: string
 	poster?: string
 	/** Extra classes per element, added to the defaults and to configurePlayer()'s classes. */
 	classes?: VideoPlayerClassOverrides
@@ -334,7 +339,7 @@ export interface VideoPlayerStoreState {
 		},
 
 		// Hsl
-		initHls: ( videoElement: HTMLVideoElement, src: string ) => void
+		initHls: ( videoElement: HTMLVideoElement, src: string, type?: string ) => void
 		/** Reloads the last source given to initHls and seeks back to where playback was. */
 		retry: () => void
 		destroyHls: () => void

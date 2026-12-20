@@ -12,6 +12,14 @@ Pass an HLS playlist as `src` and the player streams it:
 
 A source counts as HLS when its URL contains `.m3u8` or `format=m3u8`. Any other URL is set on the `<video>` element as is.
 
+For an HLS URL without `.m3u8`, pass its type:
+
+```tsx
+<VideoPlayer src="https://example.com/hls/stream/" type="application/x-mpegURL" />
+```
+
+`application/vnd.apple.mpegurl` works too. `<source>` children go into the `<video>` element as they are and never go through hls.js, so pass HLS sources as `src`.
+
 ## How a stream is played
 
 1. **Browsers that play HLS natively** (Safari, iOS) get the URL as `video.src`. hls.js is not loaded.
