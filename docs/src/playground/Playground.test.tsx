@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installMediaStubs } from '../../../src/test/media'
 import { Playground } from './Playground'
 
 const savedConfig = () => JSON.parse( localStorage.getItem( 'infyn8-qa-playground' ) ?? '{}' ) as Record<string, unknown>
 
-const renderPlayground = ( colorMode: 'light' | 'dark' = 'light' ) => render( <Playground colorMode={colorMode} baseUrl="/" /> )
+const video = () => document.querySelector( 'video' )!
+
+const renderPlayground = ( colorMode: 'light' | 'dark' = 'light' ) => render( <Playground colorMode={colorMode} /> )
 
 describe( 'playground shell', () => {
 	let restoreMedia: () => void
@@ -25,14 +27,69 @@ describe( 'playground shell', () => {
 		const { container, rerender } = renderPlayground( 'light' )
 		expect( container.querySelector( '.pg' ) ).toHaveAttribute( 'data-pg-theme', 'light' )
 
-		rerender( <Playground colorMode="dark" baseUrl="/" /> )
+		rerender( <Playground colorMode="dark" /> )
 		expect( container.querySelector( '.pg' ) ).toHaveAttribute( 'data-pg-theme', 'dark' )
 	} )
 
-	it( 'credits Elephants Dream with a link to its licence', () => {
+	it( 'credits every bundled film with its licence, whichever source plays', async () => {
+		const user = userEvent.setup()
 		renderPlayground()
-		expect( screen.getByText( /Elephants Dream © 2006 Blender Foundation/ ) ).toBeInTheDocument()
+		await user.selectOptions( screen.getByRole( 'combobox', { name: 'Media' } ), 'Your own media' )
+
+		expect( screen.getByText( /Sintel © 2010 Blender Foundation,/ ) ).toBeInTheDocument()
+		expect( screen.getByText( /Elephants Dream © 2006 Blender Foundation \/ Netherlands Media Art Institute,/ ) ).toBeInTheDocument()
+		expect( screen.getByRole( 'link', { name: 'CC BY 3.0' } ) ).toHaveAttribute( 'href', 'https://creativecommons.org/licenses/by/3.0/' )
 		expect( screen.getByRole( 'link', { name: 'CC BY 2.5' } ) ).toHaveAttribute( 'href', 'https://creativecommons.org/licenses/by/2.5/' )
+		expect( screen.getByRole( 'link', { name: 'credits' } ) ).toHaveAttribute( 'href', 'https://media.rohithravishankar.in/v1/LICENSE.txt' )
+	} )
+
+	it( 'plays the picked source and keeps the pick across a reload', async () => {
+		const user = userEvent.setup()
+		const { unmount } = renderPlayground()
+		expect( video().src ).toMatch( /Elephants-Dream\/ed_1024\.mp4$/ )
+
+		await user.selectOptions( screen.getByRole( 'combobox', { name: 'Media' } ), 'Sintel (MP4)' )
+		expect( video().src ).toMatch( /Sintel\/sintel-720p\.mp4$/ )
+
+		unmount()
+		renderPlayground()
+		expect( screen.getByRole( 'combobox', { name: 'Media' } ) ).toHaveValue( 'sintel-mp4' )
+	} )
+
+	it( 'loads the chapters track, and swaps it for the test chapters while Locked chapter is on', async () => {
+		const user = userEvent.setup()
+		renderPlayground()
+		expect( document.querySelector( 'track[kind="chapters"]' ) ).toHaveAttribute( 'src', expect.stringMatching( /Elephants-Dream\/chapters\/chapters\.vtt$/ ) )
+
+		await user.click( screen.getByRole( 'switch', { name: 'Locked chapter' } ) )
+		expect( document.querySelector( 'track[kind="chapters"]' ) ).not.toBeInTheDocument()
+	} )
+
+	it( 'plays the user\'s own pasted URL or picked file', async () => {
+		const user = userEvent.setup()
+		const createObjectURL = vi.fn( () => 'blob:local-video' )
+		const revokeObjectURL = vi.fn()
+		Object.assign( URL, { createObjectURL, revokeObjectURL } )
+		renderPlayground()
+
+		await user.selectOptions( screen.getByRole( 'combobox', { name: 'Media' } ), 'Your own media' )
+		expect( document.querySelector( 'video' ) ).not.toBeInTheDocument()
+		expect( screen.getByText( 'Choose a file or paste a URL under Source.' ) ).toBeInTheDocument()
+
+		await user.type( screen.getByRole( 'textbox', { name: 'Media URL' } ), 'https://example.com/clip.mp4' )
+		await user.click( screen.getByRole( 'button', { name: 'Load' } ) )
+		expect( video().src ).toBe( 'https://example.com/clip.mp4' )
+		expect( video() ).not.toHaveAttribute( 'crossorigin' )
+		expect( screen.getByText( 'Playing: https://example.com/clip.mp4' ) ).toBeInTheDocument()
+
+		const file = new File( ['video'], 'holiday.mp4', { type: 'video/mp4' } )
+		await user.upload( document.querySelector<HTMLInputElement>( 'input[type="file"]' )!, file )
+		expect( createObjectURL ).toHaveBeenCalledWith( file )
+		expect( video().src ).toBe( 'blob:local-video' )
+		expect( screen.getByText( 'Playing: holiday.mp4' ) ).toBeInTheDocument()
+
+		await user.click( screen.getByRole( 'button', { name: 'Load' } ) )
+		expect( revokeObjectURL ).toHaveBeenCalledWith( 'blob:local-video' )
 	} )
 
 	it( 'labels the players only when two are shown', async () => {
@@ -46,9 +103,10 @@ describe( 'playground shell', () => {
 		expect( screen.getByText( 'Player B' ) ).toBeInTheDocument()
 	} )
 
-	it( 'opens only Timeline by default and keeps an opened group open across a reload', async () => {
+	it( 'opens only Source and Timeline by default and keeps an opened group open across a reload', async () => {
 		const user = userEvent.setup()
 		const { unmount } = renderPlayground()
+		expect( screen.getByRole( 'button', { name: 'Source' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
 		expect( screen.getByRole( 'button', { name: 'Timeline' } ) ).toHaveAttribute( 'aria-expanded', 'true' )
 		expect( screen.getByRole( 'button', { name: 'Debug' } ) ).toHaveAttribute( 'aria-expanded', 'false' )
 		expect( screen.queryByRole( 'switch', { name: 'Two players' } ) ).not.toBeInTheDocument()

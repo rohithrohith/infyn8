@@ -2,15 +2,17 @@ import type { LogLevel } from '@infyn8/react'
 import type { KeyboardOptions, VideoPlayerProps } from '@infyn8/react/video-player'
 import { HINDI_STRINGS } from './hindiStrings'
 import { LAYOUT_PRESETS, QA_COMPONENTS, type LayoutPreset } from './overrides'
-import type { PlaygroundSource } from './sources'
+import { DEFAULT_SOURCE_ID, findSource, TEST_CHAPTERS, type PlaygroundSource } from './sources'
 
 export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
-export type InspectorGroup = 'timeline' | 'appearance' | 'behaviour' | 'debug'
+export type InspectorGroup = 'source' | 'timeline' | 'appearance' | 'behaviour' | 'debug'
 
 export type DevTab = 'events' | 'state'
 
 export interface PlaygroundConfig {
+	/** A bundled source's id, or 'custom' for the user's own media. */
+	source: string
 	controls: boolean
 	keyboard: KeyboardMode
 	cast: boolean
@@ -32,6 +34,7 @@ export interface PlaygroundConfig {
 }
 
 export const DEFAULT_CONFIG: PlaygroundConfig = {
+	source: DEFAULT_SOURCE_ID,
 	controls: true,
 	keyboard: 'focus',
 	cast: false,
@@ -47,7 +50,7 @@ export const DEFAULT_CONFIG: PlaygroundConfig = {
 	restrictSeekForward: false,
 	sideBySide: false,
 	strictMode: true,
-	openGroups: ['timeline'],
+	openGroups: ['source', 'timeline'],
 	devTab: 'events',
 }
 
@@ -59,9 +62,11 @@ export function loadConfig (): PlaygroundConfig {
 	try {
 		const saved: unknown = JSON.parse( localStorage.getItem( STORAGE_KEY ) ?? 'null' )
 		if ( typeof saved !== 'object' || saved === null ) return DEFAULT_CONFIG
-		// Known keys only, so ones from older versions (`theme`, `source`) drop out on the next save.
+		// Known keys only, so ones from older versions (`theme`) drop out on the next save.
 		const known = Object.entries( saved ).filter( ( [key] ) => key in DEFAULT_CONFIG )
-		return { ...DEFAULT_CONFIG, ...Object.fromEntries( known ) }
+		const config: PlaygroundConfig = { ...DEFAULT_CONFIG, ...Object.fromEntries( known ) }
+		// The user's own media isn't kept, and older versions saved other values (`'hls'`): back to the default source.
+		return findSource( config.source ) ? config : { ...config, source: DEFAULT_SOURCE_ID }
 	} catch {
 		return DEFAULT_CONFIG
 	}
@@ -84,13 +89,17 @@ const KEYBOARD: Record<KeyboardMode, false | KeyboardOptions> = {
 
 /** The `<VideoPlayer>` props a config maps to. Children (tracks, custom bar) are built by the slot. */
 export function toPlayerProps ( config: PlaygroundConfig, source: PlaygroundSource ): Omit<VideoPlayerProps, 'ref' | 'children'> {
+	// Off, the chapters come from the source's chapters track instead (see PlayerSlot).
 	const chapters = config.lockedChapter
-		? source.chapters.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
-		: source.chapters
+		? TEST_CHAPTERS.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
+		: []
 
 	return {
 		src: source.src,
+		type: source.type,
 		poster: source.poster,
+		// Cross-origin tracks need it; the user's own URL may come from a host without CORS headers.
+		crossOrigin: source.credit ? 'anonymous' : undefined,
 		controls: config.controls,
 		keyboard: KEYBOARD[config.keyboard],
 		cast: config.cast,

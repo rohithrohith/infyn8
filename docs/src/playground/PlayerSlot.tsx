@@ -4,6 +4,7 @@ import { toPlayerProps, type PlaygroundConfig } from './config'
 import { formatDetail, type EventLogStore } from './eventLogStore'
 import { QaCustomControlsBar } from './CustomControls'
 import type { PlaygroundSource } from './sources'
+import { sourceTracks } from './sourceTracks'
 import { StatePanel } from './StatePanel'
 
 interface PlayerSlotProps {
@@ -36,16 +37,7 @@ export function PlayerSlot ( { name, config, source, log, stateHost }: PlayerSlo
 				{...toPlayerProps( config, source )}
 				panel={<StatePanel host={stateHost} />}
 			>
-				{source.tracks.map( ( track ) => (
-					<track
-						key={track.src}
-						kind="subtitles"
-						src={track.src}
-						srcLang={track.srcLang}
-						label={track.label}
-						default={track.default}
-					/>
-				) )}
+				{sourceTracks( source, !config.lockedChapter )}
 				{!config.controls && <QaCustomControlsBar />}
 			</VideoPlayer>
 		</div>

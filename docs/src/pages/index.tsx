@@ -1,7 +1,7 @@
 import Link from '@docusaurus/Link'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import Layout from '@theme/Layout'
-import LivePlayer, { HLS_TEST_STREAM } from '../components/LivePlayer'
+import LivePlayer, { SINTEL_FULL } from '../components/LivePlayer'
 import styles from './index.module.css'
 
 export default function Home() {
@@ -20,7 +20,7 @@ export default function Home() {
 			</header>
 			<main className="container">
 				<div className={styles.player}>
-					<LivePlayer src={HLS_TEST_STREAM} />
+					<LivePlayer {...SINTEL_FULL} />
 				</div>
 			</main>
 		</Layout>

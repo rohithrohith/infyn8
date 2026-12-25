@@ -3,7 +3,6 @@ import BrowserOnly from '@docusaurus/BrowserOnly'
 import Head from '@docusaurus/Head'
 import Layout from '@theme/Layout'
 import { useColorMode } from '@docusaurus/theme-common'
-import useBaseUrl from '@docusaurus/useBaseUrl'
 
 // Imported lazily inside <BrowserOnly> so the player never runs during SSR, and the playground
 // styles (imported by that module) load only on this page.
@@ -12,7 +11,6 @@ const Playground = lazy( () => import( '../playground/Playground' ).then( ( m ) 
 // useColorMode needs the providers that <Layout> sets up, so it is read one level down.
 function PlaygroundHost() {
 	const { colorMode } = useColorMode()
-	const baseUrl = useBaseUrl( '/' )
 
 	return (
 		<BrowserOnly>
@@ -26,7 +24,7 @@ function PlaygroundHost() {
 						</Head>
 					)}
 					<Suspense>
-						<Playground colorMode={colorMode} baseUrl={baseUrl} />
+						<Playground colorMode={colorMode} />
 					</Suspense>
 				</>
 			)}

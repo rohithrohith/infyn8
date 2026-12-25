@@ -30,7 +30,7 @@ import '@infyn8/react/video-player/styles.css'
 export default function App () {
 	return (
 		<VideoPlayer
-			src="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+			src="https://media.rohithravishankar.in/v1/video/Sintel/hls/master.m3u8"
 			timelineData={{ chapters: [{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 }] }}
 			onChapterChange={( e ) => console.log( e.detail.chapter?.title )}
 		/>
@@ -69,7 +69,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and [RELEASING.md](./RELEASING.md).
 
 ## License
 
-[MIT](./LICENSE). Demo media in `public/test-files` is Elephants Dream (CC BY 2.5), used by the docs only and not part of the package.
+[MIT](./LICENSE). The demo media used by the docs, the playground and the example above is not part of the package: Sintel © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · Elephants Dream © 2006 Blender Foundation / Netherlands Media Art Institute, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) — [credits](https://media.rohithravishankar.in/v1/LICENSE.txt).
 
 ## Credits
 

@@ -1,5 +1,8 @@
-.frame {
+.figure {
 	margin: 1.5rem 0;
+}
+
+.frame {
 	border-radius: var(--ifm-global-radius);
 	overflow: hidden;
 	background: #000;
@@ -11,4 +14,15 @@
 	align-items: center;
 	justify-content: center;
 	color: #bbb;
+}
+
+.credits {
+	margin: 0.5rem 0 0;
+	font-size: 0.75rem;
+	text-align: center;
+	color: var(--ifm-color-emphasis-700);
+}
+
+.credits a {
+	color: inherit;
 }

@@ -29,7 +29,7 @@ other features expected of a modern player.
 - `src/types/`, `src/constants/`, `src/utilities/`, `src/styles/` - supporting code
 - `src/test/` - test setup and helpers
 - `src/dev/` - the Vite dev page (`index.html`): a bare `VideoPlayer` with the shipped stylesheet; not in the package
-- `public/test-files/` - sample media used by the dev page and the playground
+- `docs/src/playground/sources.ts` - the hosted sample media (with each film's licence credit) used by the playground and the docs; the dev page uses the same host
 - `docs/` - the Docusaurus site; `docs/src/playground/` is the playground served at `/playground`
 - `src/index.ts` - the package's public API surface; only export what consumers should use
 

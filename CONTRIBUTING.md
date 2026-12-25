@@ -59,5 +59,6 @@ are made.
 
 ## Licence
 By contributing you agree that your contributions are licensed under the [MIT licence](LICENSE).
-The sample media in `public/test-files` has its own licence: see
-[public/test-files/LICENSE.txt](public/test-files/LICENSE.txt).
+The sample media used by the dev page, the docs and the playground is hosted at
+`https://media.rohithravishankar.in/v1/` and has its own licence: see
+[LICENSE.txt](https://media.rohithravishankar.in/v1/LICENSE.txt).
