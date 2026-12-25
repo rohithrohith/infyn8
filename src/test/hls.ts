@@ -23,9 +23,11 @@ export class FakeHls {
 	destroy: Mock = vi.fn()
 	startLoad: Mock = vi.fn()
 	recoverMediaError: Mock = vi.fn()
+	config: Record<string, unknown>
 	#handlers = new Map<string, ( event: string, data: unknown ) => void>()
 
-	constructor () {
+	constructor ( config: Record<string, unknown> = {} ) {
+		this.config = config
 		FakeHls.instances.push( this )
 	}
 

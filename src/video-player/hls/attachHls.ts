@@ -59,7 +59,9 @@ const toQualityLevel = ( level: { height: number, width: number, bitrate: number
 
 function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls {
 	const { video, src, logger } = options
-	const hls = new HlsClass( { enableWorker: true, lowLatencyMode: true } )
+	// liveDurationInfinity: a live playlist reports `video.duration` as Infinity, as native HLS does, instead of
+	// a finite duration that grows with the playlist. That's what marks the source as live (and hides the timeline).
+	const hls = new HlsClass( { enableWorker: true, lowLatencyMode: true, liveDurationInfinity: true } )
 
 	hls.on( HlsClass.Events.MANIFEST_PARSED, ( _, data ) => options.onLevels( data.levels.map( toQualityLevel ) ) )
 	hls.on( HlsClass.Events.LEVEL_SWITCHED, ( _, data ) => options.onLevelSwitched( data.level, hls.autoLevelEnabled ) )

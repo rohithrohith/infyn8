@@ -50,6 +50,8 @@ describe( 'attachHls', () => {
 		await vi.waitFor( () => expect( FakeHls.instances ).toHaveLength( 1 ) )
 
 		const [hls] = FakeHls.instances
+		// Otherwise hls.js gives a live playlist a finite, growing duration and the player can't tell it's live.
+		expect( hls.config ).toMatchObject( { liveDurationInfinity: true } )
 		expect( hls.loadSource ).toHaveBeenCalledWith( options.src )
 		expect( hls.attachMedia ).toHaveBeenCalledWith( options.video )
 		expect( options.onInstance ).toHaveBeenCalledWith( hls )
