@@ -35,8 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Library tests only: the playground project needs docs/node_modules, which this job doesn't install.
+      # CI runs both projects.
       - name: Test
-        run: npm test
+        run: npm test -- --project lib
 
       # `release` builds, runs check:package, then `changeset publish` (provenance comes from
       # publishConfig in package.json).

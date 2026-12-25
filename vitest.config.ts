@@ -16,9 +16,13 @@ export default defineConfig( {
 	},
 	test: {
 		environment: 'jsdom',
-		include: ['src/**/*.test.{ts,tsx}', 'docs/src/playground/**/*.test.{ts,tsx}'],
-		exclude: ['**/node_modules/**', 'dist'],
 		setupFiles: ['src/test/setup.ts'],
+		// The playground tests need docs/node_modules (its tsconfig extends @docusaurus/tsconfig), so the
+		// release workflow, which installs only the library, runs `--project lib`.
+		projects: [
+			{ extends: true, test: { name: 'lib', include: ['src/**/*.test.{ts,tsx}'] } },
+			{ extends: true, test: { name: 'playground', include: ['docs/src/playground/**/*.test.{ts,tsx}'] } },
+		],
 		coverage: {
 			provider: 'v8',
 			include: ['src/**/*.{ts,tsx}'],
