@@ -1,6 +1,6 @@
 {
 	"name": "@infyn8/react",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Customizable, ejectable media players for React",
 	"keywords": [
 		"react",
