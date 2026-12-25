@@ -132,8 +132,11 @@ html[data-infyn8-scroll-lock] body {
     margin: 0;
   }
 
+  // `infyn8__button--text` fills the control bar's height; here it sizes to its label.
   .infyn8__error-retry-btn {
     width: auto;
+    height: auto;
+    padding: 6px 16px;
     background: var(--infyn8-surface-bg);
   }
 

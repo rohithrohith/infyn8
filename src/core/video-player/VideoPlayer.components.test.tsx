@@ -73,6 +73,15 @@ describe( '<VideoPlayer components>', () => {
 
 			expect( screen.getByTestId( 'wrapper' ) ).toContainElement( container.querySelector<HTMLElement>( '.infyn8__buffering' ) )
 		} )
+
+		it( 'hides behind the error overlay after a media error', () => {
+			const { video } = renderPlayer( { components: { Spinner: () => <div data-testid="my-spinner" /> } } )
+
+			mediaError( video )
+
+			expect( screen.getByRole( 'alert' ) ).toBeInTheDocument()
+			expect( screen.queryByTestId( 'my-spinner' ) ).toBeNull()
+		} )
 	} )
 
 	describe( 'ErrorOverlay', () => {

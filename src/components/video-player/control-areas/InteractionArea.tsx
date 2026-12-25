@@ -34,6 +34,7 @@ const InteractionArea = () => {
     } = useVideoPlayerComponents()
     const strings = useVideoPlayerStrings()
     const isBuffering = useVideoPlayerStore( ( state ) => state.isBuffering )
+    const hasError = useVideoPlayerStore( ( state ) => state.error !== null )
     const isPlaying = useVideoPlayerStore( ( state ) => state.isPlaying )
     const classes = useVideoPlayerStore( ( state ) => state.classes )
     const interactionAreaLayout = useVideoPlayerStore( ( state ) => state.layout.interactionArea )
@@ -42,14 +43,15 @@ const InteractionArea = () => {
     const actions = useVideoPlayerStore( ( state ) => state.actions )
     const { toggleFullScreen, togglePlay, seekPlusTen, seekMinusTen, triggerSeekFlash, eventHandlers: { handleInteractionAreaTap } } = actions
 
-    const bufferLoaderVisible = isBuffering && interactionAreaLayout?.bufferLoader?.enabled !== false
+    // The error overlay takes over: no spinner or centered button behind it.
+    const bufferLoaderVisible = !hasError && isBuffering && interactionAreaLayout?.bufferLoader?.enabled !== false
     const captionsVisible = interactionAreaLayout?.captions?.enabled !== false
 
     // device detector for interaction flow management
     const isTouchDevice = useIsTouchDevice()
 
     // The centered button is touch-only: desktop clicks the area itself.
-    const playPauseVisible = isTouchDevice && interactionAreaLayout?.playPause?.enabled !== false
+    const playPauseVisible = !hasError && isTouchDevice && interactionAreaLayout?.playPause?.enabled !== false
 
     // long-press pointerType tracking.
     const lastPointerTypeRef = useRef<string | null>( null )
