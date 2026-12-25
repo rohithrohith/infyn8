@@ -43,11 +43,12 @@ describe( 'toPlayerProps', () => {
 		expect( toPlayerProps( { ...DEFAULT_CONFIG, timelineEvents: false }, bundled ).timelineData ).not.toHaveProperty( 'events' )
 	} )
 
-	it( 'passes the test chapters with the second one locked only while lockedChapter is on', () => {
+	it( 'passes the source\'s chapters with the second one locked only while lockedChapter is on', () => {
 		expect( toPlayerProps( DEFAULT_CONFIG, bundled ).timelineData?.chapters ).toEqual( [] )
 
 		const chapters = toPlayerProps( { ...DEFAULT_CONFIG, lockedChapter: true }, bundled ).timelineData?.chapters ?? []
-		expect( chapters.map( ( chapter ) => chapter.playable ) ).toEqual( [undefined, false, undefined, undefined, undefined] )
+		expect( chapters.map( ( chapter ) => chapter.id ) ).toEqual( bundled.chapters?.map( ( chapter ) => chapter.id ) )
+		expect( chapters.filter( ( chapter ) => chapter.playable === false ).map( ( chapter ) => chapter.id ) ).toEqual( [bundled.chapters?.[1].id] )
 	} )
 
 	it( 'loads bundled media cross-origin but the user\'s own URL as is, with the HLS type when asked', () => {

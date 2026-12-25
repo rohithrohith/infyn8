@@ -54,7 +54,6 @@ $timeline-thumb: var(--infyn8-timeline-thumb, var(--infyn8-accent, rgb(255, 255,
 
   .infyn8__video {
     height: 100%;
-    aspect-ratio: auto;
   }
 }
 
@@ -101,7 +100,6 @@ html[data-infyn8-scroll-lock] body {
   .infyn8__video {
     width: 100%;
     display: block;
-    aspect-ratio: 16 / 9;
 
     // Caption variables are inherited from the player root (per player), not redeclared here.
     &::cue {

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { VideoPlayer, type VideoPlayerInstance } from '@infyn8/react/video-player'
 import { toPlayerProps, type PlaygroundConfig } from './config'
 import { formatDetail, type EventLogStore } from './eventLogStore'
@@ -25,8 +25,16 @@ export function PlayerSlot ( { name, config, source, log, stateHost }: PlayerSlo
 		detail: formatDetail( e.detail ),
 	} ) ), [log, name] )
 
+	// The media's own shape, so the stage fits the player at any aspect ratio; 16:9 until it's known.
+	const [ratio, setRatio] = useState<number | null>( null )
+
+	useEffect( () => playerRef.current?.on( 'loadedmetadata', ( e ) => {
+		const video = e.player.video
+		if ( video?.videoWidth && video.videoHeight ) setRatio( video.videoWidth / video.videoHeight )
+	} ), [] )
+
 	return (
-		<div className="pg-player">
+		<div className="pg-player" style={ratio ? { '--pg-ratio': ratio } as CSSProperties : undefined}>
 			{config.sideBySide && (
 				<div className="pg-player__label">
 					Player {name}

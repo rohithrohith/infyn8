@@ -2,7 +2,7 @@ import type { LogLevel } from '@infyn8/react'
 import type { KeyboardOptions, VideoPlayerProps } from '@infyn8/react/video-player'
 import { HINDI_STRINGS } from './hindiStrings'
 import { LAYOUT_PRESETS, QA_COMPONENTS, type LayoutPreset } from './overrides'
-import { DEFAULT_SOURCE_ID, findSource, TEST_CHAPTERS, type PlaygroundSource } from './sources'
+import { DEFAULT_SOURCE_ID, findSource, type PlaygroundSource } from './sources'
 
 export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
@@ -91,7 +91,7 @@ const KEYBOARD: Record<KeyboardMode, false | KeyboardOptions> = {
 export function toPlayerProps ( config: PlaygroundConfig, source: PlaygroundSource ): Omit<VideoPlayerProps, 'ref' | 'children'> {
 	// Off, the chapters come from the source's chapters track instead (see PlayerSlot).
 	const chapters = config.lockedChapter
-		? TEST_CHAPTERS.map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
+		? ( source.chapters ?? [] ).map( ( chapter, index ) => index === 1 ? { ...chapter, playable: false, className: 'pg-locked-chapter' } : chapter )
 		: []
 
 	return {

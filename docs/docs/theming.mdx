@@ -71,6 +71,18 @@ A token set through `theme` is an inline style on the player root, so it beats y
 stylesheet for that player. Leave a token out of `theme` when you want CSS to control it, or
 use `!important`.
 
+## Sizing
+
+The video fills the player's width and takes the media's own aspect ratio, so there are no bars
+around it. Until the metadata loads, the browser sizes it from the poster, or 2:1 without one. For a
+fixed box, give the video an aspect ratio; media of another shape is letterboxed inside it:
+
+```css
+.infyn8__video {
+  aspect-ratio: 16 / 9;
+}
+```
+
 ## Tokens
 
 | Token | Variable | Default | Affects |

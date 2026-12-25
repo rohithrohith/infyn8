@@ -163,8 +163,16 @@ $pg-own: ':where(:not(.pg-players *), :is(.pg-spinner, .pg-error-overlay, .pg-cu
   }
 }
 
+// --pg-ratio is the media's width / height, set by PlayerSlot once it loads. Below the desktop layout the
+// page scrolls, so only a tall video is capped: to 70% of the viewport's height.
 .pg-player {
+  --pg-ratio: 16 / 9;
+
   min-width: 0;
+  max-width: calc(70vh * var(--pg-ratio));
+  max-width: calc(70dvh * var(--pg-ratio));
+  justify-self: center;
+  width: 100%;
 }
 
 .pg-stage__empty {
@@ -793,13 +801,14 @@ $pg-own: ':where(:not(.pg-players *), :is(.pg-spinner, .pg-error-overlay, .pg-cu
     max-width: none;
   }
 
-  // 16:9 at the largest size whose height still fits the stage (the label takes ~22px with two players).
+  // The largest size at the media's ratio whose height still fits the stage (the label takes ~22px with two players).
   .pg-player {
-    width: min(100cqw, 100cqh * 16 / 9);
+    width: min(100cqw, 100cqh * var(--pg-ratio));
+    max-width: none;
   }
 
   .pg-players--two .pg-player {
-    width: min((100cqw - var(--pg-space-3)) / 2, (100cqh - 22px) * 16 / 9);
+    width: min((100cqw - var(--pg-space-3)) / 2, (100cqh - 22px) * var(--pg-ratio));
   }
 
   .pg-devpanel {

@@ -75,7 +75,7 @@ export function Inspector ( { config, mountKey, customLabel, onChange, onCustomF
 					<Row label="Timeline events" hint="timelineData.events">
 						{( aria ) => <Switch checked={config.timelineEvents} onChange={( timelineEvents ) => onChange( { timelineEvents } )} {...aria} />}
 					</Row>
-					<Row label="Locked chapter" hint="Test chapters, 2nd playable: false">
+					<Row label="Locked chapter" hint="The film's chapters as props, 2nd playable: false">
 						{( aria ) => <Switch checked={config.lockedChapter} onChange={( lockedChapter ) => onChange( { lockedChapter } )} {...aria} />}
 					</Row>
 					<Row label="Timeline preview" hint="Thumbnail sprites">

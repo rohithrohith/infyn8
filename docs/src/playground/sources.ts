@@ -32,6 +32,8 @@ export interface PlaygroundSource {
 	tracks: SourceTrack[]
 	/** A `<track kind="chapters">` child, while the locked-chapter toggle is off. */
 	chaptersSrc?: string
+	/** The same chapters as `chaptersSrc`, passed as `timelineData.chapters` while the locked-chapter toggle is on. */
+	chapters?: TimelineChapter[]
 	events: TimelineEvent[]
 	/** Passed as `preview` while the timeline-preview toggle is on. */
 	preview?: VideoPlayerPreviewOptions
@@ -63,17 +65,33 @@ const timelineEvents: TimelineEvent[] = [
 	}
 ]
 
-/** Passed as `timelineData.chapters` instead of the chapters track while the locked-chapter toggle is on; it locks the second one. */
-export const TEST_CHAPTERS: TimelineChapter[] = [
-	{ id: 'ch-1', title: 'Introduction', startTime: 0, endTime: 60, pauseOnExit: true },
-	{ id: 'ch-2', title: 'Locked: Zustand store', startTime: 60, endTime: 150 },
-	{ id: 'ch-3', title: 'Props vs children', startTime: 150, endTime: 190, pauseOnEnter: true, },
-	{ id: 'ch-4', title: 'Subtitle selector', startTime: 190, endTime: 250 },
-	{ id: 'ch-5', title: 'The rest', startTime: 250, endTime: 653 },
-]
-
 const SINTEL = `${MEDIA_BASE_URL}/Sintel`
 const ED = `${MEDIA_BASE_URL}/Elephants-Dream`
+
+// Each film's chapters track, in seconds. The 1st pauses on exit and the 3rd on enter, to test both.
+const SINTEL_CHAPTERS: TimelineChapter[] = [
+	{ id: 'sintel-1', title: 'Ambush in the Snow', startTime: 0, endTime: 105, pauseOnExit: true },
+	{ id: 'sintel-2', title: 'The Gatekeepers\' Land', startTime: 105, endTime: 157 },
+	{ id: 'sintel-3', title: 'Finding Scales', startTime: 157, endTime: 234, pauseOnEnter: true },
+	{ id: 'sintel-4', title: 'Learning to Fly', startTime: 234, endTime: 310 },
+	{ id: 'sintel-5', title: 'Taken', startTime: 310, endTime: 344 },
+	{ id: 'sintel-6', title: 'The Long Search', startTime: 344, endTime: 442 },
+	{ id: 'sintel-7', title: 'Dragon Lands', startTime: 442, endTime: 555 },
+	{ id: 'sintel-8', title: 'The Dragon\'s Cave', startTime: 555, endTime: 620 },
+	{ id: 'sintel-9', title: 'Face to Face', startTime: 620, endTime: 745 },
+	{ id: 'sintel-10', title: 'Credits', startTime: 745, endTime: 888 },
+]
+
+const ED_CHAPTERS: TimelineChapter[] = [
+	{ id: 'ed-1', title: 'Watch Out!', startTime: 0, endTime: 75, pauseOnExit: true },
+	{ id: 'ed-2', title: 'Follow Me', startTime: 75, endTime: 167 },
+	{ id: 'ed-3', title: 'Learn to Listen', startTime: 167, endTime: 265, pauseOnEnter: true },
+	{ id: 'ed-4', title: 'Like Clockwork', startTime: 265, endTime: 340 },
+	{ id: 'ed-5', title: 'Close Your Eyes', startTime: 340, endTime: 399 },
+	{ id: 'ed-6', title: 'It Isn\'t Safe', startTime: 399, endTime: 471 },
+	{ id: 'ed-7', title: 'It\'s a Trap!', startTime: 471, endTime: 560 },
+	{ id: 'ed-8', title: 'Credits', startTime: 560, endTime: 653 },
+]
 
 const sintel = {
 	poster: `${SINTEL}/poster.jpg`,
@@ -82,6 +100,7 @@ const sintel = {
 		{ src: `${SINTEL}/subtitles/ru.vtt`, srcLang: 'ru', label: 'Russian' },
 	],
 	chaptersSrc: `${SINTEL}/chapters/chapters.vtt`,
+	chapters: SINTEL_CHAPTERS,
 	events: timelineEvents,
 	// 10 x 9 tiles of 160 x 68 px, one every 10 s.
 	preview: { variant: 'spritesheet', src: `${SINTEL}/preview/spritesheet.jpg`, interval: 10, columns: 10, rows: 9, thumbHeight: 68 },
@@ -101,6 +120,7 @@ const elephantsDream = {
 		{ src: `${ED}/subtitles/hi.vtt`, srcLang: 'hi', label: 'Hindi' },
 	],
 	chaptersSrc: `${ED}/chapters/chapters.vtt`,
+	chapters: ED_CHAPTERS,
 	events: timelineEvents,
 	// 20 x 17 tiles of 160 x 90 px, one every 2 s: the preview defaults, so only the source is needed.
 	preview: { variant: 'spritesheet', src: `${ED}/preview/spritesheet.jpg` },
