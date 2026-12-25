@@ -28,7 +28,7 @@ jobs:
       # registry-url writes an .npmrc that reads NODE_AUTH_TOKEN; changesets/action v2 doesn't.
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
 
