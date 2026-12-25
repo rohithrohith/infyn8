@@ -8,7 +8,7 @@ import { useVideoPlayerStoreInstance } from '../../contexts/VideoPlayerContext'
 import type { CastWindow } from '../../video-player/cast/castGlobals'
 import { configurePlayer } from '../playerConfig'
 import { INTERACTION_AREA_ATTRIBUTE } from '../../video-player/keyboard/guard'
-import { useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps, type VideoPlayerTheme } from '../../video-player'
+import { Timeline, useAriaKeyShortcuts, useShortcutLabel, useVideoPlayerEvent, VideoPlayer, type KeyboardScope, type VideoPlayerEvent, type VideoPlayerInstance, type VideoPlayerProps, type VideoPlayerTheme } from '../../video-player'
 
 type PlayerRef = RefObject<VideoPlayerInstance | null>
 
@@ -1590,11 +1590,10 @@ describe( '<VideoPlayer>', () => {
 		} )
 	} )
 
-	// Live streams report `video.duration` as Infinity until (or unless) a finite duration is known.
+	// `video.duration` is NaN until the metadata is in.
 	describe( 'unknown duration', () => {
-		it( 'the timeline shows no playhead or event markers until the duration is known', () => {
+		it( 'the timeline renders without a playhead or event markers until the duration is known', () => {
 			const { container, video } = renderPlayer( { timelineData: { events: [{ id: 'goal', title: 'Goal', startTime: 5, endTime: 6 }] } } )
-			loadMedia( video, Infinity )
 
 			timeUpdate( video, 7 )
 
@@ -1603,18 +1602,15 @@ describe( '<VideoPlayer>', () => {
 			expect( container.querySelector( '.infyn8__timeline-marker' ) ).not.toBeInTheDocument()
 			expect( container.querySelector( '[data-event-id="goal"]' ) ).not.toBeInTheDocument()
 
-			setMediaState( video, { duration: 100 } )
-			fire( video, 'durationchange' )
+			loadMedia( video )
 
 			expect( container.querySelector( '.infyn8__timeline-marker' ) ).toBeInTheDocument()
 			expect( container.querySelector( '[data-event-id="goal"]' ) ).toBeInTheDocument()
 		} )
 
-		// The target would be a fraction of Infinity, which the browser refuses as a currentTime.
 		it( 'pressing on the timeline does not seek', async () => {
 			const onBeforeSeek = vi.fn()
 			const { video } = renderPlayer( { onBeforeSeek } )
-			loadMedia( video, Infinity )
 			timeUpdate( video, 7 )
 			const slider = screen.getByRole( 'slider', { name: 'Seek' } )
 			const timeline = slider.parentElement
@@ -1627,6 +1623,56 @@ describe( '<VideoPlayer>', () => {
 
 			expect( video.currentTime ).toBe( 7 )
 			expect( onBeforeSeek ).not.toHaveBeenCalled()
+		} )
+
+		it( 'hovering the timeline shows no preview until the duration is known', () => {
+			const { container, video } = renderPlayer()
+			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
+			if ( !timeline ) throw new Error( 'No timeline root' )
+			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
+			const previewText = () => container.querySelector( '.infyn8__timeline-preview-text' )?.textContent?.trim()
+
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBeUndefined()
+
+			loadMedia( video )
+			fireEvent.pointerMove( timeline, { clientX: 50 } )
+			expect( previewText() ).toBe( '00:25' )
+		} )
+	} )
+
+	// Live streams report `video.duration` as Infinity until (or unless) a finite duration is known.
+	describe( 'live streams', () => {
+		it( 'an infinite duration hides the timeline and sets isLive', () => {
+			const { video, player } = renderPlayer()
+			loadMedia( video, Infinity )
+
+			expect( screen.queryByRole( 'slider', { name: 'Seek' } ) ).not.toBeInTheDocument()
+			expect( player().state.isLive ).toBe( true )
+			expect( player().state.duration ).toBe( 0 )
+		} )
+
+		it( 'the timeline comes back when a VOD source replaces the live one', () => {
+			const { video, player } = renderPlayer()
+			loadMedia( video, Infinity )
+
+			setMediaState( video, { duration: NaN } )
+			fire( video, 'emptied' )
+			expect( player().state.isLive ).toBe( false )
+			expect( screen.getByRole( 'slider', { name: 'Seek' } ) ).toBeInTheDocument()
+
+			setMediaState( video, { duration: 100 } )
+			fire( video, 'durationchange' )
+			expect( screen.getByRole( 'slider', { name: 'Seek' } ) ).toHaveAttribute( 'aria-valuemax', '100' )
+		} )
+
+		it( 'an exported <Timeline /> in custom controls renders nothing too', () => {
+			const { video } = renderPlayer( { controls: false, children: <div className="my-controls"><Timeline /></div> } )
+			expect( screen.getByRole( 'slider', { name: 'Seek' } ) ).toBeInTheDocument()
+
+			loadMedia( video, Infinity )
+
+			expect( screen.queryByRole( 'slider', { name: 'Seek' } ) ).not.toBeInTheDocument()
 		} )
 
 		it( 'defaults.start_percent is ignored, since there is nothing to take a percentage of', () => {
@@ -1665,23 +1711,6 @@ describe( '<VideoPlayer>', () => {
 
 			await user.keyboard( '{End}' )
 			expect( video.currentTime ).toBe( 130 )
-		} )
-
-		it( 'hovering the timeline shows no preview until the duration is known', () => {
-			const { container, video } = renderPlayer()
-			loadMedia( video, Infinity )
-			const timeline = screen.getByRole( 'slider', { name: 'Seek' } ).parentElement
-			if ( !timeline ) throw new Error( 'No timeline root' )
-			vi.spyOn( timeline, 'getBoundingClientRect' ).mockReturnValue( { x: 0, left: 0, width: 200 } as DOMRect )
-			const previewText = () => container.querySelector( '.infyn8__timeline-preview-text' )?.textContent?.trim()
-
-			fireEvent.pointerMove( timeline, { clientX: 50 } )
-			expect( previewText() ).toBeUndefined()
-
-			setMediaState( video, { duration: 100 } )
-			fire( video, 'durationchange' )
-			fireEvent.pointerMove( timeline, { clientX: 50 } )
-			expect( previewText() ).toBe( '00:25' )
 		} )
 	} )
 

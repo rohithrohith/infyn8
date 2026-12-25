@@ -239,6 +239,8 @@ export interface VideoPlayerStoreState {
 	isReady: boolean
 	/** The current source has played; false again once 'emptied' fires. Hides the start overlay. */
 	hasStarted: boolean
+	/** The current source's duration is Infinity (a live stream); false again once 'emptied' fires. Hides the timeline. */
+	isLive: boolean
 
 	// Data (internal)
 	mousePositionOnTimeline?: { timelinePercent?: number, globalX?: number }

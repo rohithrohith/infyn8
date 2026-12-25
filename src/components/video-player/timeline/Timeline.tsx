@@ -14,6 +14,7 @@ const Timeline = () => {
         timelineEvents = EMPTY_ARRAY,
         timelineChapters = EMPTY_ARRAY,
         duration,
+        isLive,
         timelinePointerMetadata,
         highlightedEventId,
         previewConfig,
@@ -23,6 +24,7 @@ const Timeline = () => {
         timelineChapters: state.timelineChapters,
         timelineEvents: state.timelineEvents,
         duration: state.duration,
+        isLive: state.isLive,
         timelinePointerMetadata: state.timelinePointerMetadata,
         highlightedEventId: state.highlightedEventId,
         previewConfig: state.previewConfig,
@@ -33,7 +35,7 @@ const Timeline = () => {
     const currentSecond = useVideoPlayerStore( ( state ) => Math.floor( state.currentTime ) )
 
     const { eventHandlers, setTimelineContainerRef } = actions
-    // Unknown (e.g. a live stream's Infinity) until a finite duration comes in: nothing can be placed on the timeline yet.
+    // Unknown until the metadata is in: nothing can be placed on the timeline yet.
     const hasDuration = !!duration && isFinite( duration )
     const videoDuration = hasDuration ? duration : 1
     const knownDuration = duration && isFinite( duration ) ? Math.floor( duration ) : 0
@@ -53,6 +55,9 @@ const Timeline = () => {
             document.removeEventListener( 'touchmove', eventHandlers.handlePointerMove )
         }
     }, [eventHandlers] )
+
+    // A live stream has no end to seek against. Checked here rather than in Controls, so custom layouts hide it too.
+    if ( isLive ) return null
 
     return (
         <div

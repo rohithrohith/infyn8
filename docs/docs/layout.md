@@ -39,7 +39,7 @@ configurePlayer( { layout: { controlsBar: { left: ['play', 'volume', 'time'] } }
 | `controlsBarTop` | `left`, `right` | Empty, so it doesn't render. |
 | `controlsBar` | `left`, `right` | Play, seek, volume, time, chapter title · captions, picture-in-picture, playback speed, cast, settings, fullscreen. |
 | `topRight` | `controls` | Empty on wide players. Narrow players move some controls here (see [Narrow players](#narrow-players)). |
-| `timeline` | – | The seek bar. |
+| `timeline` | – | The seek bar. Hidden for live streams (`state.isLive`), since they have no duration to seek along. |
 | `interactionArea` | – | The area over the video that takes clicks, taps and double-taps. |
 
 Every region takes `enabled`. `enabled: false` hides it and everything in it:

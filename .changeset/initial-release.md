@@ -7,6 +7,7 @@ Initial release of the video player (`@infyn8/react/video-player`):
 - `VideoPlayer` component with a styled default layout (`@infyn8/react/video-player/styles.css`) and themeable CSS variables
 - Ejectable: replace any control, overlay or icon, or build your own layout from the player's parts
 - HLS streaming through the optional `hls.js` peer, loaded only for HLS sources, with quality levels
+- Live streams (infinite duration) hide the timeline and expose `isLive` in player state
 - Chapters (including non-playable chapters that seeking skips) and timeline events
 - Captions and transcripts
 - Keyboard shortcuts with configurable bindings and a shortcuts overlay

@@ -41,6 +41,8 @@ export interface VideoPlayerState {
 	currentTime: number
 	/** `0` until the metadata is in. */
 	duration: number
+	/** The source is a live stream (its duration is infinite; `duration` stays `0`). The timeline is hidden. */
+	isLive: boolean
 	/** The end of the buffered range around the playhead. */
 	bufferedEnd: number
 	/** The real level (0-1), also while muted. */
@@ -98,6 +100,7 @@ export function selectPublicState ( internal: VideoPlayerStoreState ): VideoPlay
 		seeking: internal.isSeeking,
 		currentTime: internal.currentTime,
 		duration: internal.duration,
+		isLive: internal.isLive,
 		bufferedEnd: internal.buffered,
 		volume: internal.volume,
 		muted: internal.isMuted,

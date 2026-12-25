@@ -54,7 +54,7 @@ export function bindMediaEvents ( { video, container, store, emitter, logger }: 
 	onVideo( 'emptied', () => {
 		hasMetadata = false
 		isReady = false
-		setState( { isReady: false, hasStarted: false } )
+		setState( { isReady: false, hasStarted: false, isLive: false } )
 		actions().setError( null )
 	} )
 

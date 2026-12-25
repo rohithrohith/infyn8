@@ -211,6 +211,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 		error: null,
 		isReady: false,
 		hasStarted: false,
+		isLive: false,
 		isMuted: false,
 
 		// Data (internal)
@@ -589,7 +590,12 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			calculateDuration: () => {
 				const { videoElement } = get()
 				if ( !videoElement ) return
-				set( { duration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0, videoDuration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0 } )
+				set( {
+					duration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0,
+					videoDuration: videoElement.duration && isFinite( videoElement.duration ) ? videoElement.duration : 0,
+					// Only Infinity means live: NaN (no metadata yet) and 0 keep the timeline.
+					isLive: videoElement.duration === Infinity,
+				} )
 			},
 			// Muting leaves the volume alone; a volume of 0 counts as muted.
 			toggleMute: () => {
@@ -1374,6 +1380,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 					error: null,
 					isReady: false,
 					hasStarted: false,
+					isLive: false,
 					controlsVisible: false,
 					controlsVisibilityTimeoutId: null,
 					seekFlash: null,

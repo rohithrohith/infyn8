@@ -28,6 +28,7 @@ import { useVideoPlayerState, type VideoPlayerState } from '@infyn8/react/video-
 | `seeking` | `boolean` | A seek or a timeline drag is in progress. |
 | `currentTime` | `number` | The playhead position. |
 | `duration` | `number` | The media duration; `0` until the metadata is in. |
+| `isLive` | `boolean` | The source is a live stream: its duration is infinite (`duration` stays `0`). The timeline is hidden. `false` again while a new source loads. |
 | `bufferedEnd` | `number` | The end of the buffered range around the playhead. |
 | `volume` | `number` | The volume level, 0–1. It keeps its value while muted. |
 | `muted` | `boolean` | The player is muted. |
