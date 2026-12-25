@@ -57,7 +57,7 @@ Two events report quality:
 
 ## Live streams
 
-A live stream has no known duration: `video.duration` is `Infinity`, and the player's `duration` stays `0`. While the duration is infinite, the timeline is hidden, including an exported `<Timeline />` in your own controls, and `state.isLive` is `true`. Markers, chapters and hover previews don't apply. `defaults.start_percent` is ignored too. If the stream later reports a finite duration, or a new source loads, the timeline comes back.
+A live stream has no known duration: `video.duration` is `Infinity`, and the player's `duration` stays `0`. While the duration is infinite, the timeline is hidden, including an exported `<Timeline />` in your own controls, and `state.isLive` is `true`. Markers, chapters and hover previews don't apply. The time display shows a red dot and the current time, with no duration or remaining time. Clicking it goes to the live edge, as End does. The dot turns grey while playback is behind the live edge: with hls.js, more than two segment durations (`#EXT-X-TARGETDURATION`) behind where hls.js plays live from; with native HLS, which doesn't report that, more than 30 seconds behind the end of the seekable range. `defaults.start_percent` is ignored too. If the stream later reports a finite duration, or a new source loads, the timeline comes back.
 
 Seeking works within the stream's seekable window (`video.seekable`):
 

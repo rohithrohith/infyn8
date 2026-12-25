@@ -104,6 +104,10 @@ export const DEFAULT_VIDEO_PLAYER_CLASSES: VideoPlayerClasses = {
         button: "infyn8__button infyn8__button--text infyn8__button--stretched",
     },
 
+    timeDisplay: {
+        liveIndicator: "infyn8__live-indicator",
+    },
+
     volumeController: {
         root: "infyn8__volume-controller",
         sliderInputContainer: "infyn8__volume-controller-slider",

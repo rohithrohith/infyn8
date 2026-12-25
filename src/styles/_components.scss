@@ -361,6 +361,19 @@ $slider-thumb: var(--infyn8-slider-thumb, var(--infyn8-accent, #ffffff));
   padding-right: 10px;
 }
 
+.infyn8__live-indicator {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--infyn8-live-indicator);
+}
+
+.infyn8__live-indicator[data-behind] {
+  background: var(--infyn8-live-indicator-behind);
+}
+
 .infyn8__button:hover {
   background: var(--infyn8-hover-bg);
 }

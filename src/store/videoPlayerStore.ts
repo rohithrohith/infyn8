@@ -857,9 +857,10 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 			},
 			seekToStart: ( source = 'api' ) => get().actions.seekTo( 0, source ),
 			seekToEnd: ( source = 'api' ) => {
-				const { actions, duration } = get()
+				const { actions, duration, hlsInstance } = get()
 				// Without a duration seekTo clamps this to the end of the seekable window: a live stream's live edge.
-				return actions.seekTo( duration || Infinity, source )
+				// hls.js knows the newest point it can play without stalling, a few segments short of that end.
+				return actions.seekTo( duration || ( hlsInstance?.liveSyncPosition ?? Infinity ), source )
 			},
 			frameStep: ( direction, source = 'api' ) => {
 				const { videoElement, actions } = get()

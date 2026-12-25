@@ -56,6 +56,10 @@ export interface VideoPlayerTheme {
 	timelineMarker: string
 	/** Gap between chapter segments on the timeline. */
 	chapterGap: string
+	/** The dot in the time display during a live stream. */
+	liveIndicator: string
+	/** The live dot while playback is behind the live edge. */
+	liveIndicatorBehind: string
 	/** Slider (volume) track background. */
 	sliderTrack: string
 	/** Slider fill. Follows `accent` when unset. */
@@ -97,6 +101,8 @@ export const THEME_CSS_VARS: Readonly<Record<VideoPlayerThemeToken, `--infyn8-${
 	timelineLocked: '--infyn8-timeline-locked',
 	timelineMarker: '--infyn8-timeline-marker',
 	chapterGap: '--infyn8-timeline-chapter-gap',
+	liveIndicator: '--infyn8-live-indicator',
+	liveIndicatorBehind: '--infyn8-live-indicator-behind',
 	sliderTrack: '--infyn8-slider-track',
 	sliderFill: '--infyn8-slider-fill',
 	sliderThumb: '--infyn8-slider-thumb',
@@ -132,6 +138,8 @@ export const DEFAULT_THEME: Readonly<Omit<VideoPlayerTheme, 'accent' | 'controls
 	timelineLocked: 'rgba(120, 30, 30, 0.75)',
 	timelineMarker: '#ffc700',
 	chapterGap: '4px',
+	liveIndicator: '#ff3b30',
+	liveIndicatorBehind: 'rgb(160, 160, 160)',
 	sliderTrack: 'grey',
 	sliderFill: '#fff',
 	sliderThumb: '#ffffff',

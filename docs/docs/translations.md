@@ -147,6 +147,9 @@ translated. A custom action without a `group` is listed under `shortcutsGroupCus
 | `seekSliderValue` | `{current} of {duration}` | `{current}`, `{duration}` |
 | `timeDisplay` | `{current} / {duration}` | `{current}`, `{duration}` |
 | `timeDisplayLabel` | `Time {time} of {duration}` | `{time}`, `{duration}` |
+| `timeDisplayLiveLabel` | `Time {time}, live. Go to the live edge` | `{time}` |
+| `timeDisplayBehindLiveLabel` | `Time {time}, behind live. Go to the live edge` | `{time}` |
+| `goToLive` | `Go to the live edge` | - |
 | `enterFullscreen` | `Enter fullscreen` | - |
 | `exitFullscreen` | `Exit fullscreen` | - |
 | `pictureInPicture` | `Picture-in-picture` | - |

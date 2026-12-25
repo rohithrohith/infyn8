@@ -112,6 +112,8 @@ fixed box, give the video an aspect ratio; media of another shape is letterboxed
 | `timelineLocked` | `--infyn8-timeline-locked` | `rgba(120, 30, 30, 0.75)` | Locked chapters |
 | `timelineMarker` | `--infyn8-timeline-marker` | `#ffc700` | Timeline event markers |
 | `chapterGap` | `--infyn8-timeline-chapter-gap` | `4px` | Gap between chapter segments |
+| `liveIndicator` | `--infyn8-live-indicator` | `#ff3b30` | The dot in the time display during a live stream |
+| `liveIndicatorBehind` | `--infyn8-live-indicator-behind` | `rgb(160, 160, 160)` | The live dot while playback is behind the live edge |
 | `sliderTrack` | `--infyn8-slider-track` | `grey` | Volume slider track |
 | `sliderFill` | `--infyn8-slider-fill` | `accent`, else `#fff` (`#3b82f6` for Firefox's native fill) | Volume slider fill |
 | `sliderThumb` | `--infyn8-slider-thumb` | `accent`, else `#ffffff` | Volume slider thumb |
@@ -255,6 +257,12 @@ Top-level keys:
 | `buttons.iconButton` | `infyn8__button infyn8__button--icon` | Round icon button. Every built-in icon-only control uses it. |
 | `buttons.stretchedIconButton` | `infyn8__button infyn8__button--stretched` | Icon button that stretches to its content, for custom buttons with an icon and a label (`variant="stretched"`). No built-in control uses it. |
 | `buttons.button` | `infyn8__button infyn8__button--text infyn8__button--stretched` | Text button. |
+
+**`timeDisplay`**: The time display.
+
+| Key | Default class | Element |
+| --- | --- | --- |
+| `timeDisplay.liveIndicator` | `infyn8__live-indicator` | The dot before the time during a live stream. |
 
 **`volumeController`**: Volume control.
 
@@ -430,12 +438,13 @@ page style independently. These attributes are part of the public styling API.
 | `data-touch` | The device is touch-primary (`(hover: none) and (pointer: coarse)`). |
 | `data-narrow` | The controls are narrower than [`layout.narrow.breakpoint`](./layout.md#narrow-players). |
 
-Two elements inside the player carry their own state attribute:
+Some elements inside the player carry their own state attribute:
 
 | Element | Attribute | Present when |
 | --- | --- | --- |
 | `.infyn8__timeline-event-marker` | `data-highlighted` | Its event chip was just clicked (for 2 seconds). |
 | `.infyn8__captions-container` | `data-grabbing` | The viewer is dragging the caption box. |
+| `.infyn8__live-indicator` | `data-behind` | Playback of a live stream is behind the live edge. |
 
 ```css
 /* Dim the video while paused, but not once it has ended. */

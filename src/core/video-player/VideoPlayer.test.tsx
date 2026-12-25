@@ -1652,6 +1652,53 @@ describe( '<VideoPlayer>', () => {
 			expect( player().state.duration ).toBe( 0 )
 		} )
 
+		it( 'the time display shows only the current time, and a click goes to the live edge', async () => {
+			const user = userEvent.setup()
+			const { video } = renderPlayer()
+			loadMedia( video, Infinity )
+			setMediaState( video, { seekable: [[100, 130]] } )
+			timeUpdate( video, 107 )
+
+			const time = screen.getByRole( 'button', { name: 'Time 01:47, live. Go to the live edge' } )
+			expect( time ).toHaveTextContent( /^01:47$/ )
+
+			await user.click( time )
+			expect( video.currentTime ).toBe( 130 )
+		} )
+
+		it( 'the live dot turns grey while playback is more than 30 seconds behind the seekable end', () => {
+			const { container, video } = renderPlayer()
+			loadMedia( video, Infinity )
+			setMediaState( video, { seekable: [[0, 130]], currentTime: 110 } )
+			fire( video, 'seeked' )
+			const dot = () => container.querySelector( '.infyn8__live-indicator' )
+			expect( dot() ).not.toHaveAttribute( 'data-behind' )
+
+			setMediaState( video, { currentTime: 50 } )
+			fire( video, 'seeked' )
+
+			expect( dot() ).toHaveAttribute( 'data-behind' )
+			expect( screen.getByRole( 'button', { name: /behind live/ } ) ).toBeInTheDocument()
+		} )
+
+		it( 'with hls.js, the dot greys two segments behind its live sync position, and going live lands there', async () => {
+			const user = userEvent.setup()
+			let store: PlayerStore | undefined
+			const { container, video } = renderPlayer( { panel: <StoreProbe onStore={( s ) => { store = s }} /> } )
+			loadMedia( video, Infinity )
+			setMediaState( video, { seekable: [[100, 130]], currentTime: 119 } )
+			type HlsInstance = NonNullable<ReturnType<PlayerStore['getState']>['hlsInstance']>
+			act( () => store?.setState( { hlsInstance: { liveSyncPosition: 124, latestLevelDetails: { targetduration: 2 } } as unknown as HlsInstance } ) )
+			const dot = () => container.querySelector( '.infyn8__live-indicator' )
+			expect( dot() ).toHaveAttribute( 'data-behind' )
+
+			await user.click( screen.getByRole( 'button', { name: /live edge/ } ) )
+			fire( video, 'seeked' )
+
+			expect( video.currentTime ).toBe( 124 )
+			expect( dot() ).not.toHaveAttribute( 'data-behind' )
+		} )
+
 		it( 'the timeline comes back when a VOD source replaces the live one', () => {
 			const { video, player } = renderPlayer()
 			loadMedia( video, Infinity )

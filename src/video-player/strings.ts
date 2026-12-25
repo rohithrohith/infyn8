@@ -33,6 +33,12 @@ export interface VideoPlayerStrings {
 	timeDisplay: string
 	/** `{time}`, `{duration}` - the time display's accessible name; `{time}` is the shown time. */
 	timeDisplayLabel: string
+	/** `{time}` - the time display's accessible name for a live stream, which shows no duration; a click goes to the live edge. */
+	timeDisplayLiveLabel: string
+	/** `{time}` - `timeDisplayLiveLabel` while playback is behind the live edge. */
+	timeDisplayBehindLiveLabel: string
+	/** The time display's tooltip during a live stream. */
+	goToLive: string
 	enterFullscreen: string
 	exitFullscreen: string
 	pictureInPicture: string
@@ -134,6 +140,8 @@ export interface VideoPlayerStringPlaceholders {
 	seekSliderValue: 'current' | 'duration'
 	timeDisplay: 'current' | 'duration'
 	timeDisplayLabel: 'time' | 'duration'
+	timeDisplayLiveLabel: 'time'
+	timeDisplayBehindLiveLabel: 'time'
 	currentChapter: 'title'
 	playbackRateValue: 'rate'
 	qualityHeight: 'height'
@@ -164,6 +172,9 @@ export const DEFAULT_STRINGS: Readonly<VideoPlayerStrings> = {
 	seekSliderValue: '{current} of {duration}',
 	timeDisplay: '{current} / {duration}',
 	timeDisplayLabel: 'Time {time} of {duration}',
+	timeDisplayLiveLabel: 'Time {time}, live. Go to the live edge',
+	timeDisplayBehindLiveLabel: 'Time {time}, behind live. Go to the live edge',
+	goToLive: 'Go to the live edge',
 	enterFullscreen: 'Enter fullscreen',
 	exitFullscreen: 'Exit fullscreen',
 	pictureInPicture: 'Picture-in-picture',

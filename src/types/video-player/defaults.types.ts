@@ -159,6 +159,12 @@ export interface VideoPlayerClasses {
         button: string
     }
 
+    /** The time display. */
+    timeDisplay: {
+        /** The dot before the time during a live stream. Default `infyn8__live-indicator`. */
+        liveIndicator: string
+    }
+
     /** Volume control. */
     volumeController: {
         /** Mute button and slider. Default `infyn8__volume-controller`. */
