@@ -39,6 +39,13 @@
 		"gzip": true
 	},
 	{
+		"name": "@infyn8/react/media",
+		"path": "dist/media/index.js",
+		"import": "{ openMedia, captureFrame }",
+		"limit": "2.05 kB",
+		"gzip": true
+	},
+	{
 		"name": "@infyn8/react/video-player/styles.css",
 		"path": "dist/video-player/styles.css",
 		"limit": "5.75 kB",

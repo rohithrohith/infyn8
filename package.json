@@ -62,6 +62,16 @@
 				"default": "./dist/utils/index.cjs"
 			}
 		},
+		"./media": {
+			"import": {
+				"types": "./dist/media/index.d.ts",
+				"default": "./dist/media/index.js"
+			},
+			"require": {
+				"types": "./dist/media/index.d.cts",
+				"default": "./dist/media/index.cjs"
+			}
+		},
 		"./package.json": "./package.json"
 	},
 	"typesVersions": {
@@ -71,6 +81,9 @@
 			],
 			"utils": [
 				"./dist/utils/index.d.ts"
+			],
+			"media": [
+				"./dist/media/index.d.ts"
 			]
 		}
 	},

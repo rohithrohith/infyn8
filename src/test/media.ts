@@ -21,9 +21,26 @@ export type MediaState = {
 	seeking: boolean
 	/** `[start, end]` pairs, read back through `seekable` as a TimeRanges. */
 	seekable: [number, number][]
+	/** `[start, end]` pairs, read back through `buffered` as a TimeRanges. */
+	buffered: [number, number][]
+	error: MediaError | null
+	/** Read back through `videoWidth` / `videoHeight` on a `<video>`. */
+	videoWidth: number
+	videoHeight: number
 }
 
-const initialState = (): MediaState => ( { currentTime: 0, duration: NaN, paused: true, readyState: 0, seeking: false, seekable: [] } )
+const initialState = (): MediaState => ( {
+	currentTime: 0,
+	duration: NaN,
+	paused: true,
+	readyState: 0,
+	seeking: false,
+	seekable: [],
+	buffered: [],
+	error: null,
+	videoWidth: 0,
+	videoHeight: 0,
+} )
 
 const states = new WeakMap<HTMLMediaElement, MediaState>()
 
@@ -143,7 +160,14 @@ const textTracksOf = ( media: HTMLMediaElement ): StubTextTrackList => {
 	return list
 }
 
-const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'seekable', 'textTracks', 'addTextTrack'] as const
+const STUBBED_PROPERTIES = ['play', 'pause', 'load', 'currentTime', 'duration', 'paused', 'readyState', 'seeking', 'seekable', 'buffered', 'error', 'textTracks', 'addTextTrack'] as const
+
+// jsdom defines these on HTMLVideoElement.prototype, where they'd shadow a stub on HTMLMediaElement.prototype.
+const STUBBED_VIDEO_PROPERTIES = ['videoWidth', 'videoHeight'] as const
+
+const toTimeRanges = ( ranges: [number, number][] ): TimeRanges => (
+	{ length: ranges.length, start: ( index ) => ranges[index][0], end: ( index ) => ranges[index][1] }
+)
 
 const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 	configurable: true,
@@ -157,8 +181,12 @@ const stateAccessor = ( key: keyof MediaState ): PropertyDescriptor => ( {
 
 export const installMediaStubs = (): ( () => void ) => {
 	const proto = HTMLMediaElement.prototype
+	const videoProto = HTMLVideoElement.prototype
 	const originals = new Map<string, PropertyDescriptor | undefined>(
 		STUBBED_PROPERTIES.map( ( name ) => [name, Object.getOwnPropertyDescriptor( proto, name )] ),
+	)
+	const videoOriginals = new Map<string, PropertyDescriptor | undefined>(
+		STUBBED_VIDEO_PROPERTIES.map( ( name ) => [name, Object.getOwnPropertyDescriptor( videoProto, name )] ),
 	)
 	const originalVTTCue = Object.getOwnPropertyDescriptor( globalThis, 'VTTCue' )
 
@@ -201,10 +229,16 @@ export const installMediaStubs = (): ( () => void ) => {
 		seekable: {
 			configurable: true,
 			get( this: HTMLMediaElement ): TimeRanges {
-				const ranges = stateOf( this ).seekable
-				return { length: ranges.length, start: ( index ) => ranges[index][0], end: ( index ) => ranges[index][1] }
+				return toTimeRanges( stateOf( this ).seekable )
 			},
 		},
+		buffered: {
+			configurable: true,
+			get( this: HTMLMediaElement ): TimeRanges {
+				return toTimeRanges( stateOf( this ).buffered )
+			},
+		},
+		error: stateAccessor( 'error' ),
 		textTracks: {
 			configurable: true,
 			get( this: HTMLMediaElement ) {
@@ -221,14 +255,20 @@ export const installMediaStubs = (): ( () => void ) => {
 			},
 		},
 	} )
+	Object.defineProperties( videoProto, {
+		videoWidth: stateAccessor( 'videoWidth' ),
+		videoHeight: stateAccessor( 'videoHeight' ),
+	} )
 	Object.defineProperty( globalThis, 'VTTCue', { configurable: true, writable: true, value: StubCue } )
 
 	return () => {
-		for ( const [name, descriptor] of originals ) {
-			if ( descriptor ) {
-				Object.defineProperty( proto, name, descriptor )
-			} else {
-				Reflect.deleteProperty( proto, name )
+		for ( const [target, descriptors] of [[proto, originals], [videoProto, videoOriginals]] as const ) {
+			for ( const [name, descriptor] of descriptors ) {
+				if ( descriptor ) {
+					Object.defineProperty( target, name, descriptor )
+				} else {
+					Reflect.deleteProperty( target, name )
+				}
 			}
 		}
 		if ( originalVTTCue ) {
@@ -245,6 +285,22 @@ export const setMediaState = ( media: HTMLMediaElement, patch: Partial<MediaStat
 
 export const dispatchMediaEvent = ( media: HTMLMediaElement, type: string ): void => {
 	media.dispatchEvent( new Event( type ) )
+}
+
+/** Makes every `currentTime` write on `media` fire `seeking`, then `seeked` a task later, as a browser seek does. */
+export const completeSeeks = ( media: HTMLMediaElement ): void => {
+	Object.defineProperty( media, 'currentTime', {
+		configurable: true,
+		get: () => stateOf( media ).currentTime,
+		set: ( value: number ) => {
+			setMediaState( media, { currentTime: value, seeking: true } )
+			dispatchMediaEvent( media, 'seeking' )
+			setTimeout( () => {
+				setMediaState( media, { seeking: false } )
+				dispatchMediaEvent( media, 'seeked' )
+			} )
+		},
+	} )
 }
 
 /**
