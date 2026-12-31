@@ -3,7 +3,7 @@ import { DEFAULT_TRANSCRIPT_CLASSES } from '../../../constants/defaults'
 import type { ClassOverrides, TranscriptClasses } from '../../../types/video-player/defaults.types'
 import type { TranscriptCue } from '../../../types/video-player/player.types'
 import { combineClasses, mergeClasses } from '../../../utilities/mergers'
-import { formatDuration } from '../../../utilities/video-player/helpers'
+import { formatTime } from '../../../utils/time'
 
 export interface TranscriptProps {
     cues: TranscriptCue[]
@@ -32,7 +32,7 @@ export default function Transcript ( { cues, currentCueIndex, onSegmentSelect, c
                         className={combineClasses( classes.item, isActive && classes.itemActive )}
                         onClick={() => onSegmentSelect?.( cue, index )}
                     >
-                        <div className={classes.itemTime}>{formatDuration( cue.startTime )}</div>
+                        <div className={classes.itemTime}>{formatTime( cue.startTime, { pad: true } )}</div>
                         <div className={classes.itemText}>{cue.text}</div>
                     </div>
                 )

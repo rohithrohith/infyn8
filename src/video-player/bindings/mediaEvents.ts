@@ -4,6 +4,7 @@ import type { Logger } from '../../shared/logger'
 import type { VideoPlayerStoreState } from '../../types/video-player/player.types'
 import type { VideoPlayerEventMap } from '../events'
 import type { VideoPlayerInstance } from '../instance'
+import { getBufferedEnd } from '../../media/element'
 import { VIDEO_PLAYER_STATUS } from '../../store/videoPlayerStore'
 import { isPseudoFullscreen, setPseudoFullscreen } from '../pseudoFullscreen'
 
@@ -21,17 +22,6 @@ const getFullscreenElement = (): Element | null =>
 	document.fullscreenElement ?? ( document as PrefixedFullscreenDocument ).webkitFullscreenElement ?? null
 
 const finiteOrZero = ( value: number ) => ( value && isFinite( value ) ? value : 0 )
-
-// The end of the buffered range that contains the playhead, or `null` when the playhead is outside every range.
-function getBufferedEnd ( video: HTMLVideoElement ): number | null {
-	const ranges = video.buffered
-	const time = video.currentTime
-
-	for ( let i = 0; i < ranges.length; i++ ) {
-		if ( ranges.start( i ) <= time && time <= ranges.end( i ) ) return ranges.end( i )
-	}
-	return null
-}
 
 /**
  * Attaches every native media listener the player relies on. Each handler updates the store first, then fires

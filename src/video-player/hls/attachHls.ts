@@ -2,14 +2,8 @@ import type Hls from 'hls.js'
 import type { ErrorData } from 'hls.js'
 import type { Logger } from '../../shared/logger'
 import type { QualityLevel } from '../../types/video-player/player.types'
+import { getSourceType, HLS_MIME_TYPE } from '../../media/source'
 import { levelLabel } from './quality'
-
-const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
-
-const HLS_TYPES = [HLS_MIME_TYPE, 'application/x-mpegurl']
-
-const isHlsSource = ( src: string, type?: string ): boolean =>
-	( !!type && HLS_TYPES.includes( type.toLowerCase() ) ) || src.includes( '.m3u8' ) || src.includes( 'format=m3u8' )
 
 // iPhone: no MediaSource, only ManagedMediaSource. hls.js would run over it and turn off AirPlay.
 const onlyManagedMediaSource = (): boolean => !( 'MediaSource' in window ) && 'ManagedMediaSource' in window
@@ -102,7 +96,7 @@ function createInstance ( HlsClass: typeof Hls, options: AttachHlsOptions ): Hls
 export function attachHls ( options: AttachHlsOptions ): () => void {
 	const { video, src, type, logger } = options
 
-	if ( !isHlsSource( src, type ) || ( onlyManagedMediaSource() && video.canPlayType( HLS_MIME_TYPE ) !== '' ) ) {
+	if ( getSourceType( src, type ) !== 'hls' ||( onlyManagedMediaSource() && video.canPlayType( HLS_MIME_TYPE ) !== '' ) ) {
 		video.src = src
 		return () => {}
 	}

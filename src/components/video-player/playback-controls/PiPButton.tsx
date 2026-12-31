@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import VideoPlayerButton from '../VideoPlayerButton'
 import MenuButton from '../../common/MenuButton'
 import { useVideoPlayerStore, useVideoPlayerIcons, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
+import { isPictureInPictureSupported } from '../../../media/source'
 
 interface PiPButtonProps {
     variant?: 'icon-button' | 'menu'
@@ -11,14 +12,12 @@ interface PiPButtonProps {
 
 const subscribe = () => () => {}
 
-const isPiPSupported = () => 'pictureInPictureEnabled' in document
-
 // Not shown on the server and while hydrating, so the server markup matches.
 const isPiPSupportedOnServer = () => false
 
 const PiPButton = ( { variant = 'icon-button', onSelect }: PiPButtonProps ) => {
 
-    const isSupported = useSyncExternalStore( subscribe, isPiPSupported, isPiPSupportedOnServer )
+    const isSupported = useSyncExternalStore( subscribe, isPictureInPictureSupported, isPiPSupportedOnServer )
 
     const icons = useVideoPlayerIcons()
     const strings = useVideoPlayerStrings()

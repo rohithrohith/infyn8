@@ -49,6 +49,7 @@ export default function App () {
 - Imperative control through `ref` (`play`, `pause`, `seekTo`, ...)
 - Ejectable: theme tokens, class overrides, custom icons, strings, layout and components
 - Accessible controls, SSR-safe (`"use client"` entry), isolated state per player
+- Tools without React: time, WebVTT/SRT and chapter helpers in `@infyn8/react/utils` (server-safe), and frame capture, spritesheets and poster picking in the browser with `@infyn8/react/media`
 
 ## Documentation
 
@@ -57,6 +58,7 @@ export default function App () {
 - [Keyboard shortcuts](https://rohithrohith.github.io/infyn8/docs/keyboard-shortcuts)
 - [Customization](https://rohithrohith.github.io/infyn8/docs/customization) and [theming](https://rohithrohith.github.io/infyn8/docs/theming)
 - [SSR & Next.js](https://rohithrohith.github.io/infyn8/docs/ssr)
+- [Utilities](https://rohithrohith.github.io/infyn8/docs/utilities) and [media tools](https://rohithrohith.github.io/infyn8/docs/media-tools)
 - [API reference](https://rohithrohith.github.io/infyn8/docs/api)
 
 ## Browser support

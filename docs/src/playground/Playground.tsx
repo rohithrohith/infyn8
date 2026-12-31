@@ -1,9 +1,11 @@
-import { Fragment, StrictMode, useEffect, useState } from 'react'
+import { Fragment, StrictMode, useEffect, useRef, useState } from 'react'
+import type { VideoPlayerInstance } from '@infyn8/react/video-player'
 import { DEFAULT_CONFIG, loadConfig, saveConfig, type PlaygroundConfig } from './config'
 import { Credits } from './Credits'
 import { DevPanel } from './DevPanel'
 import { createEventLog } from './eventLogStore'
 import { Inspector } from './Inspector'
+import { MediaTools, type GeneratedMedia } from './MediaTools'
 import { PlayerSlot } from './PlayerSlot'
 import { createCustomSource, findSource, sourceCredits, type PlaygroundSource } from './sources'
 
@@ -25,7 +27,13 @@ export function Playground ( { colorMode }: PlaygroundProps ) {
 	const [stateHostA, setStateHostA] = useState<HTMLElement | null>( null )
 	const [stateHostB, setStateHostB] = useState<HTMLElement | null>( null )
 	const [custom, setCustom] = useState<PlaygroundSource | null>( null )
-	const source = config.source === 'custom' ? custom : findSource( config.source ) ?? null
+	const [generated, setGenerated] = useState<GeneratedMedia | null>( null )
+	const playerA = useRef<VideoPlayerInstance>( null )
+	const picked = config.source === 'custom' ? custom : findSource( config.source ) ?? null
+	// A poster or spritesheet made in the Media tools tab replaces the source's own, for that source only.
+	const source = picked && generated?.src === picked.src
+		? { ...picked, poster: generated.poster ?? picked.poster, preview: generated.preview ?? picked.preview }
+		: picked
 
 	useEffect( () => saveConfig( config ), [config] )
 
@@ -53,6 +61,7 @@ export function Playground ( { colorMode }: PlaygroundProps ) {
 								source={source}
 								log={log}
 								stateHost={stateHostA}
+								playerRef={playerA}
 							/>
 							{config.sideBySide && (
 								<PlayerSlot
@@ -94,6 +103,19 @@ export function Playground ( { colorMode }: PlaygroundProps ) {
 				twoPlayers={config.sideBySide}
 				onStateHostA={setStateHostA}
 				onStateHostB={setStateHostB}
+				mediaTools={picked ? (
+					<MediaTools
+						key={picked.src}
+						source={picked}
+						active={config.devTab === 'media'}
+						getTime={() => playerA.current?.video?.currentTime ?? 0}
+						onGenerated={setGenerated}
+					/>
+				) : (
+					<p className="pg-muted">
+						The tools run on the playing source; there is none yet.
+					</p>
+				)}
 			/>
 		</div>
 	)

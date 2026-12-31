@@ -55,7 +55,7 @@ const config: Config = {
 		[
 			'docusaurus-plugin-typedoc',
 			{
-				entryPoints: ['../src/index.ts', '../src/video-player/index.ts'],
+				entryPoints: ['../src/index.ts', '../src/video-player/index.ts', '../src/utils/index.ts', '../src/media/index.ts'],
 				tsconfig: '../tsconfig.json',
 				out: 'docs/api',
 				readme: 'none',

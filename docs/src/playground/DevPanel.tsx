@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent } from 'react'
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import type { DevTab } from './config'
 import { EventLog } from './EventLog'
 import type { EventLogStore } from './eventLogStore'
@@ -10,15 +10,19 @@ interface DevPanelProps {
 	twoPlayers: boolean
 	onStateHostA: ( host: HTMLElement | null ) => void
 	onStateHostB: ( host: HTMLElement | null ) => void
+	/** The Media tools tab's content. */
+	mediaTools: ReactNode
 }
 
 const TABS: readonly { id: DevTab, label: string }[] = [
 	{ id: 'events', label: 'Events' },
 	{ id: 'state', label: 'State' },
+	{ id: 'media', label: 'Media tools' },
 ]
 
-// Both panels stay mounted (hidden, not unmounted): the state hosts must exist for the players' portals.
-export function DevPanel ( { tab, onTabChange, log, twoPlayers, onStateHostA, onStateHostB }: DevPanelProps ) {
+// The panels stay mounted (hidden, not unmounted): the state hosts must exist for the players' portals, and
+// the media tools keep their results.
+export function DevPanel ( { tab, onTabChange, log, twoPlayers, onStateHostA, onStateHostB, mediaTools }: DevPanelProps ) {
 	const id = useId()
 	const tabs = useRef<( HTMLButtonElement | null )[]>( [] )
 
@@ -93,6 +97,16 @@ export function DevPanel ( { tab, onTabChange, log, twoPlayers, onStateHostA, on
 						</div>
 					)}
 				</div>
+			</div>
+
+			<div
+				role="tabpanel"
+				id={`${id}-media-panel`}
+				aria-labelledby={`${id}-media-tab`}
+				className="pg-devpanel__panel pg-devpanel__panel--scroll"
+				hidden={tab !== 'media'}
+			>
+				{mediaTools}
 			</div>
 		</section>
 	)

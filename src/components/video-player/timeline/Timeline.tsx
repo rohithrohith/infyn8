@@ -4,7 +4,7 @@ import { EMPTY_ARRAY } from '../../../constants/defaults'
 import { useEffect, type CSSProperties } from 'react'
 import TimelinePreviewContainer from './TimelinePreviewContainer'
 import { combineClasses } from '../../../utilities/mergers'
-import { formatClockTime } from '../../../utilities/video-player/helpers'
+import { formatTime } from '../../../utils/time'
 import { formatPlayerString } from '../../../video-player/strings'
 
 const Timeline = () => {
@@ -72,7 +72,7 @@ const Timeline = () => {
                 aria-valuemin={0}
                 aria-valuemax={knownDuration}
                 aria-valuenow={sliderValue}
-                aria-valuetext={formatPlayerString( strings, 'seekSliderValue', { current: formatClockTime( sliderValue ), duration: formatClockTime( knownDuration ) } )}
+                aria-valuetext={formatPlayerString( strings, 'seekSliderValue', { current: formatTime( sliderValue ), duration: formatTime( knownDuration ) } )}
                 onPointerDown={eventHandlers.handleMouseDownOnTimeline}
                 className={classes.timeline.wrapper}
             >

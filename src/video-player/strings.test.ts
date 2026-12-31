@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_STRINGS, formatPlayerString, formatString, mergeStrings, type VideoPlayerStrings } from './strings'
-import { formatClockTime } from '../utilities/video-player/helpers'
 
 describe( 'formatString', () => {
 	it( 'fills each placeholder from the values', () => {
@@ -49,23 +48,5 @@ describe( 'mergeStrings', () => {
 
 		expect( merged ).toMatchObject( { play: 'Play', pause: 'Pause', mute: '', volume: 'Volume' } )
 		expect( merged ).not.toHaveProperty( 'nope' )
-	} )
-} )
-
-describe( 'formatClockTime', () => {
-	it.each( [
-		[0, '0:00'],
-		[5.9, '0:05'],
-		[83, '1:23'],
-		[300, '5:00'],
-		[3723, '1:02:03'],
-	] )( '%s seconds -> %s', ( seconds, expected ) => {
-		expect( formatClockTime( seconds ) ).toBe( expected )
-	} )
-
-	it( 'treats negative and non-finite input as zero', () => {
-		expect( formatClockTime( -4 ) ).toBe( '0:00' )
-		expect( formatClockTime( NaN ) ).toBe( '0:00' )
-		expect( formatClockTime( Infinity ) ).toBe( '0:00' )
 	} )
 } )

@@ -3,7 +3,8 @@ import React, { useCallback, useMemo, useRef, useState, useSyncExternalStore } f
 import { useShallow } from 'zustand/react/shallow'
 
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
-import { getClientX, getClientY, sanitizeCueHtml } from '../../../utilities/video-player/helpers'
+import { getClientX, getClientY } from '../../../utilities/video-player/helpers'
+import { sanitizeCueHtml } from '../../../utils/cues'
 
 type DragEvent = React.PointerEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
 

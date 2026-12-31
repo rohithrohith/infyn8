@@ -25,6 +25,8 @@ export default function infyn8SourcePlugin( { siteDir }: LoadContext ): Plugin {
 					alias: {
 						'@infyn8/react/video-player/styles.css$': path.join( librarySrc, 'styles/video-player.scss' ),
 						'@infyn8/react/video-player$': path.join( librarySrc, 'video-player/index.ts' ),
+						'@infyn8/react/utils$': path.join( librarySrc, 'utils/index.ts' ),
+						'@infyn8/react/media$': path.join( librarySrc, 'media/index.ts' ),
 						'@infyn8/react$': path.join( librarySrc, 'index.ts' ),
 					},
 				},

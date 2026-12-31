@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { useVideoPlayerStore } from '../contexts/VideoPlayerContext'
-import { isBehindLiveEdge } from '../video-player/live'
+import { isBehindLiveEdge } from '../utils/live'
 
 // The live edge keeps moving while nothing fires on the <video> (e.g. while paused), so it's also checked this often.
 const CHECK_INTERVAL_MS = 1000
