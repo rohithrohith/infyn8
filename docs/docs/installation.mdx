@@ -87,10 +87,16 @@ import '@infyn8/react/video-player/styles.css'
 | `@infyn8/react` | Shared configuration and logging (`configurePlayer`, `configureLogger`, …) |
 | `@infyn8/react/video-player` | `VideoPlayer`, its hooks, event types and standalone components |
 | `@infyn8/react/video-player/styles.css` | Video player stylesheet |
+| `@infyn8/react/utils` | Time, WebVTT/SRT, chapter and cue helpers; no React or DOM needed ([Utilities](./utilities.md)) |
+| `@infyn8/react/media` | Frame capture, spritesheets, posters and media element helpers, for the browser ([Media tools](./media-tools.md)) |
+
+Each entry is built per module, so a bundler keeps only the exports you import.
 
 ## Next.js and React Server Components
 
 `@infyn8/react/video-player` is a client module (it starts with `"use client"`), so you can render `VideoPlayer` directly from a Server Component, such as a Next.js App Router page.
+
+`@infyn8/react/utils` is not a client module and doesn't use React, so its helpers work in Server Components too, for example `formatTime` to render a video's length on the server. `@infyn8/react/media` can be imported anywhere, but its tools need a browser: call them from client code.
 
 `@infyn8/react` is not a client module. Call `configurePlayer` and `configureLogger` in client code, for example in a `"use client"` providers file: a call in a Server Component runs only on the server and never reaches the player in the browser.
 

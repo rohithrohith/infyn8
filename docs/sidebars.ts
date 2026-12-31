@@ -28,6 +28,12 @@ const sidebars: SidebarsConfig = {
 				},
 			],
 		},
+		{
+			type: 'category',
+			label: 'Tools',
+			collapsed: false,
+			items: ['utilities', 'media-tools'],
+		},
 		'logging',
 		{
 			type: 'category',
