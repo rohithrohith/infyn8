@@ -8,7 +8,7 @@ export type KeyboardMode = 'focus' | 'hover' | 'global' | 'off'
 
 export type InspectorGroup = 'source' | 'timeline' | 'appearance' | 'behaviour' | 'debug'
 
-export type DevTab = 'events' | 'state'
+export type DevTab = 'events' | 'state' | 'media'
 
 export interface PlaygroundConfig {
 	/** A bundled source's id, or 'custom' for the user's own media. */

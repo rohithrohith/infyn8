@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { installMediaStubs } from '../../../src/test/media'
+import { installCanvasStubs, type CanvasStubs } from '../../../src/test/canvas'
+import { completeSeeks, dispatchMediaEvent, installMediaStubs, setMediaState } from '../../../src/test/media'
 import { Playground } from './Playground'
 
 const savedConfig = () => JSON.parse( localStorage.getItem( 'infyn8-qa-playground' ) ?? '{}' ) as Record<string, unknown>
@@ -137,10 +138,10 @@ describe( 'playground shell', () => {
 		expect( events ).toHaveAttribute( 'aria-selected', 'true' )
 
 		await user.keyboard( '{End}' )
-		expect( savedConfig().devTab ).toBe( 'state' )
+		expect( savedConfig().devTab ).toBe( 'media' )
 		unmount()
 		renderPlayground()
-		expect( screen.getByRole( 'tab', { name: 'State' } ) ).toHaveAttribute( 'aria-selected', 'true' )
+		expect( screen.getByRole( 'tab', { name: 'Media tools' } ) ).toHaveAttribute( 'aria-selected', 'true' )
 	} )
 
 	it( 'shows the theme default accent until one is picked, and Reset only while one is set', async () => {
@@ -158,5 +159,73 @@ describe( 'playground shell', () => {
 		expect( screen.getByText( 'Theme default' ) ).toBeInTheDocument()
 		expect( screen.queryByRole( 'button', { name: 'Reset' } ) ).not.toBeInTheDocument()
 		expect( savedConfig().accent ).toBe( '' )
+	} )
+} )
+
+describe( 'media tools tab', () => {
+	let restoreMedia: () => void
+	let canvas: CanvasStubs
+
+	// The tools' own off-screen video, loaded as Elephants Dream would.
+	const openTools = async ( user: ReturnType<typeof userEvent.setup> ) => {
+		await user.click( screen.getByRole( 'tab', { name: 'Media tools' } ) )
+		const tools = document.querySelector<HTMLVideoElement>( 'video[aria-hidden="true"]' )!
+		completeSeeks( tools )
+		setMediaState( tools, { duration: 653, videoWidth: 1024, videoHeight: 576, readyState: 2 } )
+		dispatchMediaEvent( tools, 'loadeddata' )
+		await screen.findByText( /^10:53 · 1024×576/ )
+	}
+
+	beforeEach( () => {
+		localStorage.clear()
+		restoreMedia = installMediaStubs()
+		canvas = installCanvasStubs()
+		Object.assign( URL, { createObjectURL: vi.fn( () => 'blob:generated' ), revokeObjectURL: vi.fn() } )
+	} )
+
+	afterEach( () => {
+		cleanup()
+		canvas.restore()
+		restoreMedia()
+	} )
+
+	it( 'opens the source only once the tab is shown', async () => {
+		const user = userEvent.setup()
+		renderPlayground()
+		expect( document.querySelectorAll( 'video' ) ).toHaveLength( 1 )
+
+		await openTools( user )
+		expect( screen.getByRole( 'button', { name: 'Capture frame' } ) ).toBeEnabled()
+	} )
+
+	it( 'captures the frame at player A\'s current time', async () => {
+		const user = userEvent.setup()
+		renderPlayground()
+		setMediaState( video(), { currentTime: 42 } )
+		await openTools( user )
+
+		await user.click( screen.getByRole( 'button', { name: 'Capture frame' } ) )
+
+		expect( await screen.findByRole( 'img', { name: 'Captured frame' } ) ).toBeInTheDocument()
+		expect( canvas.draws.map( ( { time, width } ) => [time, width] ) ).toEqual( [[42, 480]] )
+	} )
+
+	it( 'makes a picked poster the player\'s poster', async () => {
+		const user = userEvent.setup()
+		renderPlayground()
+		await openTools( user )
+
+		await user.click( screen.getByRole( 'button', { name: 'Pick poster' } ) )
+
+		expect( await screen.findByRole( 'img', { name: 'Picked poster' } ) ).toBeInTheDocument()
+		await waitFor( () => expect( video() ).toHaveAttribute( 'poster', 'blob:generated' ) )
+	} )
+
+	it( 'shows why an HLS source can\'t be opened', async () => {
+		localStorage.setItem( 'infyn8-qa-playground', JSON.stringify( { source: 'sintel-hls', devTab: 'media' } ) )
+		renderPlayground()
+
+		expect( await screen.findByRole( 'alert' ) ).toHaveTextContent( /^unsupported-source:/ )
+		expect( screen.getByRole( 'button', { name: 'Capture frame' } ) ).toBeDisabled()
 	} )
 } )

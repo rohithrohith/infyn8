@@ -706,6 +706,83 @@ $pg-own: ':where(:not(.pg-players *), :is(.pg-spinner, .pg-error-overlay, .pg-cu
   border-radius: 6px;
 }
 
+// Media tools tab
+
+.pg-tools {
+  display: grid;
+  gap: var(--pg-space-3);
+  max-width: 960px;
+
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    height: auto;
+    border-radius: 4px;
+    background: var(--pg-surface-2);
+  }
+  figcaption {
+    margin-top: var(--pg-space-1);
+    font-size: 12px;
+    color: var(--pg-text-muted);
+  }
+}
+
+.pg-tools__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2) var(--pg-space-5);
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--pg-text-muted);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--pg-font-mono);
+  }
+}
+
+.pg-tools__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-2);
+}
+
+.pg-tools__error {
+  color: #d93a3a;
+  overflow-wrap: anywhere;
+}
+
+.pg-tools__results,
+.pg-tools__strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pg-space-3);
+  align-items: flex-start;
+}
+
+.pg-tools__results img {
+  width: min(240px, 100%);
+}
+
+.pg-tools__strip {
+  gap: var(--pg-space-2);
+
+  img {
+    width: 120px;
+  }
+}
+
+// The sheet keeps its real size and scrolls sideways inside the panel.
+.pg-tools__sheet {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 // Component overrides under test.
 
 .pg-spinner {
