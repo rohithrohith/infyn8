@@ -2,14 +2,32 @@
 	{
 		"name": "@infyn8/react",
 		"path": "dist/index.js",
-		"limit": "4.15 kB",
+		"import": "{ createLogger }",
+		"limit": "0.5 kB",
 		"gzip": true,
 		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
 	},
 	{
 		"name": "@infyn8/react/video-player",
 		"path": "dist/video-player/index.js",
-		"limit": "39.5 kB",
+		"import": "{ VideoPlayer }",
+		"limit": "37.4 kB",
+		"gzip": true,
+		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
+	},
+	{
+		"name": "@infyn8/react/video-player { formatString }",
+		"path": "dist/video-player/index.js",
+		"import": "{ formatString }",
+		"limit": "0.3 kB",
+		"gzip": true,
+		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
+	},
+	{
+		"name": "@infyn8/react/video-player { themeToCssVars }",
+		"path": "dist/video-player/index.js",
+		"import": "{ themeToCssVars }",
+		"limit": "1 kB",
 		"gzip": true,
 		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
 	},

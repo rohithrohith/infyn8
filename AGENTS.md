@@ -14,7 +14,7 @@ other features expected of a modern player.
 - React 19 + TypeScript (strict mode)
 - Zustand for isolated player state, React Context for composition
 - SCSS for styling
-- Vite for the local dev player page, `tsup` for building the publishable package
+- Vite for the local dev player page, `tsdown` for building the publishable package (per-module output)
 - Docusaurus for the docs site (`docs/`), which also hosts the playground
 - ESLint (flat config) for linting, TypeDoc for API docs
 

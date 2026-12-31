@@ -44,7 +44,9 @@ const workDir = mkdtempSync( join( tmpdir(), 'infyn8-smoke-' ) )
 const failed = []
 
 try {
-	const [ { filename } ] = JSON.parse( npm( [ 'pack', '--json', '--pack-destination', workDir ], ROOT, { capture: true } ) )
+	// npm 12 prints an object keyed by package name; older versions print an array.
+	const packed = JSON.parse( npm( [ 'pack', '--json', '--pack-destination', workDir ], ROOT, { capture: true } ) )
+	const [ { filename } ] = Array.isArray( packed ) ? packed : Object.values( packed )
 	const tarball = join( workDir, filename )
 	console.log( `smoke: packed ${filename}` )
 
