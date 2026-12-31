@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     'video-player/index': 'src/video-player/index.ts',
+    'utils/index': 'src/utils/index.ts',
   },
   format: ['esm', 'cjs'],
   outDir: 'dist',

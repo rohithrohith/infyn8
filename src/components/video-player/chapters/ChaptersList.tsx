@@ -2,8 +2,8 @@ import { DEFAULT_CHAPTERS_LIST_CLASSES } from '../../../constants/defaults'
 import type { ChaptersListClasses, ClassOverrides } from '../../../types/video-player/defaults.types'
 import type { TimelineChapter } from '../../../types/video-player/player.types'
 import { combineClasses, mergeClasses } from '../../../utilities/mergers'
-import { formatDuration, getSpritesheetThumbnailStyle } from '../../../utilities/video-player/helpers'
-import type { TimelinePreviewProps } from '../timeline/TimelinePreviewContainer'
+import { getSpritesheetThumbnailStyle, type SpritesheetOptions } from '../../../utils/thumbnails'
+import { formatTime } from '../../../utils/time'
 
 export interface ChaptersListProps {
     chapters: TimelineChapter[]
@@ -11,7 +11,7 @@ export interface ChaptersListProps {
     onChapterSelect?: ( chapter: TimelineChapter, index: number ) => void
     /** Extra classes per element, added to the defaults. */
     classes?: ClassOverrides<ChaptersListClasses>
-    previewConfig?: Partial<TimelinePreviewProps> | null
+    previewConfig?: SpritesheetOptions | null
 }
 
 export default function ChaptersList ( { chapters, currentChapterIndex, onChapterSelect, classes: userClasses, previewConfig }: ChaptersListProps ) {
@@ -40,7 +40,7 @@ export default function ChaptersList ( { chapters, currentChapterIndex, onChapte
                         ) : null}
                         <div className={classes.itemContent}>
                             <div className={classes.itemTitle}>{chapter.title}</div>
-                            <div className={classes.itemTime}>{formatDuration( chapter.startTime )} - {formatDuration( chapter.endTime )}</div>
+                            <div className={classes.itemTime}>{formatTime( chapter.startTime, { pad: true } )} - {formatTime( chapter.endTime, { pad: true } )}</div>
                             {chapter.description && (
                                 <div className={classes.itemDescription}>{chapter.description}</div>
                             )}

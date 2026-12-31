@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useVideoPlayerStore, useVideoPlayerStrings } from '../../../contexts/VideoPlayerContext'
 import { formatPlayerString } from '../../../video-player/strings'
 import VideoPlayerButton from '../VideoPlayerButton'
-import { formatDuration } from '../../../utilities/video-player/helpers'
+import { formatTime } from '../../../utils/time'
 import { useIsNarrowPlayer } from '../../../core/useIsNarrowPlayer'
 import { useIsBehindLiveEdge } from '../../../core/useIsBehindLiveEdge'
 
@@ -26,7 +26,7 @@ const TimeDisplay = () => {
     // A live stream has no duration to show or count down from: a live dot (grey while behind) and the current
     // time, and a click catches up to the live edge.
     if ( isLive ) {
-        const liveTime = formatDuration( currentTime )
+        const liveTime = formatTime( currentTime, { pad: true } )
         return (
             <VideoPlayerButton
                 variant="stretched"
@@ -42,8 +42,8 @@ const TimeDisplay = () => {
         )
     }
 
-    const shownTime = formatDuration( timeDisplayType === 'inverted' ? currentTime - duration : currentTime )
-    const totalTime = formatDuration( duration )
+    const shownTime = formatTime( timeDisplayType === 'inverted' ? currentTime - duration : currentTime, { pad: true } )
+    const totalTime = formatTime( duration, { pad: true } )
 
     return (
         <VideoPlayerButton

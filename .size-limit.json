@@ -32,6 +32,13 @@
 		"ignore": [ "react", "react-dom", "zustand", "hls.js" ]
 	},
 	{
+		"name": "@infyn8/react/utils",
+		"path": "dist/utils/index.js",
+		"import": "{ formatTime }",
+		"limit": "0.5 kB",
+		"gzip": true
+	},
+	{
 		"name": "@infyn8/react/video-player/styles.css",
 		"path": "dist/video-player/styles.css",
 		"limit": "5.75 kB",

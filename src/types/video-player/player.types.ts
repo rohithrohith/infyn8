@@ -13,6 +13,7 @@ import type { VideoPlayerTheme } from '../../video-player/theme'
 import type { VideoPlayerComponents } from '../../video-player/components'
 import type Hls from 'hls.js'
 import type { ResolvedPlayerConfig } from '../../core/playerConfig'
+import type { TimelineChapter } from '../../utils/chapters'
 // loadingStatus is a boolean now (true = loading)
 
 export type ControllerOptionValue = boolean | 'disabled'
@@ -40,19 +41,7 @@ export interface TimelineEvent {
 	pauseOnEnter?: boolean
 }
 
-/** A chapter passed through `timelineData`. Times are in seconds. */
-export interface TimelineChapter {
-	id: string
-	startTime: number
-	endTime: number
-	title: string
-	description?: string
-	thumbnail?: string
-	playable?: boolean
-	className?: string
-	pauseOnExit?: boolean
-	pauseOnEnter?: boolean
-}
+export type { TimelineChapter }
 
 export interface TrackProps extends TextTrack {
 	src: string

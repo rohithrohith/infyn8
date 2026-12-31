@@ -1,4 +1,4 @@
-// Consumer-side check run by check-types-public.mjs: resolves '@infyn8/react' and '@infyn8/react/video-player' to the built dist/ declarations.
+// Consumer-side check run by check-types-public.mjs: resolves '@infyn8/react', '@infyn8/react/video-player' and '@infyn8/react/utils' to the built dist/ declarations.
 import type { getPlayerConfig, ResolvedPlayerConfig } from '@infyn8/react'
 import type {
 	ControllerOptionValue,
@@ -18,6 +18,7 @@ import type {
 	VideoPlayerProps,
 	VideoPlayerWildcardHandler,
 } from '@infyn8/react/video-player'
+import { formatTime, parseChaptersVtt, type FormatTimeOptions, type SpritesheetOptions, type VttCue } from '@infyn8/react/utils'
 
 const chapters: TimelineChapter[] = [
 	{ id: 'intro', title: 'Intro', startTime: 0, endTime: 30 },
@@ -56,3 +57,11 @@ player.on( 'captions:change', ( e ) => {
 	const track: NormalizedTrackState | null = e.detail.track
 	console.log( track?.label )
 } )
+
+// /utils types are the same ones the player takes: parsed chapters go into `timelineData`, spritesheet options into `preview`.
+const timeOptions: FormatTimeOptions = { pad: true, hours: 'always' }
+export const label: string = formatTime( 3723, timeOptions )
+export const vttChapters: TimelineChapter[] = parseChaptersVtt( 'WEBVTT' )
+export const cue: VttCue = { startTime: 0, endTime: 1, text: 'Hi' }
+const spritesheet: SpritesheetOptions = { variant: 'spritesheet', src: 'sheet.jpg' }
+export const previewProps: Pick<VideoPlayerProps, 'preview'> = { preview: spritesheet }

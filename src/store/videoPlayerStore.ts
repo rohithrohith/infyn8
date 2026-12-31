@@ -2,7 +2,10 @@ import { createStore } from 'zustand/vanilla'
 import type { VideoPlayerStoreState, VideoPlayerSyncedProps, TimelineEvent, TimelineChapter, TrackProps, TranscriptCue, NormalizedTrackState, PointerOrTouchEvent, CaptionStyles } from '../types/video-player/player.types'
 import { createIcons } from '../constants/icons'
 import { CHAPTER_RESTART_THRESHOLD, EMPTY_ARRAY, FRAME_DURATION, SEEK_FLASH_DISPLAY_MS } from '../constants/defaults'
-import { _normalizeTimelineChapters, _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, formatDuration, getClientX, stripCueMarkup } from '../utilities/video-player/helpers'
+import { _normalizeTimelineEvents, _resolveChapterPlayableState, captionSettingsToCssVarsMap, getClientX } from '../utilities/video-player/helpers'
+import { normalizeChapters } from '../utils/chapters'
+import { stripCueMarkup } from '../utils/cues'
+import { formatTime } from '../utils/time'
 import { getPlayerConfig, type ResolvedPlayerConfig } from '../core/playerConfig'
 import { mergeClasses } from '../utilities/mergers'
 import { DEFAULT_STRINGS, mergeStrings } from '../video-player/strings'
@@ -482,7 +485,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 				const { attachmentDataLoading } = get()
 				if ( chapters.length > 0 )
 					if ( !attachmentDataLoading ) {
-						const normalizedChapters = _normalizeTimelineChapters( chapters, get().videoDuration )
+						const normalizedChapters = normalizeChapters( chapters, get().videoDuration )
 						set( { timelineChapters: normalizedChapters } )
 					}
 			},
@@ -517,7 +520,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 				if ( formattedChapters.length > 0 ) {
 					set( {
-						timelineChapters: _normalizeTimelineChapters( formattedChapters, currentDuration )
+						timelineChapters: normalizeChapters( formattedChapters, currentDuration )
 					} )
 				}
 
@@ -1048,7 +1051,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 
 					const newData = {
 						time: hoveredTime,
-						formattedTime: formatDuration( hoveredTime ),
+						formattedTime: formatTime( hoveredTime, { pad: true } ),
 						percent: percent, // 0-1
 						positionX: clientX,
 						chapter: hoveredChapter
@@ -1169,7 +1172,7 @@ export const createVideoPlayerStore = ( initial: { cast?: boolean } = {} ) => {
 							} )
 
 							if ( chapters.length > 0 ) {
-								set( { timelineChapters: _normalizeTimelineChapters( chapters, videoDuration ) } )
+								set( { timelineChapters: normalizeChapters( chapters, videoDuration ) } )
 							}
 						}
 					}

@@ -52,12 +52,25 @@
 			}
 		},
 		"./video-player/styles.css": "./dist/video-player/styles.css",
+		"./utils": {
+			"import": {
+				"types": "./dist/utils/index.d.ts",
+				"default": "./dist/utils/index.js"
+			},
+			"require": {
+				"types": "./dist/utils/index.d.cts",
+				"default": "./dist/utils/index.cjs"
+			}
+		},
 		"./package.json": "./package.json"
 	},
 	"typesVersions": {
 		"*": {
 			"video-player": [
 				"./dist/video-player/index.d.ts"
+			],
+			"utils": [
+				"./dist/utils/index.d.ts"
 			]
 		}
 	},

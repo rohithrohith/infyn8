@@ -1,23 +1,9 @@
 import React, { useMemo, type CSSProperties } from 'react'
 import { useVideoPlayerStore } from '../../../contexts/VideoPlayerContext'
-import { formatDuration } from '../../../utilities/video-player/helpers'
+import type { SpritesheetOptions } from '../../../utils/thumbnails'
+import { formatTime } from '../../../utils/time'
 
-export interface TimelinePreviewProps {
-    /** `'spritesheet'`: tiles cut from one image. `'native'`: a second `<video>` seeked to the hovered time. Default `'native'`. */
-    variant?: 'spritesheet' | 'native'
-    /** The spritesheet image, or the video for `'native'`. No thumbnail without it. */
-    src?: string
-    /** Seconds between spritesheet tiles. Default 2. */
-    interval?: number
-    /** Tiles per spritesheet row. Default 20. */
-    columns?: number
-    /** Tile rows in the spritesheet. Default 17. */
-    rows?: number
-    /** Tile and thumbnail width in px. Default 160. */
-    thumbWidth?: number
-    /** Tile and thumbnail height in px. Default 90. */
-    thumbHeight?: number
-}
+export type TimelinePreviewProps = SpritesheetOptions
 
 const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
     variant = 'native',
@@ -80,7 +66,7 @@ const TimelinePreviewContainer: React.FC<TimelinePreviewProps> = ( {
                 )}
             </div>}
             <div className={classes.previewText}>
-                {formatDuration( time )} {chapter && !chapter.title.match( /General Chapter \d+/ ) && `\u00B7 ${chapter.title}`}
+                {formatTime( time, { pad: true } )} {chapter && !chapter.title.match( /General Chapter \d+/ ) && `\u00B7 ${chapter.title}`}
             </div>
         </div>
     )

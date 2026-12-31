@@ -1,6 +1,6 @@
 import type { Logger } from '../shared/logger'
 import type { VideoPlayerStoreState } from '../types/video-player/player.types'
-import { _resolveChapterSeekTarget } from '../utilities/video-player/helpers'
+import { getChapterSeekTarget } from '../utils/chapters'
 import type { SeekSource } from './events'
 
 /** A seek as requested, before any resolver has redirected it. Times are in seconds. */
@@ -38,7 +38,7 @@ export const forwardSeekRestriction: SeekResolver = {
 export const unplayableChapterSkip: SeekResolver = {
 	name: 'unplayable-chapter-skip',
 	resolve: ( { to }, { timelineChapters } ) => {
-		const target = _resolveChapterSeekTarget( timelineChapters ?? [], to )
+		const target = getChapterSeekTarget( timelineChapters ?? [], to )
 		return target === to ? undefined : target
 	},
 }

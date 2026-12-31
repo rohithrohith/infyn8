@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getSpritesheetThumbnailStyle } from './helpers'
+import { getSpritesheetThumbnailStyle } from './thumbnails'
 
 describe( 'getSpritesheetThumbnailStyle', () => {
 	it( 'cuts the tile for the time from the default grid', () => {

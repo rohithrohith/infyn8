@@ -68,4 +68,33 @@ export default defineConfig( [
       ],
     },
   },
+  {
+    // The non-React entries: no React, no peers, and nothing from the player's React layers. Type-only
+    // imports from `types/` are fine.
+    files: ['src/utils/**', 'src/media/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'react', message: 'Non-React entry: must stay framework-free.' },
+            { name: 'react-dom', message: 'Non-React entry: must stay framework-free.' },
+            { name: 'zustand', message: 'Non-React entry: must stay framework-free.' },
+            { name: 'lucide-react', message: 'Non-React entry: must stay framework-free.' },
+            { name: 'hls.js', message: 'Non-React entry: regular files only, no hls.js.' },
+          ],
+          patterns: [
+            {
+              group: ['react/*', 'react-dom/*', 'zustand/*', 'lucide-react/*'],
+              message: 'Non-React entry: must stay framework-free.',
+            },
+            {
+              group: ['**/components', '**/components/**', '**/contexts', '**/contexts/**', '**/store', '**/store/**', '**/core', '**/core/**'],
+              message: 'Non-React entry: must not import the player\'s React layers.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ] )
